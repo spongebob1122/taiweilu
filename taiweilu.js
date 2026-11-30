@@ -4638,8 +4638,8 @@ ${threadContext}
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const btn = targetDoc.getElementById("twRefreshForumBtn");
     if (btn) btn.textContent = "刷新中…";
-    const targetCountStr = isAutoMode ? "2" : "6~8";
-    const maxSliceCount = isAutoMode ? 2 : 7;
+    const targetCountStr = isAutoMode ? "3" : "6";
+    const maxSliceCount = isAutoMode ? 3 : 6;
     if (!fromGlobalTask) setModuleRefreshing("forum", true, `正在刷新朋友圈…`);
     try {
       await syncFromWorldbookAndChat(false);
