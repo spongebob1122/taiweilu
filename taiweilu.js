@@ -27,10 +27,85 @@
   const SOLO_ARCHIVE_PREFIX = "tw_palace_solo_archive_v39_";
   const WALLPAPER_STORAGE_KEY = "tw_palace_custom_wallpaper_v39";
   const DEFAULT_THEME_WALLPAPER_URL = "https://i.imgs.ovh/2026/11/24/3ad967d9fae9cc6db582869ff27eae1b.png";
-  const EMPEROR_BG_URL = "https://i.imgs.ovh/2026/11/22/60e9175b05663f7d9316d86a2f57a557.png";
+  const EMPEROR_BG_URL = "https://i.imgs.ovh/2026/11/26/3eec5f0495d33c3e60212f78874642be.png";
+
   const CATCH_AVATAR_URL = "https://i.imgs.ovh/2026/11/22/7bc0ecf4c0ca3764421f7e0dda4c2ca0.jpg";
   const DEFAULT_PLOT_WORD_LIMIT = 55;
   const DEFAULT_PLOT_CUSTOM_PROMPT = "以女主名字开头，简明概括本轮发生的核心事件、关键互动与结果，语言自然凝练。";
+
+ // ====== 专属人物头像映射表 ======
+  const SPECIAL_NPC_AVATARS = {
+    "萧承稷": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
+    "萧四郎": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
+    "萧四爷": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
+    "温言酌": "https://i.imgs.ovh/2026/11/26/36db2727e7a63a54aacdb02aa80739f8.png",
+    "赵怀安": "https://i.imgs.ovh/2026/11/26/d50f46be498a0ead13cadb6e18a82aaf.png",
+    "裴玄度": "https://i.imgs.ovh/2026/11/26/dbf02be72363a2c230f2ad77f66737e7.png",
+    "陆敬": "https://i.imgs.ovh/2026/11/26/48feff0e6727c1dbf9f86e22554da814.jpg",
+    "沈砚": "https://i.imgs.ovh/2026/11/26/aa06a5932bcac9f2becb676c9bedb5bb.png",
+    "谢无咎": "https://i.imgs.ovh/2026/11/26/7a1c6bd61c601d230d96c18ff9c808d5.png",
+    "霍惊弦": "https://i.imgs.ovh/2026/11/26/58dbf08ccb32a79bf842610dd02d9b99.png",
+    "卫凛": "https://i.imgs.ovh/2026/11/26/ee6903af5f6a5bd10bf1436ccfd3fa3d.png"
+  };
+
+
+  // 古风默认方块头像配色池（朱砂、黛青、胭脂、檀金、藏蓝、紫棠、竹青、赭石）
+  const ANCIENT_AVATAR_STYLES = [
+    "background:linear-gradient(135deg,#8f2922 0%,#54120e 100%);border:1.5px solid #e8c987;color:#fff8eb;",
+    "background:linear-gradient(135deg,#2d594e 0%,#18362f 100%);border:1.5px solid #a8d4c7;color:#f0faf7;",
+    "background:linear-gradient(135deg,#993948 0%,#591b25 100%);border:1.5px solid #f2c4cc;color:#fff5f7;",
+    "background:linear-gradient(135deg,#8c6239 0%,#4d3319 100%);border:1.5px solid #ebd1a7;color:#fff9f0;",
+    "background:linear-gradient(135deg,#3b4c66 0%,#1f2938 100%);border:1.5px solid #b3c6e6;color:#f2f6fc;",
+    "background:linear-gradient(135deg,#66466e 0%,#36213b 100%);border:1.5px solid #dec2e6;color:#faf2fc;",
+    "background:linear-gradient(135deg,#52663b 0%,#2b381d 100%);border:1.5px solid #cce0b4;color:#f6faf0;",
+    "background:linear-gradient(135deg,#7a4b3a 0%,#42251b 100%);border:1.5px solid #e6bfb3;color:#fcf4f2;"
+  ];
+
+  function detectTavernUserAvatar() {
+    try {
+      const userMesImgs = targetDoc.querySelectorAll('#chat .mes[is_user="true"] .avatar img');
+      if (userMesImgs.length > 0) {
+        const src = userMesImgs[userMesImgs.length - 1].getAttribute("src");
+        if (src && src.trim() && !src.includes("blank")) return src.trim();
+      }
+      const personaImg = targetDoc.querySelector('#user_avatar_block .avatar.selected img, .persona_avatar img');
+      if (personaImg && personaImg.src) return personaImg.src;
+      const stCtx = targetWin.SillyTavern?.getContext?.() || window.SillyTavern?.getContext?.();
+      if (stCtx?.user_avatar) {
+        return stCtx.user_avatar.startsWith("http") || stCtx.user_avatar.startsWith("/") || stCtx.user_avatar.startsWith("data:")
+          ? stCtx.user_avatar
+          : `/User Avatars/${stCtx.user_avatar}`;
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function buildMomentsAvatarHtml(rawName, isSelfUser = false, sizePx = 38) {
+    const uName = state.userName || detectCurrentUserName();
+    const { pureName } = parsePureNameAndRole(rawName);
+    const targetName = isSelfUser ? uName : (pureName || rawName || "宫");
+      const cleanCharName = pureName.replace(/^小(?=[\u4e00-\u9fa5])/, "");
+  const firstChar = cleanCharName ? cleanCharName.charAt(0) : (pureName.charAt(0) || "景");
+
+
+    if (isSelfUser || targetName === uName) {
+      const uAva = detectTavernUserAvatar();
+      if (uAva) {
+        return `<div class="tw-mom-avatar-wrap" style="width:${sizePx}px;height:${sizePx}px;"><img src="${uAva}" class="tw-mom-avatar-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="tw-mom-avatar-box" style="display:none;width:${sizePx}px;height:${sizePx}px;${ANCIENT_AVATAR_STYLES[2]}"><span>${firstChar}</span></div></div>`;
+      }
+    }
+
+    for (const [k, url] of Object.entries(SPECIAL_NPC_AVATARS)) {
+      if (targetName === k || targetName.includes(k)) {
+        return `<div class="tw-mom-avatar-wrap" style="width:${sizePx}px;height:${sizePx}px;"><img src="${url}" class="tw-mom-avatar-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="tw-mom-avatar-box" style="display:none;width:${sizePx}px;height:${sizePx}px;${ANCIENT_AVATAR_STYLES[0]}"><span>${firstChar}</span></div></div>`;
+      }
+    }
+
+    let hash = 0;
+    for (let i = 0; i < targetName.length; i++) hash = (hash * 31 + targetName.charCodeAt(i)) % 997;
+    const styleStr = ANCIENT_AVATAR_STYLES[hash % ANCIENT_AVATAR_STYLES.length];
+    return `<div class="tw-mom-avatar-box" style="width:${sizePx}px;height:${sizePx}px;${styleStr}"><span>${firstChar}</span></div>`;
+  }
 
   function freeUpStorageQuota() {
     try {
@@ -49,15 +124,6 @@
   }
   freeUpStorageQuota();
 
-  const FORUM_STYLE_PRESETS = {
-    lively: { name: "鲜活茶水间", desc: "像真实的宫人妃嫔、朝臣百姓私下嗑瓜子唠嗑！多用自然鲜活口语词，句子短促有活人感，既有直接针对主帖发表看法的，也有 @楼上其他NPC 互相接话、抬杠、拆台、追问细节的。" },
-    gossip: { name: "欢脱吃瓜风", desc: "全员乐子人与前排吃瓜群众！语气欢脱逗趣，喜欢抢前排、起哄，既有单独评论主帖的，也有楼层之间互相 @对方 继续深扒内幕的。" },
-    snarky: { name: "宫斗阴阳风", desc: "针锋相对、阴阳怪气拉满！世家妃嫔端着体面说最扎心的话，武将派直接硬刚呛声，既有直接点评主帖的，也有点名 @楼上死对头 逐句回怼的。" },
-    street: { name: "市井烟火风", desc: "极致接地气的大白话与人间烟火味！三句不离吃食、银子、月例、当差苦乐与坊市见闻，互相打趣吐槽，朴实鲜活。" },
-    classical: { name: "古风文雅风", desc: "纯正唐风古韵，措辞讲究、含蓄蕴藉，偶有诗词雅谑，同时楼层之间互相唱和或机锋交锋。" },
-    custom: { name: "自定义风格", desc: "" }
-  };
-
   const GROUP_CHAT_THEMES = {
     story_sync: { name: "同步当前剧情", userCentric: false, isIf: false, desc: "紧扣当前酒馆最新时间节点的太微宫日常、前朝政事与六宫动向展开群聊。大家各自聊手头的差事、宫内见闻或互相斗嘴，像真实微信群一样自然鲜活，不要全员围着女主转。" },
     user_empress_harem: { name: "我是女帝", userCentric: true, isIf: true, desc: "【女皇独尊后宫IF线·女主中心】女主是至高无上的大景女皇陛下！萧承稷、沈砚、陆敬、谢无咎、霍惊弦、温言酌、裴玄度、卫凛及后宫诸妃全都是女皇陛下的后宫成员，全员围绕女皇陛下争风吃醋、邀宠修罗场拉满！萧承稷在此IF线自称为“我”，禁止自称为“朕”" },
@@ -71,7 +137,7 @@
   };
 
   const BASE_DM_NPC_CATALOG = [
-    { id: "萧承稷", name: "萧承稷", display: "萧承稷（大景天子）", title: "甘露殿 · 皇帝", seal: "御笔亲敕", keywords: ["萧承稷", "陛下", "圣人"], personality: "大景皇帝，必自称“朕”或私下对熟人称“我”（禁称“孤”）。冷峻威严、城府极深、掌控欲强，说话简短直接，私下对女主护短细腻、占有欲深重。" },
+    { id: "萧承稷", name: "萧承稷", display: "萧承稷（圣上）", title: "甘露殿 · 圣上", seal: "御笔亲敕", keywords: ["萧承稷", "陛下", "圣人", "圣上"], personality: "大景圣上，必自称“朕”或私下对熟人称“我”（禁称“孤”）。冷峻威严、城府极深、掌控欲强，说话简短直接，私下对女主护短细腻、占有欲深重。" },
     { id: "沈砚", name: "沈砚", display: "沈砚（中书侍郎）", title: "政事堂 · 中书侍郎", seal: "清臣私印", keywords: ["沈砚", "沈清臣", "沈侍郎"], personality: "字清臣，寒门辅政重臣。温润守礼、理智冷静、考虑周全，面对感情克制隐忍，动心后占有欲极强。" },
     { id: "陆敬", name: "陆敬", display: "陆敬（镇国大将军）", title: "北衙禁军 · 大统领", seal: "怀远兵符", keywords: ["陆敬", "陆怀远", "陆大将军", "陆统领"], personality: "字怀远，禁军统帅。爽朗直率、重情护短、武将风范，说话痛快直接。" },
     { id: "谢无咎", name: "谢无咎", display: "谢无咎（四海商行老板）", title: "醉仙楼 · 长安首富", seal: "四海商印", keywords: ["谢无咎", "谢老板"], personality: "表面风流随性、算账精明、爱开玩笑，实则重情讲义气、考虑周密。" },
@@ -79,16 +145,16 @@
     { id: "温言酌", name: "温言酌", display: "温言酌（太医署院判）", title: "尚药局 · 御前侍医", seal: "太医署印", keywords: ["温言酌", "温太医", "温院判"], personality: "表面温和，实则极有主见，说话直接不留情面，唯一敢逼萧承稷喝苦药的人。" },
     { id: "裴玄度", name: "裴玄度", display: "裴玄度（大理寺卿）", title: "大理寺 · 司法重臣", seal: "正卿法印", keywords: ["裴玄度", "裴正卿", "裴卿"], personality: "字正卿，冷肃古板、刚正不阿、话少严谨，一旦关心人便会生硬直接地替对方扫清隐患。" },
     { id: "卫凛", name: "卫凛", display: "卫凛（羽林中郎将）", title: "甘露殿 · 副统领", seal: "羽林卫印", keywords: ["卫凛", "卫统领", "卫中郎将"], personality: "沉稳寡言、执行命令彻底，熟悉的人面前略显局促实在，重实际行动。" },
-    { id: "赵怀安", name: "赵怀安", display: "赵怀安（内侍监大总管）", title: "甘露殿 · 皇城司统领", seal: "内侍监印", keywords: ["赵怀安", "赵总管"], personality: "自称“奴婢”，对外人严厉狠辣，唯独对陛下恭敬细致、绝对忠诚。" },
-    { id: "苏枕月（丽嫔）", name: "苏枕月（丽嫔）", display: "苏枕月（丽嫔）", title: "玉照宫 · 正二品丽嫔", seal: "玉照花笺", keywords: ["苏枕月", "苏丽嫔", "丽嫔"], personality: "自称“妾”或“妾身”。江南豪商之女，慵懒散漫、人间清醒，酷爱美食华服与看戏话本。" },
-    { id: "秦昭华（德妃）", name: "秦昭华（德妃）", display: "秦昭华（德妃）", title: "承香殿 · 正一品德妃", seal: "承香私笺", keywords: ["秦昭华", "秦德妃", "德妃"], personality: "自称“妾身”。将门虎女，明艳张扬、脾气直接、护短好面子。" },
-    { id: "柳如絮（婕妤）", name: "柳如絮（婕妤）", display: "柳如絮（婕妤）", title: "听竹轩 · 正三品婕妤", seal: "听竹素笺", keywords: ["柳如絮", "柳婕妤", "婕妤"], personality: "自称“妾”。江南寒门才女，清冷坚韧、聪慧自持。" },
-    { id: "沈青禾（选侍）", name: "沈青禾（选侍）", display: "沈青禾（选侍）", title: "翠微居 · 正七品选侍", seal: "青禾草笺", keywords: ["沈青禾", "沈选侍"], personality: "自称“妾”。胆小本分、懂医药草木。" },
-    { id: "崔清漪（淑妃）", name: "崔清漪（淑妃）", display: "崔清漪（淑妃）", title: "淑景殿 · 正一品淑妃", seal: "淑景凤笺", keywords: ["崔清漪", "崔淑妃", "淑妃"], personality: "自称“妾身”。清河崔氏嫡女，端庄冷傲、心机深沉、极重世家规矩。" },
-    { id: "卢婉兮（修仪）", name: "卢婉兮（修仪）", display: "卢婉兮（修仪）", title: "凝华殿 · 正二品修仪", seal: "凝华花笺", keywords: ["卢婉兮", "卢修仪", "修仪"], personality: "自称“妾身”。范阳卢氏贵女，善妒刻薄、掐尖要强。" },
-    { id: "郑芷兰（美人）", name: "郑芷兰（美人）", display: "郑芷兰（美人）", title: "流霞阁 · 正四品美人", seal: "流霞素笺", keywords: ["郑芷兰", "郑美人"], personality: "自称“妾”。表面温顺寡言，实则心机深沉。" },
-    { id: "周妙音（才人）", name: "周妙音（才人）", display: "周妙音（才人）", title: "揽月阁 · 正五品才人", seal: "揽月香笺", keywords: ["周妙音", "周才人"], personality: "自称“妾”。虚荣张扬，巴结淑妃与修仪。" },
-    { id: "韩怜儿（宝林）", name: "韩怜儿（宝林）", display: "韩怜儿（宝林）", title: "秋水居 · 正六品宝林", seal: "秋水残笺", keywords: ["韩怜儿", "韩宝林"], personality: "自称“妾”。表面楚楚可怜，实则怨毒算计。" },
+    { id: "赵怀安", name: "赵怀安", display: "赵怀安（内侍监大总管）", title: "甘露殿 · 皇城司统领", seal: "内侍监印", keywords: ["赵怀安", "赵总管"], personality: "自称“奴婢”，对外人严厉狠辣，唯独对圣上恭敬细致、绝对忠诚。" },
+    { id: "苏枕月（丽嫔）", name: "苏枕月", display: "苏枕月（丽嫔）", title: "玉照宫 · 正二品丽嫔", seal: "玉照花笺", keywords: ["苏枕月", "苏丽嫔", "丽嫔"], personality: "自称“妾”或“妾身”。江南豪商之女，慵懒散漫、人间清醒，酷爱美食华服与看戏话本。" },
+    { id: "秦昭华（德妃）", name: "秦昭华", display: "秦昭华（德妃）", title: "承香殿 · 正一品德妃", seal: "承香私笺", keywords: ["秦昭华", "秦德妃", "德妃"], personality: "自称“妾身”。将门虎女，明艳张扬、脾气直接、护短好面子。" },
+    { id: "柳如絮（婕妤）", name: "柳如絮", display: "柳如絮（婕妤）", title: "听竹轩 · 正三品婕妤", seal: "听竹素笺", keywords: ["柳如絮", "柳婕妤", "婕妤"], personality: "自称“妾”。江南寒门才女，清冷坚韧、聪慧自持。" },
+    { id: "沈青禾（选侍）", name: "沈青禾", display: "沈青禾（选侍）", title: "翠微居 · 正七品选侍", seal: "青禾草笺", keywords: ["沈青禾", "沈选侍"], personality: "自称“妾”。胆小本分、懂医药草木。" },
+    { id: "崔清漪（淑妃）", name: "崔清漪", display: "崔清漪（淑妃）", title: "淑景殿 · 正一品淑妃", seal: "淑景凤笺", keywords: ["崔清漪", "崔淑妃", "淑妃"], personality: "自称“妾身”。清河崔氏嫡女，端庄冷傲、心机深沉、极重世家规矩。" },
+    { id: "卢婉兮（修仪）", name: "卢婉兮", display: "卢婉兮（修仪）", title: "凝华殿 · 正二品修仪", seal: "凝华花笺", keywords: ["卢婉兮", "卢修仪", "修仪"], personality: "自称“妾身”。范阳卢氏贵女，善妒刻薄、掐尖要强。" },
+    { id: "郑芷兰（美人）", name: "郑芷兰", display: "郑芷兰（美人）", title: "流霞阁 · 正四品美人", seal: "流霞素笺", keywords: ["郑芷兰", "郑美人"], personality: "自称“妾”。表面温顺寡言，实则心机深沉。" },
+    { id: "周妙音（才人）", name: "周妙音", display: "周妙音（才人）", title: "揽月阁 · 正五品才人", seal: "揽月香笺", keywords: ["周妙音", "周才人"], personality: "自称“妾”。虚荣张扬，巴结淑妃与修仪。" },
+    { id: "韩怜儿（宝林）", name: "韩怜儿", display: "韩怜儿（宝林）", title: "秋水居 · 正六品宝林", seal: "秋水残笺", keywords: ["韩怜儿", "韩宝林"], personality: "自称“妾”。表面楚楚可怜，实则怨毒算计。" },
     { id: "萧承泽", name: "萧承泽", display: "萧承泽（端王）", title: "皇室宗亲 · 七弟端王", seal: "端王府印", keywords: ["萧承泽", "端王"], personality: "19岁先帝幼子，心思单纯、怕皇兄查功课，酷爱养猎犬与骑射。" },
     { id: "阿古拉", name: "阿古拉", display: "阿古拉（铁勒三王子）", title: "鸿胪寺 · 铁勒质子", seal: "狼头火漆", keywords: ["阿古拉", "三王子"], personality: "表面豪爽顺从，实则心思细密。" },
     { id: "洛青衣", name: "洛青衣", display: "洛青衣（胡月酒肆老板娘）", title: "西市 · 退役女侦察兵", seal: "胡月酒印", keywords: ["洛青衣", "胡月酒肆"], personality: "直爽干脆、待客热情、办事利落。" },
@@ -106,55 +172,21 @@
     "裴玄度": ["裴玄度 手持《大景律疏》面无表情地进入了聊天室", "裴玄度 刚从大理寺审完案、衣摆带风进入了聊天室"],
     "卫凛": ["卫凛 抱剑守在廊下、沉默地加入了聊天室", "卫凛 巡视完甘露殿宫道后安静进入了聊天室"],
     "赵怀安": ["赵怀安 躬着身子、拂尘一甩悄无声息进入了聊天室", "赵怀安 揣着皇城司密报低头进入了聊天室"],
-    "苏枕月": ["苏枕月（丽嫔） 嗑着奶油瓜子、斜倚软榻进入了聊天室", "苏枕月（丽嫔） 刚听完一出折子戏、懒洋洋进入了聊天室"],
-    "秦昭华": ["秦昭华（德妃） 拎着镶金马鞭、明艳张扬地跨进了聊天室", "秦昭华（德妃） 刚同人比完投壶、气势汹汹进入了聊天室"],
-    "崔清漪": ["崔清漪（淑妃） 端着青花茶盏、仪态万方地步入了聊天室", "崔清漪（淑妃） 由宫女扶着、冷淡矜持地进入了聊天室"],
-    "柳如絮": ["柳如絮（婕妤） 拢了拢素色披风、携着竹叶清香进入了聊天室", "柳如絮（婕妤） 合上手中诗卷安静进入了聊天室"],
-    "卢婉兮": ["卢婉兮（修仪） 帕子掩唇、眼波流转地走入了聊天室", "卢婉兮（修仪） 带着满身名贵熏香进入了聊天室"],
-    "萧承泽": ["端王萧承泽 抱着刚满月的小猎犬偷偷摸摸溜进了聊天室", "端王萧承泽 趁太傅不注意逃课钻进了聊天室"],
-    "周妙音": ["周妙音（才人） 涂着新买的胭脂、左顾右盼地进了聊天室"],
-    "郑芷兰": ["郑芷兰（美人） 垂着眼眸、捏着佛珠轻步走入了聊天室"],
-    "韩怜儿": ["韩怜儿（宝林） 眼眶微红、扶着门框怯生生进入了聊天室"],
-    "沈青禾": ["沈青禾（选侍） 怀里抱着刚晒干的甘草片、贴着墙根溜进了聊天室"]
+    "苏枕月": ["苏枕月 嗑着奶油瓜子、斜倚软榻进入了聊天室", "苏枕月 刚听完一出折子戏、懒洋洋进入了聊天室"],
+    "秦昭华": ["秦昭华 拎着镶金马鞭、明艳张扬地跨进了聊天室", "秦昭华 刚同人比完投壶、气势汹汹进入了聊天室"],
+    "崔清漪": ["崔清漪 端着青花茶盏、仪态万方地步入了聊天室", "崔清漪 由宫女扶着、冷淡矜持地进入了聊天室"],
+    "柳如絮": ["柳如絮 拢了拢素色披风、携着竹叶清香进入了聊天室", "柳如絮 合上手中诗卷安静进入了聊天室"],
+    "卢婉兮": ["卢婉兮 帕子掩唇、眼波流转地走入了聊天室", "卢婉兮 带着满身名贵熏香进入了聊天室"],
+    "萧承泽": ["萧承泽 抱着刚满月的小猎犬偷偷摸摸溜进了聊天室", "萧承泽 趁太傅不注意逃课钻进了聊天室"],
+    "周妙音": ["周妙音 涂着新买的胭脂、左顾右盼地进了聊天室"],
+    "郑芷兰": ["郑芷兰 垂着眼眸、捏着佛珠轻步走入了聊天室"],
+    "韩怜儿": ["韩怜儿 眼眶微红、扶着门框怯生生进入了聊天室"],
+    "沈青禾": ["沈青禾 怀里抱着刚晒干的甘草片、贴着墙根溜进了聊天室"]
   };
 
-  const FALLBACK_FORUM_NICKS = [
-    "今日有戏听吗（苏枕月·丽嫔）", "百步穿杨将门女（秦昭华·德妃）", "飞龙厩第一快马（霍惊弦）",
-    "和气生财算盘响（谢无咎）", "苦药不加蜜（温言酌）", "御前奉茶不洒水（小禄子）",
-    "半窗修竹听雪（柳如絮·婕妤）", "玄武门巡夜人（陆敬）", "尚食局试菜官（苏云娘）",
-    "清河门楣不可辱（崔清漪·淑妃）", "西市胡姬酒最烈（洛青衣）", "政事堂不眠人（沈砚）"
-  ];
-
-  const NPC_ALIAS_MAP = [
-    { match: ["苏枕月", "苏丽嫔", "丽嫔"], full: "今日有戏听吗（苏枕月·丽嫔）" },
-    { match: ["秦昭华", "秦德妃", "德妃"], full: "百步穿杨将门女（秦昭华·德妃）" },
-    { match: ["崔清漪", "崔淑妃", "淑妃"], full: "清河门楣（崔清漪·淑妃）" },
-    { match: ["卢婉兮", "卢修仪", "修仪"], full: "凝华殿赏花人（卢婉兮·修仪）" },
-    { match: ["柳如絮", "柳婕妤", "婕妤"], full: "半窗修竹（柳如絮·婕妤）" },
-    { match: ["郑芷兰", "郑美人"], full: "流霞阁抄经人（郑芷兰·美人）" },
-    { match: ["周妙音", "周才人"], full: "今天换新香粉了（周妙音·才人）" },
-    { match: ["韩怜儿", "韩宝林"], full: "秋水居听雨（韩怜儿·宝林）" },
-    { match: ["沈青禾", "沈选侍"], full: "翠微居晒药草（沈青禾·选侍）" },
-    { match: ["萧承稷", "陛下", "圣人"], full: "甘露殿值夜（萧承稷）" },
-    { match: ["霍惊弦", "小侯爷"], full: "飞龙厩第一快马（霍惊弦）" },
-    { match: ["谢无咎", "谢老板", "谢掌柜"], full: "和气生财算盘响（谢无咎）" },
-    { match: ["温言酌", "温太医"], full: "苦药不加蜜（温言酌）" },
-    { match: ["沈砚", "沈侍郎"], full: "政事堂下棋人（沈砚）" },
-    { match: ["陆敬", "陆统领", "陆将军"], full: "北苑练剑人（陆敬）" },
-    { match: ["裴玄度", "裴卿"], full: "景律第叁百条（裴玄度）" },
-    { match: ["赵怀安", "赵总管"], full: "内侍监大总管（赵怀安）" },
-    { match: ["萧承泽", "端王"], full: "不背策论只遛狗（端王萧承泽）" },
-    { match: ["卫凛", "卫统领"], full: "殿前执戟（卫凛）" },
-    { match: ["小禄子", "陈禄"], full: "御前奉茶不洒水（小禄子）" },
-    { match: ["丹橘"], full: "承香殿第一护主（丹橘）" },
-    { match: ["迎春"], full: "玉照宫算账小能手（迎春）" },
-    { match: ["王大宝"], full: "尚食局抢菜冠军（王大宝）" },
-    { match: ["锦书"], full: "淑景殿掌事（锦书）" },
-    { match: ["听雪"], full: "听竹轩守门人（听雪）" },
-    { match: ["苏云娘"], full: "御膳房掌勺（苏云娘）" },
-    { match: ["沈碧螺"], full: "尚衣局金剪刀（沈碧螺）" },
-    { match: ["洛青衣"], full: "西市胡姬酒最烈（洛青衣）" },
-    { match: ["顾清商"], full: "平康坊听雨客（顾清商）" }
+  const FALLBACK_MOMENTS_AUTHORS = [
+    "苏枕月", "秦昭华", "霍惊弦", "谢无咎", "温言酌", "小禄子",
+    "柳如絮", "陆敬", "苏云娘", "崔清漪", "洛青衣", "沈砚"
   ];
 
   const SPY_CARD_META = [
@@ -186,19 +218,20 @@
     { id: "mailbox", title: "鱼雁信匣", sub: "收信·寄信", color: "linear-gradient(145deg,#8f523b,#4d2619)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>` },
     { id: "world", title: "宫闱动态", sub: "宫内·宫外", color: "linear-gradient(145deg,#466e62,#233d35)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
     { id: "emperor", title: "帝王起居", sub: "偷窥圣躬", color: "linear-gradient(145deg,#3b332b,#1c1713)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f5dfb3" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>` },
-    { id: "forum", title: "宫内外坛", sub: "六宫吃瓜", color: "linear-gradient(145deg,#6e552b,#3d2e14)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>` },
+    { id: "forum", title: "玉简留影", sub: "大景朋友圈", color: "linear-gradient(145deg,#6e552b,#3d2e14)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>` },
     { id: "theater", title: "小剧场", sub: "泥金画卷", color: "linear-gradient(145deg,#824654,#4c232d)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>` },
     { id: "tacit", title: "默契挑战", sub: "双向盲猜", color: "linear-gradient(145deg,#a33648,#5e1622)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` },
     { id: "memorial", title: "御案批折", sub: "朱批奏章", color: "linear-gradient(145deg,#7d2922,#4a130f)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>` },
-    { id: "gomoku", title: "纹枰手谈", sub: "延英对弈", color: "linear-gradient(145deg,#2d5248,#162b25)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><circle cx="9" cy="9" r="2" fill="#fff6e0"/><circle cx="15" cy="15" r="2"/></svg>` },
+        { id: "music", title: "共听丝竹", sub: "一起听歌", color: "linear-gradient(145deg,#2d5248,#162b25)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` },
+
     { id: "settings", title: "设置", sub: "系统·壁纸", color: "linear-gradient(145deg,#545c68,#2b3038)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
   ];
 
   let config = {
     theme: "xuanpaper", autoMasterAll: true,
-    autoModules: { status: true, plot: true, world: true, mailbox: true },
+    autoModules: { status: true, plot: true, world: true, mailbox: true, forum: true },
     plotWordLimit: DEFAULT_PLOT_WORD_LIMIT, plotCustomPrompt: DEFAULT_PLOT_CUSTOM_PROMPT,
-    chatMemoryCount: 20, forumNickname: "", forumSpeakStyle: "lively", forumCustomStyleText: "",
+    chatMemoryCount: 20,
     groupChatTheme: "story_sync", groupChatCustomThemeText: "", lastKnownUserName: "",
     lastOpenApp: "home", lastActiveChatTab: "dm",
     customSaveSlot: "chat_bind", fabCustomTopRatio: null, apiMode: "tavern",
@@ -208,31 +241,78 @@
     wallpaperTextColorMode: "auto", detectedWpIsLight: true
   };
 
-      function getSavedWallpaperDataUrl() {
-    // 1. 优先检查顶层运行时内存
+  const WP_IDB_NAME = "tw_palace_wallpaper_idb_v1";
+  const WP_IDB_STORE = "kv";
+
+  function openWallpaperIDB() {
+    return new Promise((resolve, reject) => {
+      try {
+        const idb = targetWin.indexedDB || window.indexedDB;
+        if (!idb) { reject(new Error("no idb")); return; }
+        const req = idb.open(WP_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(WP_IDB_STORE)) db.createObjectStore(WP_IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  async function idbSaveWallpaper(val) {
+    try {
+      const db = await openWallpaperIDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(WP_IDB_STORE, "readwrite");
+        tx.objectStore(WP_IDB_STORE).put(val, WALLPAPER_STORAGE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {}
+  }
+
+  async function idbLoadWallpaper() {
+    try {
+      const db = await openWallpaperIDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(WP_IDB_STORE, "readonly");
+        const req = tx.objectStore(WP_IDB_STORE).get(WALLPAPER_STORAGE_KEY);
+        req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : "");
+        req.onerror = () => resolve("");
+      });
+    } catch (e) { return ""; }
+  }
+
+  function readWallpaperFromGlobalVars() {
+    try {
+      const th = targetWin.TavernHelper || window.TavernHelper;
+      if (th && typeof th.getVariables === "function") {
+        const gVars = th.getVariables({ type: "global" });
+        const v = gVars?.[WALLPAPER_STORAGE_KEY];
+        if (typeof v === "string" && v.trim()) return v.trim();
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function getSavedWallpaperDataUrl() {
+    const valid = (v) => v && (v.startsWith("data:image") || v.startsWith("http") || v.startsWith("blob:"));
     const memWp = targetWin.__twRuntimeWallpaper;
     if (typeof memWp === "string" && memWp.length > 0) {
       if (memWp === "__NONE__") return "";
-      if (memWp.startsWith("data:image") || memWp.startsWith("http") || memWp.startsWith("blob:")) {
-        return memWp;
-      }
+      if (valid(memWp)) return memWp;
     }
-    // 2. 读取独立壁纸存储键 WALLPAPER_STORAGE_KEY
+    const gWp = readWallpaperFromGlobalVars();
+    if (gWp === "__NONE__") { targetWin.__twRuntimeWallpaper = "__NONE__"; return ""; }
+    if (valid(gWp)) { targetWin.__twRuntimeWallpaper = gWp; return gWp; }
     try {
       const stored = targetWin.localStorage?.getItem(WALLPAPER_STORAGE_KEY) || localStorage.getItem(WALLPAPER_STORAGE_KEY);
-      if (stored === "__NONE__") return "";
-      if (stored && (stored.startsWith("data:image") || stored.startsWith("http") || stored.startsWith("blob:"))) {
-        targetWin.__twRuntimeWallpaper = stored;
-        return stored;
-      }
+      if (stored === "__NONE__") { targetWin.__twRuntimeWallpaper = "__NONE__"; return ""; }
+      if (valid(stored)) { targetWin.__twRuntimeWallpaper = stored; return stored; }
     } catch (e) {}
-    // 3. 读取 config 配置；若为空、无效或处于未上传状态，100% 兜底返回默认古风宫廷壁纸！
     if (config.customWallpaperUrl === "__NONE__") return "";
-    if (
-      config.customWallpaperUrl &&
-      config.customWallpaperUrl !== "__LOCAL_DATA__" &&
-      (config.customWallpaperUrl.startsWith("http") || config.customWallpaperUrl.startsWith("data:image"))
-    ) {
+    if (config.customWallpaperUrl && config.customWallpaperUrl !== "__LOCAL_DATA__" && valid(config.customWallpaperUrl)) {
       return config.customWallpaperUrl;
     }
     return DEFAULT_THEME_WALLPAPER_URL;
@@ -248,6 +328,16 @@
     } else {
       config.customWallpaperUrl = cleanUrl;
     }
+    // 1. 写入 IndexedDB（不占 localStorage 配额，重启酒馆稳存大图）
+    idbSaveWallpaper(cleanUrl);
+    // 2. 写入酒馆官方 global 全局变量（跨重启、跨清缓存永久保存）
+    try {
+      const th = targetWin.TavernHelper || window.TavernHelper;
+      if (th && typeof th.insertOrAssignVariables === "function" && cleanUrl.length <= 650000) {
+        th.insertOrAssignVariables({ [WALLPAPER_STORAGE_KEY]: cleanUrl }, { type: "global" });
+      }
+    } catch (e) {}
+    // 3. 写入 localStorage 供同步秒读
     try {
       try {
         targetWin.localStorage?.setItem(WALLPAPER_STORAGE_KEY, cleanUrl);
@@ -260,18 +350,42 @@
     saveConfig();
   }
 
+  async function hydrateWallpaperFromPersistentStores() {
+    try {
+      const valid = (v) => v === "__NONE__" || (v && (v.startsWith("data:image") || v.startsWith("http")));
+      let found = readWallpaperFromGlobalVars();
+      if (!valid(found)) found = await idbLoadWallpaper();
+      if (!valid(found)) return;
+      if (targetWin.__twRuntimeWallpaper !== found) {
+        targetWin.__twRuntimeWallpaper = found;
+        try { targetWin.localStorage?.setItem(WALLPAPER_STORAGE_KEY, found); } catch (e) {}
+        if (typeof applyCustomWallpaperToUI === "function") applyCustomWallpaperToUI();
+      }
+    } catch (e) {}
+  }
 
-      function loadGlobalConfig() {
+    function loadGlobalConfig() {
     let bestCfg = null;
     let bestTime = 0;
 
-    // 1. 仅从最稳定的顶层内存与 localStorage 读取，绝不被酒馆旧 chat 变量覆盖
     const candidateSources = [];
+    // 1. 优先读取酒馆官方跨聊天全局变量（type: "global"，开新档最稳固的后盾）
+    try {
+      const th = targetWin.TavernHelper || window.TavernHelper;
+      if (th && typeof th.getVariables === "function") {
+        const gVars = th.getVariables({ type: "global" });
+        if (gVars && gVars[GLOBAL_CFG_KEY] && typeof gVars[GLOBAL_CFG_KEY] === "object") {
+          candidateSources.push(JSON.stringify(gVars[GLOBAL_CFG_KEY]));
+        }
+      }
+    } catch (e) {}
+    // 2. 读取顶层窗口内存
     try {
       if (targetWin.__twRuntimeGlobalConfig && typeof targetWin.__twRuntimeGlobalConfig === "object") {
         candidateSources.push(JSON.stringify(targetWin.__twRuntimeGlobalConfig));
       }
     } catch (e) {}
+    // 3. 读取顶层与本地 localStorage
     try {
       const topStore = targetWin.localStorage;
       if (topStore) {
@@ -293,7 +407,7 @@
     for (const raw of candidateSources) {
       if (!raw) continue;
       try {
-        const parsed = JSON.parse(raw);
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
         if (parsed && typeof parsed === "object") {
           const t = Number(parsed._cfgSavedAt) || 1;
           if (t >= bestTime) {
@@ -304,16 +418,30 @@
       } catch (e) {}
     }
 
-    if (bestCfg) Object.assign(config, bestCfg);
+    if (bestCfg) {
+      const savedAutoMods = (bestCfg.autoModules && typeof bestCfg.autoModules === "object") ? { ...bestCfg.autoModules } : null;
+      const savedPresets = Array.isArray(bestCfg.savedApiPresets) ? [...bestCfg.savedApiPresets] : null;
+      Object.assign(config, bestCfg);
+      if (savedAutoMods) config.autoModules = Object.assign({ status: true, plot: true, world: true, mailbox: true, forum: true }, savedAutoMods);
+      if (savedPresets) config.savedApiPresets = savedPresets;
+    }
 
     if (!config.autoModules || typeof config.autoModules !== "object") {
-      config.autoModules = { status: true, plot: true, world: true, mailbox: true };
+      config.autoModules = { status: true, plot: true, world: true, mailbox: true, forum: true };
     }
+    if (typeof config.autoModules.status !== "boolean") config.autoModules.status = true;
+    if (typeof config.autoModules.plot !== "boolean") config.autoModules.plot = true;
+    if (typeof config.autoModules.world !== "boolean") config.autoModules.world = true;
     if (typeof config.autoModules.mailbox !== "boolean") config.autoModules.mailbox = true;
-    delete config.autoModules.actions;
-    delete config.autoModules.bonds;
+    if (typeof config.autoModules.forum !== "boolean") config.autoModules.forum = true;
 
-    // 【核心修复】：严格用 Number.isFinite 判断，绝不把 0（每轮必来 / 纯手动0%）误判重置！
+    // 保护后台注入开关跨档不变
+    if (!config.bgInjectMailMode) config.bgInjectMailMode = "auto";
+    if (!config.bgInjectDmMode) config.bgInjectDmMode = "auto";
+    if (typeof config.bgInjectNpc !== "boolean") config.bgInjectNpc = true;
+    if (typeof config.bgInjectWorld !== "boolean") config.bgInjectWorld = true;
+    if (typeof config.bgInjectMoments !== "boolean") config.bgInjectMoments = true;
+
     config.mailCooldownRounds = Number.isFinite(Number(config.mailCooldownRounds)) ? Number(config.mailCooldownRounds) : 1;
     config.mailTriggerProb = Number.isFinite(Number(config.mailTriggerProb)) ? Number(config.mailTriggerProb) : 65;
 
@@ -321,9 +449,6 @@
     if (!config.plotWordLimit || isNaN(Number(config.plotWordLimit))) config.plotWordLimit = DEFAULT_PLOT_WORD_LIMIT;
     if (typeof config.plotCustomPrompt !== "string" || !config.plotCustomPrompt.trim()) config.plotCustomPrompt = DEFAULT_PLOT_CUSTOM_PROMPT;
     if (!config.chatMemoryCount || isNaN(Number(config.chatMemoryCount))) config.chatMemoryCount = 20;
-    if (typeof config.forumNickname !== "string") config.forumNickname = "";
-    if (!config.forumSpeakStyle || !FORUM_STYLE_PRESETS[config.forumSpeakStyle]) config.forumSpeakStyle = "lively";
-    if (typeof config.forumCustomStyleText !== "string") config.forumCustomStyleText = "";
     if (!config.groupChatTheme || !GROUP_CHAT_THEMES[config.groupChatTheme]) config.groupChatTheme = "story_sync";
     if (typeof config.groupChatCustomThemeText !== "string") config.groupChatCustomThemeText = "";
     if (!config.lastOpenApp || ["letter", "meta", "bonds"].includes(config.lastOpenApp)) config.lastOpenApp = "home";
@@ -341,22 +466,35 @@
       config.mailCooldownRounds = Number.isFinite(Number(config.mailCooldownRounds)) ? Number(config.mailCooldownRounds) : 1;
       config.mailTriggerProb = Number.isFinite(Number(config.mailTriggerProb)) ? Number(config.mailTriggerProb) : 65;
 
-      const toSave = { ...config };
+      const toSave = {
+        ...config,
+        autoModules: { ...(config.autoModules || {}) },
+        savedApiPresets: Array.isArray(config.savedApiPresets) ? [...config.savedApiPresets] : []
+      };
       if (toSave.customWallpaperUrl && toSave.customWallpaperUrl.startsWith("data:")) {
         toSave.customWallpaperUrl = DEFAULT_THEME_WALLPAPER_URL;
       }
       const str = JSON.stringify(toSave);
-      // 1. 锁死在顶层窗口内存与顶层 localStorage（切对话框/切屏100%保留，且不触发酒馆重绘！）
-      targetWin.__twRuntimeGlobalConfig = JSON.parse(str);
+      const parsedCopy = JSON.parse(str);
+
+      // 1. 存入顶层运行时内存
+      targetWin.__twRuntimeGlobalConfig = parsedCopy;
+      // 2. 存入顶层与当前 localStorage
       try { targetWin.localStorage.setItem(GLOBAL_CFG_KEY, str); } catch (e) {
         freeUpStorageQuota();
         try { targetWin.localStorage.setItem(GLOBAL_CFG_KEY, str); } catch (e2) {}
       }
       try { localStorage.setItem(GLOBAL_CFG_KEY, str); } catch (e) {}
+      // 3. 同步锁入酒馆官方 global 全局变量库（跨所有角色卡与所有新开存档永久生效！）
+      try {
+        const th = targetWin.TavernHelper || window.TavernHelper;
+        if (th && typeof th.insertOrAssignVariables === "function") {
+          th.insertOrAssignVariables({ [GLOBAL_CFG_KEY]: parsedCopy }, { type: "global" });
+        }
+      } catch (e) {}
     } catch (e) {}
   };
   loadGlobalConfig();
-
 
 
   const isAutoModuleOn = (modName) => config.autoMasterAll ? true : Boolean(config.autoModules && config.autoModules[modName]);
@@ -432,9 +570,8 @@
       (Array.isArray(obj.outsideDynamics) && obj.outsideDynamics.length > 0) ||
       (Array.isArray(obj.npcFocusDynamics) && obj.npcFocusDynamics.length > 0) ||
       (Array.isArray(obj.storyPlans) && obj.storyPlans.length > 0) ||
-            (Array.isArray(obj.groupMessages) && obj.groupMessages.length > 0) ||
+      (Array.isArray(obj.groupMessages) && obj.groupMessages.length > 0) ||
       (obj.groupHistories && Object.values(obj.groupHistories).some(arr => Array.isArray(arr) && arr.length > 0)) ||
-
       (obj.dmHistories && Object.keys(obj.dmHistories).some(k => Array.isArray(obj.dmHistories[k]) && obj.dmHistories[k].length > 0)) ||
       obj.emperorSpyData || obj.theaterText || obj.innerThought || obj.diary || obj.tacitData
     );
@@ -451,9 +588,10 @@
     plotSummary: [], palaceDynamics: [], outsideDynamics: [], npcFocusDynamics: [],
     mailboxList: [], activeMailId: null, mailComposeOpen: false, mailComposeTarget: "萧承稷",
     roundSnapshots: {},
-    posts: [], storyPlans: [],palaceSchedules: [], theaterText: "", theaterTitle: "", replyTargets: {},
+    posts: [], momentsNotifications: [], momentsNotifOpen: false,
+    storyPlans: [], palaceSchedules: [], theaterText: "", theaterTitle: "", replyTargets: {},
     chatQuoteTarget: null, dmQuoteTarget: null, showAtPicker: false, atFilterKeyword: "",
-    groupMessages: [], groupHistories: {},groupLockedTheme: "", groupLockedCustomText: "", pendingGroupThemeSwitch: null,
+    groupMessages: [], groupHistories: {}, groupLockedTheme: "story_sync", groupLockedCustomText: "", pendingGroupThemeSwitch: null,
     dmNpcOptions: [...BASE_DM_NPC_CATALOG],
     dmActiveNpc: "萧承稷", dmHistories: {}, dmTyping: false, chatroomTyping: false,
     tacitMode: "guess_xiao", tacitTopic: "日常小习惯与怪癖", tacitData: null, tacitUserChoices: {},
@@ -466,14 +604,15 @@
 
   targetWin.__twIsManuallyCleared = false;
 
-  function addAppBadgeCount(appId, delta = 1) {
+    function addAppBadgeCount(appId, delta = 1, forceWhenOpen = false) {
     if (!appId) return;
-    if (state.currentApp === appId && !targetDoc.getElementById("twModalOverlay")?.classList.contains("tw-hidden")) return;
+    if (!forceWhenOpen && state.currentApp === appId && !targetDoc.getElementById("twModalOverlay")?.classList.contains("tw-hidden")) return;
     if (!state.appUnreadBadges) state.appUnreadBadges = {};
     state.appUnreadBadges[appId] = (Number(state.appUnreadBadges[appId]) || 0) + Math.max(1, Number(delta) || 1);
     renderPhoneHomeGrid();
     triggerFabGlowReminder();
   }
+
 
   function clearAppBadgeCount(appId) {
     if (!appId || !state.appUnreadBadges) return;
@@ -481,7 +620,7 @@
     renderPhoneHomeGrid();
   }
 
-  function explicitClearCurrentArchive() {
+    function explicitClearCurrentArchive() {
     state.savedAt = 0;
     state.userName = detectCurrentUserName();
     state.appUnreadBadges = {};
@@ -493,11 +632,13 @@
     state.plotSummary = []; state.palaceDynamics = []; state.outsideDynamics = []; state.npcFocusDynamics = [];
     state.mailboxList = []; state.activeMailId = null; state.mailComposeOpen = false;
     state.roundSnapshots = {};
-    state.posts = []; state.storyPlans = []; state.theaterText = ""; state.theaterTitle = ""; state.replyTargets = {};
+    state.posts = []; state.momentsNotifications = []; state.momentsNotifOpen = false;
+    state.storyPlans = []; state.theaterText = ""; state.theaterTitle = ""; state.replyTargets = {};
     state.chatQuoteTarget = null; state.dmQuoteTarget = null; state.showAtPicker = false; state.atFilterKeyword = "";
-        state.groupMessages = []; state.groupHistories = {};
-    state.groupLockedTheme = ""; state.groupLockedCustomText = ""; state.pendingGroupThemeSwitch = null;
-
+    state.groupMessages = []; state.groupHistories = {};
+    state.groupLockedTheme = config.groupChatTheme || "story_sync";
+    state.groupLockedCustomText = config.groupChatCustomThemeText || "";
+    state.pendingGroupThemeSwitch = null;
     state.dmActiveNpc = "萧承稷"; state.dmHistories = {};
     state.tacitData = null; state.tacitUserChoices = {};
     state.dmTyping = false; state.chatroomTyping = false;
@@ -505,16 +646,15 @@
     state.emperorCardClickCount = 0; state.emperorPeekAccumulatedSec = 0;
     state.emperorNextCatchThreshold = Math.floor(Math.random() * 3) + 3;
     state.emperorNextTimeThresholdSec = Math.floor(Math.random() * 16) + 22;
-    // ✅ 强制清空【剧情选择】的所有数据、输入框与DOM列表
-    state.storyPlans = [];
     if (Array.isArray(state.actionOptions)) state.actionOptions = [];
     const ideaInp = targetDoc.getElementById("twStoryCustomIdea");
     if (ideaInp) ideaInp.value = "";
     const planListEl = targetDoc.getElementById("twStoryPlanList");
     if (planListEl) planListEl.innerHTML = `<div class="tw-empty-hint">目前空白，请点击手动刷新。</div>`;
     rootEl?.querySelectorAll("#twStoryPlanChips .tw-chip").forEach(c => c.classList.remove("active"));
-
+    loadGlobalConfig();
   }
+
 
   function applyParsedPayloadToState(parsed) {
     if (!parsed || typeof parsed !== "object") return false;
@@ -544,24 +684,22 @@
       state.roundSnapshots = parsed.roundSnapshots;
     }
     if (Array.isArray(parsed.posts)) state.posts = parsed.posts;
+    if (Array.isArray(parsed.momentsNotifications)) state.momentsNotifications = parsed.momentsNotifications;
     if (Array.isArray(parsed.storyPlans)) state.storyPlans = parsed.storyPlans;
     if (Array.isArray(parsed.palaceSchedules)) state.palaceSchedules = parsed.palaceSchedules;
-
     if (parsed.theaterText !== undefined) state.theaterText = parsed.theaterText;
     if (parsed.theaterTitle !== undefined) state.theaterTitle = parsed.theaterTitle;
     if (parsed.groupHistories && typeof parsed.groupHistories === "object") {
       state.groupHistories = parsed.groupHistories;
     } else if (Array.isArray(state.groupMessages) && state.groupMessages.length) {
-      // 兼容旧档：把旧档的群聊自动归入当时的主题房间
-      const initKey = parsed.groupLockedTheme || config.groupChatTheme || "story_sync";
+      const initKey = parsed.groupLockedTheme || "story_sync";
       state.groupHistories = { [initKey]: state.groupMessages };
     }
-
-    if (parsed.groupLockedTheme !== undefined) state.groupLockedTheme = parsed.groupLockedTheme;
-    if (parsed.groupLockedCustomText !== undefined) state.groupLockedCustomText = parsed.groupLockedCustomText;
-    if (!state.groupLockedTheme && Array.isArray(state.groupMessages) && state.groupMessages.length > 0) {
-      state.groupLockedTheme = config.groupChatTheme || "story_sync";
-      state.groupLockedCustomText = config.groupChatCustomThemeText || "";
+    state.groupLockedTheme = parsed.groupLockedTheme || "story_sync";
+    state.groupLockedCustomText = parsed.groupLockedCustomText || "";
+    if (!state.groupHistories[state.groupLockedTheme] || !state.groupHistories[state.groupLockedTheme].length) {
+      config.groupChatTheme = "story_sync";
+      state.groupLockedTheme = "story_sync";
     }
     if (parsed.tacitData !== undefined) state.tacitData = parsed.tacitData;
     if (parsed.tacitUserChoices && typeof parsed.tacitUserChoices === "object") state.tacitUserChoices = parsed.tacitUserChoices;
@@ -683,10 +821,11 @@
       plotSummary: state.plotSummary, palaceDynamics: state.palaceDynamics,
       outsideDynamics: state.outsideDynamics, npcFocusDynamics: state.npcFocusDynamics,
       mailboxList: state.mailboxList, roundSnapshots: state.roundSnapshots,
-      posts: state.posts, storyPlans: state.storyPlans,palaceSchedules: state.palaceSchedules,
+      posts: state.posts, momentsNotifications: state.momentsNotifications,
+      storyPlans: state.storyPlans, palaceSchedules: state.palaceSchedules,
       theaterText: state.theaterText, theaterTitle: state.theaterTitle,
-      groupMessages: state.groupMessages,      groupMessages: state.groupMessages, groupHistories: state.groupHistories, groupLockedTheme: state.groupLockedTheme,
- groupLockedTheme: state.groupLockedTheme, groupLockedCustomText: state.groupLockedCustomText,
+      groupMessages: state.groupMessages, groupHistories: state.groupHistories,
+      groupLockedTheme: state.groupLockedTheme, groupLockedCustomText: state.groupLockedCustomText,
       tacitData: state.tacitData, tacitUserChoices: state.tacitUserChoices,
       dmActiveNpc: state.dmActiveNpc, dmHistories: state.dmHistories,
       dmCustomNpcs: state.dmNpcOptions.filter(x => x.isDynamic),
@@ -741,65 +880,36 @@
     }
   });
 
+  // 固定为日常鲜活古风白话风格 + 丰富题材库
   function getForumStylePromptBlock() {
-    const styleKey = config.forumSpeakStyle || "lively";
-    const preset = FORUM_STYLE_PRESETS[styleKey] || FORUM_STYLE_PRESETS.lively;
-    const customTxt = (config.forumCustomStyleText || "").trim();
-    const activeDesc = (styleKey === "custom" && customTxt) ? `用户自定义说话风格要求：【${customTxt}】` : preset.desc;
     const uName = state.userName || detectCurrentUserName();
-    const customAlias = (config.forumNickname || "").trim();
-    return `\n【论坛说话风格、群像世界观与最高禁令（当前风格：${preset.name}）】：\n1. 风格要求：${activeDesc}\n2. 严禁死板书面语与车轱辘话！\n3. 【去中心化鲜活世界铁律】：论坛是整个太微宫、前朝官署与长安百坊的公共水区，【绝对不要全都围着 ${uName} 转】！生成的帖子里，最多只允许 1 条与当前主线或 ${uName} 沾边，其余帖子必须写宫内宫外其他人的趣闻！\n4. 评论构成必须包含两种：一部分NPC直接针对主帖内容发表评论，另一部分NPC互相点名回复楼上其他NPC！\n5. 【绝对禁令】：严禁AI替（${uName}${customAlias ? ` 或马甲 ${customAlias}` : ""}）发帖或发表任何评论！`;
+    return `\n【仿真古代朋友圈（玉简留影）铁律】：
+1. 语言风格：日常鲜活的古风白话口吻！像真实的大景朝臣、东西六宫妃嫔、六局太监女官、长安坊市民众私下发朋友圈与唠嗑，要有强烈的身份反差感（例如：魏征连发朋友圈都在痛心疾首劝谏、赵度算盘珠子精打细算、柳宗元铁面讲律法、卢婉兮酸言酸语阴阳怪气、沈青禾小声晒草药、小禄子吐槽当差腿酸、秦老四晒鬼市黑货、阿古拉抱怨鸿胪寺伙食不如草原烤羊）。
+2. 【十二大丰富题材（每条动态必须选不同题材，严禁扎堆晒茶点！）】：
+   ① 前朝当值吐槽（早朝冻脚、门下省封驳吵架、户部催账、翰林院熬夜拟诏）；
+   ② 东西六宫交锋与日常（承香殿投壶、玉照宫搭台听戏、淑景殿立规矩、凝华殿显摆翡翠、揽月阁掐尖、听竹轩雨夜抄书、翠微居晒药草）；
+   ③ 内廷六局打工人心酸（尚食局苏云娘研制新酥山、尚衣局沈碧螺赶制吉服、大盈库冯保盘库、飞龙厩韩烈驯烈马、小太监跑腿八卦）；
+   ④ 武将校场与边关风声（北苑跑马比剑、金吾卫秦武抓宵禁、朔方军报、西域汗血马）；
+   ⑤ 长安东西市奇闻（醉仙楼新酿、西市波斯胡商穆罕晒宝石、鬼市夜开、渭水漕帮船队、曲江池钟离弦抚琴、太学沈星河骂世家、济世堂白芷晒毒草）；
+   ⑥ 皇室宗亲日常（端王萧承泽偷溜猎犬怕被皇兄查功课、恭亲王萧承瑞抄佛经品画）。
+3. 【去中心化】：最多只允许 1 条与 ${uName} 直接相关，其余必须展现大景王朝庞大鲜活的群像百态！
+4. 【三端记忆互通】：若某位 NPC 曾在鱼雁信匣送礼写信或在私聊聊过某事，可在动态或评论里自然呼应。
+5. 【绝对禁令】：全部采用真实纯姓名，严禁 AI 替 ${uName} 发布朋友圈或发表任何评论！`;
   }
+
 
   function isNpcMatchingUser(rawAuthorStr) {
     if (!rawAuthorStr) return false;
     const s = String(rawAuthorStr).trim();
     const uName = state.userName || detectCurrentUserName();
-    const customAlias = (config.forumNickname || "").trim();
     if (uName && (s === uName || s.includes(`（${uName}`) || s.includes(`(${uName}`) || s.includes(`·${uName}`))) return true;
-    if (customAlias && (s === customAlias || s.includes(customAlias))) return true;
     if (/^(玩家|女主|user)$/i.test(s)) return true;
     return false;
   }
-  // ====== 新增：注入群聊古风头衔牌 CSS 样式 ======
-  try {
-    const titleCss = `
-      .tw-group-title-badge {
-        display: inline-block;
-        padding: 0.5px 5px;
-        margin-right: 4px;
-        font-size: 9.5px;
-        font-weight: bold;
-        line-height: 1.35;
-        color: #fff8eb;
-        background: linear-gradient(135deg, #852922 0%, #b88a3e 100%);
-        border: 1px solid #e8c987;
-        border-radius: 3px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.18);
-        letter-spacing: 0.5px;
-        vertical-align: middle;
-      }
-      .tw-group-title-badge.emperor {
-        background: linear-gradient(135deg, #591611 0%, #d4a857 100%);
-        color: #fffdf5;
-        border-color: #ffe8a3;
-      }
-      .tw-group-title-badge.consort {
-        background: linear-gradient(135deg, #913948 0%, #cfa0a8 100%);
-      }
-      .tw-group-title-badge.court {
-        background: linear-gradient(135deg, #2c594e 0%, #6e8f85 100%);
-      }
-    `;
-    const st = targetDoc.getElementById("tw-floating-style");
-    if (st && !st.textContent.includes("tw-group-title-badge")) {
-      st.textContent += titleCss;
-    }
-  } catch (e) {}
 
-  // ====== 全员纯姓名与极简职位映射表（与你的 getWorldAddressRules 100% 同步） ======
+  // ====== 全员纯姓名与极简职位映射表（萧承稷统一为“圣上”） ======
   const NPC_ROLE_LOOKUP = {
-    "萧承稷": "圣上", "萧承泽": "端王", "萧承瑞": "恭亲王", "萧承礼": "废庶人",
+    "萧承稷": "圣上", "萧四郎": "外乡客", "萧四爷": "京城豪客", "萧承泽": "端王", "萧承瑞": "恭亲王", "萧承礼": "废庶人",
     "崔清漪": "淑妃", "秦昭华": "德妃", "卢婉兮": "修仪", "苏枕月": "丽嫔",
     "柳如絮": "婕妤", "郑芷兰": "美人", "周妙音": "才人", "韩怜儿": "宝林", "沈青禾": "选侍",
     "沈砚": "中书侍郎", "陆敬": "镇国大将军", "温言酌": "太医署院判", "霍惊弦": "定远侯世子",
@@ -812,39 +922,44 @@
     "韩烈": "御马监副使", "莫姑姑": "掌罚女官", "锦书": "掌事宫女", "钱三禄": "首领太监",
     "翡翠": "贴身宫女", "素心": "贴身宫女", "红袖": "贴身宫女", "丹橘": "掌事宫女",
     "王大宝": "首领太监", "迎春": "贴身宫女", "听雪": "贴身宫女", "杏儿": "粗使宫女",
-    "小桂子": "洒扫太监", "书筠": "掌事宫女", "阿禾": "贴身宫女", "顾清商": "听雨楼花魁",
-    "洛青衣": "酒肆老板娘", "白芷": "坐堂女医", "柳三娘": "商行掌柜", "崔明远": "校书郎",
-    "沈星河": "太学生", "燕十三": "漕帮总舵主", "钟离弦": "第一琴师", "秦老四": "黑市头目",
-    "阿古拉": "铁勒质子", "穆罕": "波斯胡商", "慧觉大师": "佛寺主持"
+    "小桂子": "洒扫太监", "书筠": "掌事宫女", "阿禾": "贴身宫女",
+    "顾清商": "听雨楼花魁", "洛青衣": "酒肆老板娘", "白芷": "坐堂女医", "柳三娘": "商行掌柜",
+    "崔明远": "校书郎", "沈星河": "太学生", "燕十三": "漕帮总舵主", "钟离弦": "第一琴师",
+    "秦老四": "黑市头目", "阿古拉": "铁勒质子", "穆罕": "波斯胡商", "慧觉大师": "佛寺主持",
+    "裴昭": "裴府长姐", "秦妈妈": "裴府管事", "墨竹": "裴府护院", "晚晴": "陪嫁丫鬟",
+    "裴卢氏": "裴氏二夫人", "裴二夫人": "裴氏伯母", "裴婉儿": "裴氏表妹"
   };
 
-  // 解析任意带有多重括号或前缀的名字，返回 { pureName: "纯姓名", role: "极简职位", dropdownLabel: "纯姓名（极简职位）" }
   function parsePureNameAndRole(rawNameStr, fallbackTitle = "") {
     let s = String(rawNameStr || "").replace(/\[.*?\]/g, "").trim();
     if (!s) return { pureName: "宫人", role: "内廷", dropdownLabel: "宫人（内廷）" };
 
-    // 提取第一个括号里的内容作为候选职位，并剥离所有括号得到纯姓名
-    const roleMatch = s.match(/[（(]([^）)]+)[）)]/);
-    let extractedRole = roleMatch ? roleMatch[1].trim() : "";
+    const bracketMatches = [...s.matchAll(/[（(]([^）)]+)[）)]/g)];
+    let extractedRole = bracketMatches.length ? bracketMatches[0][1].trim() : "";
     let pureName = s.replace(/[（(][^）)]*[）)]/g, "").replace(/[·•\-—_]/g, "").trim();
 
+    if (bracketMatches.length) {
+      const inside = bracketMatches[0][1].split(/[·•\s]/)[0].trim();
+      if (NPC_ROLE_LOOKUP[inside]) {
+        pureName = inside;
+        extractedRole = NPC_ROLE_LOOKUP[inside];
+      }
+    }
     if (!pureName) pureName = s;
 
-    // 优先使用标准映射表里的极简职位，避免出现“甘露殿 · 皇帝”这种带殿名的长头衔
     let finalRole = NPC_ROLE_LOOKUP[pureName] || extractedRole || fallbackTitle || "";
     if (finalRole.includes("·")) {
       const parts = finalRole.split("·").map(p => p.trim()).filter(Boolean);
       finalRole = parts[parts.length - 1] || finalRole;
     }
-    // 去掉职位里多余的品级前缀（如“正二品丽嫔”精简为“丽嫔”）
     finalRole = finalRole.replace(/^(?:正|从)[一二三四五六七八九]品\s*/, "").replace(/\[.*?\]/g, "").trim();
+    if (finalRole === "皇帝" || finalRole === "天子" || finalRole === "大景天子") finalRole = "圣上";
     if (finalRole === pureName) finalRole = NPC_ROLE_LOOKUP[pureName] || "";
 
     const dropdownLabel = finalRole ? `${pureName}（${finalRole}）` : pureName;
     return { pureName, role: finalRole, dropdownLabel };
   }
 
-  // 自动清洗并合并 state.dmNpcOptions 中重复的人物（如两个萧承稷合并为一个）
   function deduplicateDmNpcOptions() {
     if (!Array.isArray(state.dmNpcOptions)) return;
     const seenPureNames = new Set();
@@ -854,7 +969,6 @@
       const { pureName, role, dropdownLabel } = parsePureNameAndRole(item.name || item.id, item.title);
       if (!pureName || isNpcMatchingUser(pureName)) continue;
       if (seenPureNames.has(pureName)) {
-        // 如果已存在该纯姓名，仅合并 inCurrentPlot 状态，绝不重复塞入第二个人！
         const exist = cleaned.find(x => parsePureNameAndRole(x.name || x.id).pureName === pureName);
         if (exist && item.inCurrentPlot) exist.inCurrentPlot = true;
         continue;
@@ -868,15 +982,9 @@
     state.dmNpcOptions = cleaned;
   }
 
-  // 生成群聊专用的【古风头衔牌 + 纯姓名】HTML
-    // 生成群聊专用的【古风泥金头衔牌 + 纯姓名】HTML（自带内联样式，100% 显示精致宫牌！）
   function buildGroupSenderWithTitleHtml(rawSender, isSelf = false) {
     const uName = state.userName || detectCurrentUserName();
-
-    // 基础宫牌样式（圆角、金边、阴影、垂直居中）
     const baseStyle = "display:inline-block;padding:1px 6px;margin-right:5px;font-size:9.5px;font-weight:bold;line-height:1.35;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.22);letter-spacing:0.5px;vertical-align:middle;";
-
-    // 四大阵营专属古风配色（帝王黑金、后妃胭脂、朝臣官袍青、内廷泥金）
     const styleMap = {
       emperor: baseStyle + "background:linear-gradient(135deg,#4a120e 0%,#b88a3e 100%);color:#fffdf5;border:1px solid #ffe8a3;",
       consort: baseStyle + "background:linear-gradient(135deg,#8f3342 0%,#c97a86 100%);color:#fff8eb;border:1px solid #f2d1d5;",
@@ -889,10 +997,11 @@
       return `<span style="${styleMap.consort}">${enforceAddressingRules(uRole)}</span><span style="vertical-align:middle;">${uName}</span>`;
     }
 
-    const { pureName, role } = parsePureNameAndRole(rawSender);
+    let { pureName, role } = parsePureNameAndRole(rawSender);
     let themeKey = "default";
-    if (pureName === "萧承稷" || role === "皇帝" || role === "天子") {
+    if (pureName === "萧承稷" || role === "圣上" || role === "皇帝" || role === "天子") {
       themeKey = "emperor";
+      role = "圣上";
     } else if (/(妃|嫔|昭仪|修仪|婕妤|美人|才人|宝林|选侍)/.test(role)) {
       themeKey = "consort";
     } else if (/(侍郎|将军|尚书|侍中|太医|院判|大理寺|世子|中郎将|御史|节度使|学士|校书郎|太学生)/.test(role)) {
@@ -904,7 +1013,6 @@
       : "";
     return `${badgeHtml}<span style="vertical-align:middle;">${enforceAddressingRules(pureName)}</span>`;
   }
-
 
   function formatConsortStandardName(rawName) {
     let s = String(rawName || "").trim();
@@ -937,11 +1045,9 @@
     return txt;
   }
 
-   // 剥离文本中人物名字后紧跟的职位括号，如将“@崔清漪（淑妃）”或“苏枕月（丽嫔）嗑着瓜子”净化为“@崔清漪”、“苏枕月嗑着瓜子”
   function stripInlineRoleBrackets(text) {
     if (!text) return "";
     let s = enforceAddressingRules(text);
-    // 匹配已知角色或 @提及 后面的（职位）括号并剥离
     s = s.replace(/(@[\u4e00-\u9fa5]{2,4})[（(][^）)\s]{1,8}[）)]/g, "$1");
     Object.keys(NPC_ROLE_LOOKUP || {}).forEach(pureName => {
       s = s.replace(new RegExp(`${pureName}[（(][^）)]{1,10}[）)]`, "g"), pureName);
@@ -949,63 +1055,49 @@
     return s;
   }
 
-  function highlightMentionsHtml(rawText) {
+    function highlightMentionsHtml(rawText) {
     const safe = stripInlineRoleBrackets(rawText || "");
-    return safe.replace(/(@[\u4e00-\u9fa5A-Za-z0-9_·]+)/g, '<b class="tw-at-highlight">$1</b>');
+    const knownNames = [
+      "全体成员",
+      ...Object.keys(NPC_ROLE_LOOKUP || {}),
+      ...(Array.isArray(state.dmNpcOptions) ? state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName) : [])
+    ].filter(Boolean);
+    const uniqueNames = [...new Set(knownNames)].sort((a, b) => b.length - a.length);
+    const namePattern = uniqueNames.map(n => escapeRegExp(n)).join("|");
+    const reg = namePattern
+      ? new RegExp(`(@(?:${namePattern}|[\\u4e00-\\u9fa5]{2,3}(?=\\s|$|[，。！？、：,:!?.])))`, "g")
+      : /(@[\u4e00-\u9fa5]{2,3}(?=\s|$|[，。！？、：,:!?.]))/g;
+    return safe.replace(reg, '<b class="tw-at-highlight">$1</b>');
   }
 
 
-    function stripRoleFromForumNick(str) {
-    // 将“趣味网名（真名·职位）”或“趣味网名（真名（职位））”统一净化为“趣味网名（纯真名）”
-    return String(str || "")
-      .replace(/\(([^)]+)\)/g, "（$1）")
-      .replace(/（([^）·\s]+)[·\s][^）]*）/g, "（$1）")
-      .replace(/（([^）]+?)（[^）]*）[^）]*）/g, "（$1）");
-  }
-
-  function normalizeForumNickWithRealName(rawNick, fallbackIdx = 0) {
-    let s = String(rawNick || "").trim();
-    if (!s) return stripRoleFromForumNick(FALLBACK_FORUM_NICKS[fallbackIdx % FALLBACK_FORUM_NICKS.length]);
+  function normalizeMomentsRealName(rawName, fallbackIdx = 0) {
     const uName = state.userName || detectCurrentUserName();
-    const customAlias = (config.forumNickname || "").trim();
-    if (customAlias && (s === customAlias || s === `【${customAlias}】`)) return customAlias;
-    if (s === uName) return customAlias ? customAlias : uName;
-    s = stripRoleFromForumNick(enforceAddressingRules(s, true));
-    if (s.includes("（") && s.includes("）")) return s;
-    for (const item of NPC_ALIAS_MAP) {
-      for (const kw of item.match) {
-        if (s === kw) return stripRoleFromForumNick(item.full);
-        if (s.includes(kw)) {
-          const pureNick = s.replace(kw, "").replace(/[·\-—_：:\s]/g, "").trim();
-          return pureNick ? `${pureNick}（${item.match[0]}）` : stripRoleFromForumNick(item.full);
-        }
-      }
-    }
-    return stripRoleFromForumNick(s);
+    let s = String(rawName || "").trim();
+    if (!s) return FALLBACK_MOMENTS_AUTHORS[fallbackIdx % FALLBACK_MOMENTS_AUTHORS.length];
+    if (s === uName) return uName;
+    const { pureName } = parsePureNameAndRole(enforceAddressingRules(s));
+    return pureName || FALLBACK_MOMENTS_AUTHORS[fallbackIdx % FALLBACK_MOMENTS_AUTHORS.length];
   }
-
 
   function pickForumNick(obj, fallbackIdx = 0) {
-    if (!obj || typeof obj !== "object") return FALLBACK_FORUM_NICKS[fallbackIdx % FALLBACK_FORUM_NICKS.length];
-    const customAlias = (config.forumNickname || "").trim();
-    if (obj.isSelfUser) return customAlias || state.userName;
-    const realNameField = obj.realName || obj.trueName || obj.npc || obj.character || "";
-    const candidates = [obj.nick, obj.nickname, obj.author, obj.user, obj.username, obj.name, obj.sender, obj.poster, obj.speaker];
+    if (!obj || typeof obj !== "object") return FALLBACK_MOMENTS_AUTHORS[fallbackIdx % FALLBACK_MOMENTS_AUTHORS.length];
+    if (obj.isSelfUser) return state.userName || detectCurrentUserName();
+    const candidates = [obj.author, obj.realName, obj.trueName, obj.name, obj.user, obj.nick, obj.nickname, obj.sender, obj.poster, obj.speaker];
     for (const c of candidates) {
       if (typeof c === "string" && c.trim()) {
-        let raw = c.trim();
-        if (isNpcMatchingUser(raw) || isNpcMatchingUser(realNameField)) return FALLBACK_FORUM_NICKS[fallbackIdx % FALLBACK_FORUM_NICKS.length];
-        if (realNameField && typeof realNameField === "string" && !raw.includes("（") && !raw.includes("(")) raw = `${raw}（${realNameField.trim()}）`;
-        return normalizeForumNickWithRealName(raw, fallbackIdx);
+        const raw = c.trim();
+        if (isNpcMatchingUser(raw)) return FALLBACK_MOMENTS_AUTHORS[fallbackIdx % FALLBACK_MOMENTS_AUTHORS.length];
+        return normalizeMomentsRealName(raw, fallbackIdx);
       }
     }
-    return FALLBACK_FORUM_NICKS[fallbackIdx % FALLBACK_FORUM_NICKS.length];
+    return FALLBACK_MOMENTS_AUTHORS[fallbackIdx % FALLBACK_MOMENTS_AUTHORS.length];
   }
 
   function pickForumText(obj) {
     if (!obj || typeof obj !== "object") return "";
     for (const c of [obj.text, obj.content, obj.comment, obj.reply, obj.body, obj.message, obj.msg]) {
-      if (typeof c === "string" && c.trim()) return enforceAddressingRules(c.trim(), true);
+      if (typeof c === "string" && c.trim()) return stripInlineRoleBrackets(enforceAddressingRules(c.trim()));
     }
     return "";
   }
@@ -1110,56 +1202,149 @@
     saveConfig();
   }
 
-  function getWorldAddressRules(hideTrueUserIdentity = false) {
-    const uName = state.userName || detectCurrentUserName();
-    const customAlias = (config.forumNickname || "").trim();
-    const userSection = hideTrueUserIdentity && customAlias
-      ? `一、论坛匿名马甲盲猜铁律：当前发言人使用匿名马甲「${customAlias}」，所有人不知其真名与位分，严禁写出「${uName}」！`
-      : `一、当前女主叫：${uName}（直接写名字，严禁加【】方括号）。`;
+  const BRANCH_NPC_POOLS = {
+    folk_city: [
+      { id: "柳三娘", name: "柳三娘", display: "柳三娘（商行掌柜）", title: "商行掌柜", seal: "锦绣百味", keywords: ["柳三娘", "百味斋", "锦绣阁"], personality: "东市锦绣阁与百味斋大掌柜，四海商行下属，干脆利落、热情爽快，擅长点心与衣裙首饰，常与民女或坊间往来。" },
+      { id: "白芷", name: "白芷", display: "白芷（坐堂女医）", title: "坐堂女医", seal: "济世白芷", keywords: ["白芷", "济世堂"], personality: "18岁西城延寿坊济世堂坐堂女医，温言酌记名弟子，聪明机灵、说话直接、胆子大。" },
+      { id: "沈星河", name: "沈星河", display: "沈星河（太学生）", title: "太学生", seal: "兰亭星河", keywords: ["沈星河", "兰亭书局"], personality: "21岁国子监太学生、兰亭书局少东家（沈砚远房堂弟），正直傲骨、痛恨世家兼并，只当萧承稷是冷脸贵公子萧四郎。" },
+      { id: "钟离弦", name: "钟离弦", display: "钟离弦（第一琴师）", title: "第一琴师", seal: "春水琴音", keywords: ["钟离弦", "春水舫"], personality: "29岁长安第一琴师、曲江春水舫常驻乐师，冷淡清高、不巴结权贵，唯遇知音方抚琴。" },
+      { id: "燕十三", name: "燕十三", display: "燕十三（漕帮总舵主）", title: "漕帮总舵主", seal: "渭水漕印", keywords: ["燕十三", "漕帮", "广运潭"], personality: "33岁渭水漕帮总舵主，粗犷细心、重江湖义气，替萧承稷与谢无咎看守水路码头。" },
+      { id: "秦老四", name: "秦老四", display: "秦老四（黑市头目）", title: "黑市头目", seal: "鬼市铜牌", keywords: ["秦老四", "白发鬼", "鬼市"], personality: "52岁西市地下黑市负责人，眼光毒辣，替谢无咎与便装萧承稷搜罗孤本舆图与稀罕物。" },
+      { id: "穆罕", name: "穆罕", display: "穆罕（波斯胡商）", title: "波斯胡商", seal: "丝路商印", keywords: ["穆罕", "穆大胡子", "宝玉行"], personality: "40岁西市波斯宝玉行大老板，热情豪爽，手握西域良马与奇珍宝石货源。" },
+      { id: "慧觉大师", name: "慧觉大师", display: "慧觉大师（佛寺主持）", title: "佛寺主持", seal: "慈恩慧觉", keywords: ["慧觉大师", "大慈恩寺"], personality: "68岁城南大慈恩寺主持，慈悲通透，早年曾接济冷院中的少年萧承稷。" },
+      { id: "崔明远", name: "崔明远", display: "崔明远（校书郎）", title: "校书郎", seal: "清河明远", keywords: ["崔明远", "探花"], personality: "23岁清河崔氏嫡长孙、新科探花、秘书省校书郎，表面温和有礼，实则极重世家门第。" }
+    ],
+    wife: [
+      { id: "裴昭", name: "裴昭", display: "裴昭（裴府长姐）", title: "裴府长姐", seal: "裴氏阿姊", keywords: ["裴昭", "阿姊", "长姐"], personality: "裴玄度亲长姐，温和宽厚、通透豁达，极疼爱弟媳，常帮弟弟递台阶或替弟媳挡驾。" },
+      { id: "晚晴", name: "晚晴", display: "晚晴（陪嫁丫鬟）", title: "陪嫁丫鬟", seal: "晚晴私记", keywords: ["晚晴"], personality: "女主贴身陪嫁丫鬟，活泼机灵、护主心切，最先察觉圣上看夫人的眼神不对劲。" },
+      { id: "墨竹", name: "墨竹", display: "墨竹（裴府护院）", title: "裴府护院", seal: "墨竹随行", keywords: ["墨竹"], personality: "裴玄度贴身随从兼护院统领，机警沉稳、武艺高强，负责护送夫人与传递密信。" },
+      { id: "秦妈妈", name: "秦妈妈", display: "秦妈妈（裴府管事）", title: "裴府管事", seal: "裴府内院", keywords: ["秦妈妈"], personality: "裴府内院管事妈妈，忠心护短、厨艺极好，全心向着夫人。" },
+      { id: "裴卢氏", name: "裴卢氏", display: "裴卢氏（裴氏二夫人）", title: "裴氏二夫人", seal: "河东裴氏", keywords: ["裴卢氏", "裴二夫人", "伯母"], personality: "河东裴氏掌事伯母，势利刻薄，常拿宗族规矩与子嗣压人，企图塞人进裴府。" },
+      { id: "裴婉儿", name: "裴婉儿", display: "裴婉儿（裴氏表妹）", title: "裴氏表妹", seal: "婉儿花笺", keywords: ["裴婉儿", "表妹"], personality: "河东裴氏旁支表妹，娇纵虚荣，仰慕裴玄度权势容貌，妄图上位。" }
+    ]
+  };
 
-    const allNpcRoster = `
-【五、全员NPC名录与显示格式最高铁律】：
-⚠️ 显示格式死命令：在私聊、群聊、信匣、动态、中显示人物时，【只能输出“姓名（极简职位）”】（例如：沈砚（中书侍郎）、崔清漪（淑妃）、岁寒（掌事宫女）、苏云娘（尚食女官））。方括号 [...] 内的性别与居所仅供你在后台牢记，【绝对禁止】把性别（男/女）或居所（如甘露殿/淑景殿）写进显示的职位括号里！严禁张冠李戴或捏造假人名！论坛保持匿名。
-1. 【帝王皇室】：萧承稷（圣上）[男·居甘露殿]、萧承泽（端王）[男·七弟]、萧承瑞（恭亲王）[男·长兄]、萧承礼（废庶人）[男·囚宗正寺]。
-2. 【后宫妃嫔（自称妾/妾身）】：崔清漪（淑妃）[女·居淑景殿]、秦昭华（德妃）[女·居承香殿]、卢婉兮（修仪）[女·居凝华殿]、苏枕月（丽嫔）[女·居玉照宫]、柳如絮（婕妤）[女·居听竹轩]、郑芷兰（美人）[女·居流霞阁]、周妙音（才人）[女·居揽月阁]、韩怜儿（宝林）[女·居秋水居]、沈青禾（选侍）[女·居翠微居]。
-3. 【前朝重臣（均为男）】：沈砚（中书侍郎）、陆敬（镇国大将军）、温言酌（太医署院判）、霍惊弦（定远侯世子）、谢无咎（皇商）、裴玄度（大理寺卿）、卫凛（羽林中郎将）、崔玄礼（门下侍中）、卢承宗（吏部尚书）、赵度（户部尚书）、柳宗元（刑部尚书）、温庭筠（翰林学士）、魏征（御史大夫）、秦武（左金吾卫大将军）、顾长风（朔方节度使）、侯君集（幽州节度使）。
-4. 【内廷宫人（均自称奴婢，后台牢记男女，严禁混淆）】：
-   - 御前与六尚：赵怀安（内侍总管）[男·太监]、小禄子（御前内侍）[男·太监]、小顺子（传事太监）[男]、福全（掌灯太监）[男]、岁寒（掌事宫女）[女·甘露殿]、惊蛰（奉茶宫女）[女·甘露殿]、宋姑姑（掌书女官）[女·秘阁]、苏云娘（尚食女官）[女·尚食局]、沈碧螺（司衣女官）[女·尚衣局]、林清河（御前太医）[男·尚药局]、魏长顺（造办管事）[男·太监]、冯保（守库太监）[男·大盈库]、韩烈（御马监副使）[男·飞龙厩]、莫姑姑（掌罚女官）[女·暴室]。
-   - 各宫宫人：锦书（掌事宫女）[女·伺候淑妃]、钱三禄（首领太监）[男·伺候淑妃]、翡翠（贴身宫女）[女·伺候卢修仪]、素心（贴身宫女）[女·伺候郑美人]、红袖（贴身宫女）[女·伺候周才人]、丹橘（掌事宫女）[女·伺候秦德妃]、王大宝（首领太监）[男·伺候秦德妃]、迎春（贴身宫女）[女·伺候苏丽嫔]、听雪（贴身宫女）[女·伺候柳婕妤]、杏儿（粗使宫女）[女·伺候沈选侍]、小桂子（洒扫太监）[男·伺候韩宝林]。
-   - 女主专属宫人（⚠️仅当${uName}身份为后妃时才可出现，若${uName}当前为宫女身份则严禁出场！）：书筠（掌事宫女）[女]、阿禾（贴身宫女）[女]。
-5. 【宫外长安】：顾清商（听雨楼花魁）[女·暗探]、洛青衣（酒肆老板娘）[女·西市]、白芷（坐堂女医）[女·济世堂]、柳三娘（商行掌柜）[女·东市]、崔明远（校书郎）[男·淑妃兄]、沈星河（太学生）[男·沈砚堂弟]、燕十三（漕帮总舵主）[男]、钟离弦（第一琴师）[男]、秦老四（黑市头目）[男]、阿古拉（铁勒质子）[男]、穆罕（波斯胡商）[男]、慧觉大师（佛寺主持）[男]。`;
+    function detectActiveStoryBranchAndWorldbook() {
+    const recentMsgs = getRawChatList(12);
+    const chatText = recentMsgs.map(m => m.raw || "").join("\n") + "\n" + (state.location || "") + "\n" + (state.userIdentity || "");
+    const uId = String(state.userIdentity || "");
 
-    return `\n【大景王朝世界观与人设最高铁律】：\n${userSection}\n二、萧承稷必自称“朕”（私下偶称“我”），严禁自称“孤”或“本王”！\n三、尊称皇帝为“陛下/圣人”，后妃称“娘娘/某娘子”自称“妾/妾身”，宫人自称“奴婢”，年长女官称“姑姑”。\n四、严禁AI代替（${uName}${customAlias ? ` 或 ${customAlias}` : ""}）说话！${allNpcRoster}`;
+    // 1. 臣妻线（大理寺卿裴玄度之妻·光德坊裴府栖梧院）
+    const isWifeRoute = /(裴府|光德坊|栖梧院|正心斋|外命妇|裴昭|晚晴|墨竹|秦妈妈|裴卢氏|裴婉儿|夫君.*裴玄度|裴玄度.*夫君)/.test(chatText) || /外臣妇|臣妻|裴夫人|命妇/.test(uId);
+
+    // 2. 民间线/舞姬（平康坊听雨楼清倌舞姬·萧四爷包场点舞）
+    const isDancerRoute = !isWifeRoute && (/(清倌|听雨楼.*舞|平康坊.*舞姬|萧四爷|包场点舞|脱籍文书|乐籍)/.test(chatText) || /舞姬|清倌|乐籍/.test(uId));
+
+    // 3. 破镜重圆线（昔日设局背叛萧四郎潜逃多年，今被抓回关押大理寺北狱诏狱/提调太微宫罪奴）
+    const isReunionRoute = !isWifeRoute && !isDancerRoute && (/(大理寺北狱|诏狱|重犯牢房|前朝旧案余孽|潜逃多年|政敌指使|设局构陷|铁链加身|罪奴.*伺候|提调入太微宫)/.test(chatText) || /罪奴|阶下囚|死囚|重犯|破镜重圆/.test(uId));
+
+    // 4. 民间线/民女（长安独门小院·救下遇刺重伤的萧四郎、沈砚、陆敬暂住西厢房）
+    const isFolkGirlRoute = !isWifeRoute && !isDancerRoute && !isReunionRoute && (/(西厢房|落魄兄弟|独门小院|叩门求助|养伤.*烧火|养伤.*劈柴|化名.*萧四郎)/.test(chatText) || /民女/.test(uId));
+
+    // 5. 后宫线（居西六宫芳林殿·配掌事宫女书筠、陪嫁宫女阿禾）
+    const isHaremRoute = !isWifeRoute && !isDancerRoute && !isReunionRoute && !isFolkGirlRoute && (/(芳林殿|书筠|阿禾|晨昏定省|协理六宫)/.test(chatText) || /(才人|美人|婕妤|充仪|修仪|昭仪|丽嫔|德妃|淑妃|贤妃|贵妃|皇后|选侍|宝林|后妃|嫔妃)/.test(uId));
+
+    // 6. 宫女线（甘露殿御前宫女·近身研墨奉茶当差）
+    const isMaidRoute = !isWifeRoute && !isDancerRoute && !isReunionRoute && !isFolkGirlRoute && !isHaremRoute && (/(御前宫女|甘露殿.*当差|放还文书|宫籍|研墨奉茶)/.test(chatText) || /宫女|女官|婢/.test(uId));
+
+
+    let dynamicWbNpcsText = "";
+    const dynamicExtractedNpcs = [];
+    try {
+      const th = targetWin.TavernHelper || window.TavernHelper;
+      const stCtx = targetWin.SillyTavern?.getContext?.() || window.SillyTavern?.getContext?.();
+      let entries = [];
+      if (stCtx?.worldInfo && Array.isArray(stCtx.worldInfo)) {
+        entries = stCtx.worldInfo;
+      } else if (th && typeof th.getWorldbook === "function") {
+        const wbNames = th.getCharWorldbookNames?.("current") || {};
+        const primaryWb = wbNames.primary || (Array.isArray(wbNames.additional) ? wbNames.additional[0] : "");
+        if (primaryWb) {
+          const wbData = th.getWorldbook(primaryWb);
+          if (Array.isArray(wbData)) entries = wbData;
+          else if (wbData?.entries) entries = Object.values(wbData.entries);
+        }
+      }
+
+      const activeBlueContents = [];
+      entries.forEach(ent => {
+        if (!ent || ent.disable || ent.enabled === false) return;
+        const content = String(ent.content || "");
+        if (!content) return;
+        const keys = Array.isArray(ent.key) ? ent.key : (typeof ent.key === "string" ? ent.key.split(",") : []);
+        const isKeyTriggered = keys.some(k => k && String(k).trim() && chatText.includes(String(k).trim()));
+
+        if (isKeyTriggered) {
+          activeBlueContents.push(content);
+          const npcMatches = content.matchAll(/姓名[:：]\s*["']?([^\n"']+?)["']?\s*\n+(?:[^\n]*\n){0,2}?\s*身份[:：]\s*["']?([^\n"']+?)["']?(?:\n|$)/g);
+          for (const m of npcMatches) {
+            const rawN = m[1].replace(/（.*?）|\(.*?\)/g, "").trim();
+            const rawRole = m[2].split(/[·，,（(]/)[0].trim().slice(0, 8);
+            if (rawN && rawN.length <= 5 && !NPC_ROLE_LOOKUP[rawN]) {
+              NPC_ROLE_LOOKUP[rawN] = rawRole || "剧情人物";
+              dynamicExtractedNpcs.push({ id: rawN, name: rawN, display: `${rawN}（${rawRole}）`, title: rawRole, keywords: [rawN], personality: `世界书蓝灯触发人物：${rawN}（${m[2]}）`, inCurrentPlot: true, isDynamic: true });
+            }
+          }
+        }
+      });
+      if (activeBlueContents.length) {
+        dynamicWbNpcsText = `\n【当前已触发的蓝灯分线世界书补充设定】：\n${activeBlueContents.join("\n").slice(0, 1400)}`;
+      }
+    } catch (e) {}
+
+        return { isWifeRoute, isFolkGirlRoute, isDancerRoute, isReunionRoute, isHaremRoute, isMaidRoute, isFolkRoute: isFolkGirlRoute || isDancerRoute, dynamicWbNpcsText, dynamicExtractedNpcs };
   }
 
 
-  function enforceAddressingRules(text, preserveForumAlias = false) {
+      function getWorldAddressRules() {
+    const uName = state.userName || detectCurrentUserName();
+    const userSection = `一、当前女主叫：${uName}（直接写名字，严禁加【】方括号）。`;
+    const { isWifeRoute, isFolkGirlRoute, isDancerRoute, isReunionRoute, isHaremRoute, isMaidRoute, dynamicWbNpcsText } = detectActiveStoryBranchAndWorldbook();
+
+    // 不再用死板的预设身份覆盖剧情，强制所有模块（信件/私聊/点歌/朋友圈）100%读取正剧实际剧情！
+    const branchRosterBlock = `\n6. 【🔥剧情绝对优先最高准则（严禁乱套预设身份）】：
+   - ${uName} 当前的真实处境、身份以及与各个人物的关系，**必须 100% 严格依据上方提供的【最新正剧剧情】来读取和推演**！
+   - 严禁脱离正剧剧情去套用其他分支的设定`;
+
+
+
+
+    const allNpcRoster = `
+【五、全员NPC名录与显示格式最高铁律】：
+⚠️ 显示格式死命令：仅在【选人列表、群聊/朋友圈头衔栏、信件寄件人栏】显示职位（萧承稷的职位一律为「圣上」）；而在【小剧场正文、奏折朱批反应、书信正文、聊天台词、故事摘要】等一切文章叙述中，提及任何人物【只准写纯姓名（如萧承稷、沈砚、霍惊弦）】，严禁在文章人名后加（圣上）、（中书侍郎）等职业括号！方括号 [...] 仅供后台参考，严禁写出！
+1. 【帝王皇室】：萧承稷（圣上）[男·居甘露殿，民间线化名萧四郎/萧四爷]、萧承泽（端王）[男·七弟]、萧承瑞（恭亲王）[男·长兄]、萧承礼（废庶人）[男·囚宗正寺]。
+2. 【萧承稷生死挚友与前朝重臣（均为男，宫内与民间线皆为核心群像）】：沈砚（中书侍郎）、陆敬（镇国大将军）、谢无咎（皇商）、霍惊弦（定远侯世子）、温言酌（太医署院判）、卫凛（羽林中郎将）、裴玄度（大理寺卿）、崔玄礼（门下侍中）、卢承宗（吏部尚书）、赵度（户部尚书）、柳宗元（刑部尚书）、温庭筠（翰林学士）、魏征（御史大夫）、秦武（左金吾卫大将军）、顾长风（朔方节度使）、侯君集（幽州节度使）。
+3. 【宫外长安民间NPC（民间民女线与舞姬线核心人物）】：顾清商（听雨楼花魁）[女·平康坊老板娘兼皇城司暗探]、柳三娘（商行掌柜）[女·东市锦绣阁与百味斋大掌柜]、洛青衣（酒肆老板娘）[女·西市胡月酒肆老板娘]、白芷（坐堂女医）[女·延寿坊济世堂女医，温言酌弟子]、沈星河（太学生）[男·崇仁坊兰亭书局少东家，沈砚堂弟]、钟离弦（第一琴师）[男·曲江春水舫乐师]、崔明远（校书郎）[男·清河崔氏探花郎]、燕十三（漕帮总舵主）[男·广运潭码头大当家]、秦老四（黑市头目）[男·西市地下鬼市负责人]、阿古拉（铁勒质子）[男·鸿胪寺三王子]、穆罕（波斯胡商）[男·西市宝玉行大老板]、慧觉大师（佛寺主持）[男·大慈恩寺高僧]。
+4. 【后宫妃嫔（自称妾/妾身）】：崔清漪（淑妃）[女·居淑景殿]、秦昭华（德妃）[女·居承香殿]、卢婉兮（修仪）[女·居凝华殿]、苏枕月（丽嫔）[女·居玉照宫]、柳如絮（婕妤）[女·居听竹轩]、郑芷兰（美人）[女·居流霞阁]、周妙音（才人）[女·居揽月阁]、韩怜儿（宝林）[女·居秋水居]、沈青禾（选侍）[女·居翠微居]。
+5. 【内廷宫人（均自称奴婢）】：赵怀安（内侍总管）[男·太监]、小禄子（御前内侍）[男·太监]、小顺子（传事太监）[男]、福全（掌灯太监）[男]、岁寒（掌事宫女）[女·甘露殿]、惊蛰（奉茶宫女）[女·甘露殿]、宋姑姑（掌书女官）[女·秘阁]、苏云娘（尚食女官）[女·尚食局]、沈碧螺（司衣女官）[女·尚衣局]、林清河（御前太医）[男·尚药局]、魏长顺（造办管事）[男·太监]、冯保（守库太监）[男·大盈库]、韩烈（御马监副使）[男·飞龙厩]、莫姑姑（掌罚女官）[女·暴室]、锦书（掌事宫女）[女]、钱三禄（首领太监）[男]、翡翠（贴身宫女）[女]、素心（贴身宫女）[女]、红袖（贴身宫女）[女]、丹橘（掌事宫女）[女]、王大宝（首领太监）[男]、迎春（贴身宫女）[女]、听雪（贴身宫女）[女]、杏儿（粗使宫女）[女]、小桂子（洒扫太监）[男]。（⚠️书筠、阿禾仅在女主为后妃身份时可用）。${branchRosterBlock}${dynamicWbNpcsText}`;
+
+    return `\n【大景王朝世界观与人设最高铁律】：\n${userSection}\n二、萧承稷在宫廷线自称“朕”，在民间线（化名萧四郎/萧四爷未亮明身份期）及私下对熟人称“我”，严禁自称“孤”或“本王”！\n三、尊称萧承稷为“圣上/陛下/圣人”，后妃称“娘娘/某娘子”自称“妾/妾身”，宫人自称“奴婢”，年长女官称“姑姑”。\n四、严禁AI代替（${uName}）说话！${allNpcRoster}`;
+  }
+
+  function enforceAddressingRules(text) {
     if (!text) return "";
     const uName = state.userName || detectCurrentUserName();
-    const customNick = (config.forumNickname || "").trim();
     let res = String(text);
-    const aliasPlaceholder = "__TW_FORUM_ALIAS_PROTECTED__";
-    if (preserveForumAlias && customNick) res = res.split(customNick).join(aliasPlaceholder);
     res = res
-      .replace(/【\s*(玩家|女主|user)\s*】/gi, preserveForumAlias && customNick ? customNick : uName)
-      .replace(/玩家|女主/g, preserveForumAlias && customNick ? customNick : uName)
-      .replace(/(?<!["'\w])user(?!["'\w])/gi, preserveForumAlias && customNick ? customNick : uName);
-    if (config.lastKnownUserName && config.lastKnownUserName !== uName && config.lastKnownUserName !== customNick) {
+      .replace(/【\s*(玩家|女主|user)\s*】/gi, uName)
+      .replace(/玩家|女主/g, uName)
+      .replace(/(?<!["'\w])user(?!["'\w])/gi, uName);
+    if (config.lastKnownUserName && config.lastKnownUserName !== uName) {
       res = res.split(config.lastKnownUserName).join(uName);
     }
-    if (uName !== "云鸢" && customNick !== "云鸢") res = res.replace(/云鸢/g, uName);
+    if (uName !== "云鸢") res = res.replace(/云鸢/g, uName);
     if (uName) res = res.replace(new RegExp(`【\\s*(${escapeRegExp(uName)})\\s*】`, "g"), "$1");
     res = res.replace(/(?<![\u4e00-\u9fa5])孤(?![立身本女单高儿寡零魂芳傲岛负月灯木掌臣])/g, "朕");
     res = res
-      .replace(/小主/g, "娘子").replace(/臣妾/g, "妾身").replace(/万岁爷/g, "圣人").replace(/皇上/g, "陛下")
+      .replace(/萧承稷（皇帝）/g, "萧承稷（圣上）")
+      .replace(/萧承稷\(皇帝\)/g, "萧承稷（圣上）")
+      .replace(/（大景天子）/g, "（圣上）")
+      .replace(/甘露殿\s*·\s*皇帝/g, "甘露殿 · 圣上")
+      .replace(/小主/g, "娘子").replace(/臣妾/g, "妾身").replace(/万岁爷/g, "圣上").replace(/皇上/g, "圣上")
       .replace(/老奴|奴才/g, "奴婢").replace(/嬷嬷/g, "姑姑").replace(/([崔卢沈陆赵柳温秦顾侯魏裴])大人/g, "$1公")
       .replace(/养心殿|乾清宫/g, "甘露殿").replace(/御书房/g, "延英殿").replace(/坤宁宫|凤仪宫|椒房殿/g, "立政殿")
       .replace(/翊坤宫|景仁宫|钟粹宫/g, "淑景殿").replace(/永寿宫|咸福宫/g, "承香殿").replace(/储秀宫|承乾宫/g, "凝华殿")
       .replace(/延禧宫|启祥宫/g, "玉照宫").replace(/慎刑司/g, "暴室").replace(/敬事房/g, "内侍监");
-    if (preserveForumAlias && customNick) {
-      res = res.split(aliasPlaceholder).join(customNick);
-      res = res.replace(new RegExp(`【\\s*(${escapeRegExp(customNick)})\\s*】`, "g"), "$1");
-    }
     return res;
   }
 
@@ -1174,9 +1359,28 @@
     return `${uName}：${txt}`;
   }
 
-  const cleanPureText = (raw) => enforceAddressingRules(
-    String(raw || "").replace(/<[^>]+>/g, "").replace(/[`*#~|]/g, "").replace(/\n{2,}/g, "\n").trim()
-  );
+    // 自动剥离正文/文章/回复中的「人名（职业/位分）」括号，仅保留纯姓名
+  function stripProseRoleBrackets(str) {
+    if (!str) return "";
+    let s = String(str);
+    Object.keys(NPC_ROLE_LOOKUP || {}).forEach(pureName => {
+      s = s.replace(new RegExp(`${pureName}\\s*[（(][^）)\\n]{1,12}[）)]`, "g"), pureName);
+    });
+    return s;
+  }
+
+  const cleanPureText = (raw) => stripProseRoleBrackets(enforceAddressingRules(
+    String(raw || "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/[`*#~|]/g, "")
+      // 注意：这里用 [ \t]+ 只清除水平空格，绝不吞掉 \n 换行符，保护小剧场分段！
+      .replace(/([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])[ \t]+([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])/g, "$1$2")
+      .replace(/([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])[ \t]+([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])/g, "$1$2")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  ));
+
+
 
   function stripMetaAndStatusTags(raw) {
     if (!raw) return "";
@@ -1186,7 +1390,6 @@
       .replace(/<(角色名|时间|地点|天气|穿着|姿势|心情|心理活动|好感度数值|user身份|预留字段1|宫内见闻|帝王日记|待办1|待办2|预留字段2|宫外见闻)>[\s\S]*?<\/\1>/gi, "")
       .replace(/```[\s\S]*?```/g, "").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
   }
-
   const styleEl = targetDoc.createElement("style");
   styleEl.id = "tw-floating-style";
   styleEl.textContent = `
@@ -1204,6 +1407,8 @@
     @keyframes twSpinCw { to { transform:rotate(360deg); } }
     @keyframes twSpinCcw { to { transform:rotate(-360deg); } }
     @keyframes twPulseGlow { 0%,100% { transform:scale(1); opacity:.85; filter:drop-shadow(0 0 6px rgba(245,214,123,.45)); } 50% { transform:scale(1.06); opacity:1; filter:drop-shadow(0 0 14px rgba(255,232,158,.95)); } }
+    @keyframes twMomHighlightFlash { 0%,100% { box-shadow:none; } 30%,70% { box-shadow:0 0 0 2.5px var(--accent), 0 0 16px rgba(133,41,34,0.45); background:rgba(184,138,62,0.16); } }
+    .tw-mom-highlight-flash { animation:twMomHighlightFlash 1.8s ease-in-out; }
     .tw-fab-ball { position:fixed !important; top:calc(50vh - 27px); right:14px !important; left:auto !important; bottom:auto !important; width:54px; height:54px; background:transparent !important; border:none !important; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; touch-action:none; z-index:2147483645; box-shadow:none !important; overflow:visible !important; transition:transform .25s ease, opacity .18s ease; }
     .tw-fab-ball:hover { transform:scale(1.06) !important; }
     .tw-fab-ball.tw-fab-hidden-when-open { display:none !important; opacity:0 !important; pointer-events:none !important; }
@@ -1222,7 +1427,7 @@
     .tw-modal-overlay.tw-hidden { opacity:0; pointer-events:none; display:none !important; }
 
     .tw-panel { width:416px; max-width:95vw; height:760px; max-height:92vh; background-color:var(--bg-paper); background-image:repeating-linear-gradient(0deg,rgba(120,90,50,0.03) 0px,rgba(120,90,50,0.03) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(90deg,rgba(120,90,50,0.025) 0px,rgba(120,90,50,0.025) 1px,transparent 1px,transparent 7px); border:4px solid var(--border-outer); outline:1.5px solid var(--gold); outline-offset:-7px; border-radius:34px; box-shadow:0 24px 65px rgba(5,2,1,0.82), inset 0 0 0 2px rgba(255,248,230,0.22), var(--paper-vignette); display:flex; flex-direction:column; overflow:hidden; position:relative; margin:auto; }
-    .tw-panel.has-custom-wp { background-color:transparent !important; background-image:none !important; }
+    .tw-panel.has-custom-wp { background-color:var(--bg-paper); background-image:none !important; }
     .tw-phone-wallpaper { position:absolute; inset:0; background-size:cover; background-position:center; background-repeat:no-repeat; z-index:0; pointer-events:none; transition:opacity .25s ease; }
     .tw-phone-wallpaper-mask { position:absolute; inset:0; background:rgba(18, 12, 8, 0.16); z-index:1; pointer-events:none; opacity:0; transition:opacity .25s ease; }
     .tw-panel.has-custom-wp .tw-phone-wallpaper-mask { opacity:1; }
@@ -1384,10 +1589,32 @@
     .tw-ai-wait-btn::after { content:"✦"; font-size:13px; }
     .tw-ai-wait-btn:hover { background:var(--accent); color:#fff8eb; }
     .tw-ai-wait-btn:disabled { opacity:.45; cursor:wait; }
-    .tw-post-meta { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-sub); }
-    .tw-post-tit { font-size:13.5px; font-weight:bold; color:var(--accent-strong); margin:4px 0; }
-    .tw-post-txt { margin:0 0 7px; line-height:1.55; font-size:12px; }
-    .tw-post-foot { display:flex; justify-content:space-between; align-items:center; padding-top:5px; border-top:1px solid var(--border-soft); font-size:10.5px; }
+
+    /* ====== 仿真古代朋友圈（玉简留影）专属样式 ====== */
+    .tw-moments-cover { position:relative; height:96px; border-radius:10px; background:linear-gradient(135deg, #5e1d18 0%, #2c1e16 60%, #7d2922 100%); border:1.5px solid var(--border-outer); margin-bottom:18px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 4px 12px rgba(0,0,0,0.18); }
+    .tw-moments-cover-title { color:#f7ead0; font-size:14px; font-weight:bold; letter-spacing:2px; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
+    .tw-moments-cover-sub { color:#e6d2aa; font-size:10.5px; text-shadow:0 1px 2px rgba(0,0,0,0.8); }
+    .tw-moments-user-float { position:absolute; right:14px; bottom:-12px; display:flex; align-items:center; gap:8px; z-index:3; }
+    .tw-moments-user-name { color:#fff8eb; font-weight:bold; font-size:12.5px; text-shadow:0 1px 4px rgba(0,0,0,0.95); margin-bottom:10px; }
+    .tw-mom-avatar-wrap { border-radius:9px; overflow:hidden; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.28); border:1.5px solid #e8c987; background:var(--bg-sub); }
+    .tw-mom-avatar-img { width:100%; height:100%; object-fit:cover; display:block; }
+    .tw-mom-avatar-box { border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:16px; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.22), inset 0 0 6px rgba(255,255,255,0.2); position:relative; font-family:"STKaiti","Kaiti SC",serif; user-select:none; }
+    .tw-mom-avatar-box::after { content:""; position:absolute; inset:2px; border:1px dashed rgba(255,248,230,0.38); border-radius:6px; pointer-events:none; }
+    .tw-mom-card { display:flex; gap:10px; padding:11px 10px; background:var(--bg-card); border:1px solid var(--border-soft); border-radius:10px; margin-bottom:9px; transition:box-shadow .25s ease, background .25s ease; }
+    .tw-mom-right { flex:1; min-width:0; }
+    .tw-mom-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+    .tw-mom-author { font-size:13px; font-weight:bold; color:var(--accent-strong); display:flex; align-items:center; gap:5px; }
+    .tw-mom-role-tag { font-size:9.5px; font-weight:normal; padding:0.5px 5px; border-radius:4px; background:rgba(133,41,34,0.09); color:var(--accent); border:1px solid var(--border-soft); }
+    .tw-mom-text { font-size:12.5px; line-height:1.62; color:var(--text-main); margin:4px 0 7px; white-space:pre-wrap; word-break:break-word; }
+    .tw-mom-img-card { background:linear-gradient(135deg, rgba(251,244,228,0.9) 0%, rgba(235,221,195,0.85) 100%); border:1.5px solid #bfa06a; outline:1px dashed rgba(140,98,57,0.45); outline-offset:-4px; border-radius:8px; padding:9px 11px; margin:5px 0 8px; color:#3b2818; font-size:11.5px; line-height:1.55; position:relative; box-shadow:inset 0 0 18px rgba(140,98,57,0.12); }
+    #tw-floating-root[data-theme="obsidian"] .tw-mom-img-card { background:linear-gradient(135deg, rgba(45,38,31,0.92), rgba(32,27,22,0.92)); border-color:#8c6d3b; color:#e6dac6; }
+    .tw-mom-img-badge { display:inline-block; font-size:10px; font-weight:bold; color:#852922; background:rgba(133,41,34,0.1); border:1px solid rgba(133,41,34,0.3); padding:0.5px 6px; border-radius:4px; margin-bottom:4px; }
+    #tw-floating-root[data-theme="obsidian"] .tw-mom-img-badge { color:#f0c97d; background:rgba(212,168,87,0.15); border-color:#b88d44; }
+    .tw-mom-meta-row { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-sub); margin-top:4px; padding-bottom:4px; }
+    .tw-mom-like-bar { font-size:11px; color:var(--accent-strong); padding:4px 8px; background:var(--bg-sub); border-radius:5px 5px 0 0; border-bottom:1px dashed var(--border-soft); line-height:1.45; }
+    .tw-mom-notif-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-bottom:1px dashed var(--border-soft); cursor:pointer; border-radius:6px; transition:background .15s; font-size:11.5px; }
+    .tw-mom-notif-item:hover { background:var(--bg-sub); }
+    .tw-mom-notif-item.unread { background:rgba(133,41,34,0.08); font-weight:bold; }
     .tw-act-btn { background:none; border:0; color:var(--text-sub); font-size:11px; cursor:pointer; padding:2px 5px; font-family:inherit; }
     .tw-act-btn.liked { color:var(--accent); font-weight:bold; }
     .tw-del-btn { background:none; border:1px solid rgba(158, 36, 30, 0.35); border-radius:4px; color:#9e241e; font-size:9.5px; padding:0px 5px; cursor:pointer; line-height:1.4; font-family:inherit; }
@@ -1398,10 +1625,10 @@
     .tw-chat-msg.self .tw-at-highlight { color:#ffe8a3; background:rgba(255, 255, 255, 0.16); }
     .tw-at-picker-bar { display:none; padding:5px 8px; background:var(--bg-card); border:1.5px solid var(--border-outer); border-radius:6px; margin-bottom:5px; }
     .tw-at-picker-bar.active { display:block; }
-    .tw-cmt-box { margin-top:7px; padding:7px 8px; background:var(--bg-sub); border-left:2.5px solid var(--border-outer); border-radius:5px; }
-    .tw-cmt-line { font-size:11px; line-height:1.5; padding:4px 0; border-bottom:1px dashed var(--border-soft); display:flex; justify-content:space-between; align-items:flex-start; gap:5px; }
+    .tw-cmt-box { margin-top:4px; padding:6px 8px; background:var(--bg-sub); border-radius:5px; }
+    .tw-cmt-line { font-size:11.5px; line-height:1.52; padding:3.5px 0; border-bottom:1px dashed var(--border-soft); display:flex; justify-content:space-between; align-items:flex-start; gap:5px; }
     .tw-cmt-line:last-of-type { border-bottom:0; }
-    .tw-cmt-u { color:var(--accent-strong); font-weight:bold; }
+    .tw-cmt-u { color:var(--accent-strong); font-weight:bold; cursor:pointer; }
     .tw-reply-npc-btn { background:none; border:1px solid var(--border-soft); border-radius:4px; color:var(--accent); font-size:10px; padding:2px 6px; cursor:pointer; white-space:nowrap; font-family:inherit; }
     .tw-reply-npc-btn:disabled { opacity:.5; cursor:wait; }
     .tw-reply-target-bar { display:none; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--accent-strong); background:rgba(142,53,46,0.1); padding:3px 7px; border-radius:4px; margin-top:5px; }
@@ -1434,14 +1661,6 @@
     .tw-subgame-pane { display:none; }
     .tw-subgame-pane.active { display:block; }
     .tw-memorial-scroll { background:var(--bg-sub); border:1.5px double var(--border-outer); padding:10px 11px; border-radius:6px; margin-bottom:8px; line-height:1.65; }
-    .tw-gomoku-wrap { display:flex; flex-direction:column; align-items:center; }
-    .tw-gomoku-board { display:grid; grid-template-columns:repeat(11,25px); grid-template-rows:repeat(11,25px); background:#dec496; border:2px solid #734f29; padding:5px; border-radius:6px; margin:6px auto; user-select:none; }
-    .tw-gomoku-cell { width:25px; height:25px; position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-    .tw-gomoku-cell::before { content:""; position:absolute; width:100%; height:1px; background:rgba(90,55,25,0.55); }
-    .tw-gomoku-cell::after { content:""; position:absolute; height:100%; width:1px; background:rgba(90,55,25,0.55); }
-    .tw-stone { width:19px; height:19px; border-radius:50%; z-index:2; box-shadow:1px 2px 4px rgba(0,0,0,0.45); }
-    .tw-stone.black { background:radial-gradient(circle at 30% 30%,#555,#111); }
-    .tw-stone.white { background:radial-gradient(circle at 30% 30%,#fff,#d4cec3); border:1px solid #999; }
     .tw-chat-theme-banner { background:linear-gradient(90deg, rgba(133,41,34,0.12), rgba(184,138,62,0.15), rgba(133,41,34,0.12)); border:1px solid var(--border-outer); border-radius:6px; padding:5px 9px; margin-bottom:6px; font-size:11px; color:var(--accent-strong); display:flex; justify-content:space-between; align-items:center; gap:6px; }
 
     .tw-chatroom-messages { height:400px; overflow-y:auto; background:var(--bg-sub); border:1px solid var(--border-soft); border-radius:8px; padding:9px 10px; margin-bottom:6px; display:flex; flex-direction:column; gap:7px; }
@@ -1510,19 +1729,19 @@
         <div class="tw-phone-wallpaper" id="twPhoneWallpaper"></div>
         <div class="tw-phone-wallpaper-mask" id="twPhoneWallpaperMask"></div>
 
-        <div class="tw-catch-modal" id="twCatchModal">
+                <div class="tw-catch-modal" id="twCatchModal">
           <div class="tw-catch-card">
-            <img class="tw-catch-avatar-big" src="${CATCH_AVATAR_URL}" alt="萧承稷">
             <div class="tw-catch-title">⚠️ 窥探圣躬过久 · 被当场抓包！</div>
             <div class="tw-catch-desc" id="twCatchDesc">赵怀安低着头刚把起居注合上，甘露殿内传来一声极轻的冷嗤。萧承稷指尖慢条斯理地转过墨玉扳指，淡色眼瞳隔着宫墙似已将你接连翻看他起居秘录的小动作尽收眼底，并向你发来了一道私密传音……</div>
-            <button type="button" class="tw-refresh-forum-btn" id="twGoCaughtDmBtn" style="width:100%;padding:8px;">立即前往【灵犀传音·私聊】查看圣人质问</button>
+            <button type="button" class="tw-refresh-forum-btn" id="twGoCaughtDmBtn" style="width:100%;padding:8px;">立即前往【灵犀传音·私聊】查看圣上质问</button>
           </div>
         </div>
+
 
         <div class="tw-catch-modal" id="twClearConfirmModal">
           <div class="tw-catch-card">
             <div class="tw-catch-title">⚠️ 确定要清空当前存档吗？</div>
-            <div class="tw-catch-desc">此操作将彻底清除本档已生成的【故事时间轴、宫闱动态、鱼雁信匣、帝王起居、宫内外坛、灵犀传音与默契挑战】，清空后不可恢复。是否继续？</div>
+            <div class="tw-catch-desc">此操作将彻底清除本档已生成的【故事时间轴、宫闱动态、鱼雁信匣、帝王起居、玉简朋友圈、灵犀传音与默契挑战】，清空后不可恢复。是否继续？</div>
             <div style="display:flex;gap:8px;justify-content:center;">
               <button type="button" class="tw-mini-btn" id="twCancelClearArchiveBtn" style="flex:1;padding:7px;background:var(--bg-sub);color:var(--text-main);border-color:var(--border-outer);font-weight:bold;">取消保留</button>
               <button type="button" class="tw-refresh-forum-btn" id="twConfirmClearArchiveBtn" style="flex:1;padding:7px;">确定清空</button>
@@ -1533,10 +1752,10 @@
         <div class="tw-catch-modal" id="twThemeSwitchConfirmModal">
           <div class="tw-catch-card">
             <div class="tw-catch-title">🏮 切换群聊主题确认</div>
-            <div class="tw-catch-desc" id="twThemeSwitchConfirmDesc">当前主题为【同步当前剧情】，是否改为【我是皇帝】？聊天记录将重置。</div>
+            <div class="tw-catch-desc" id="twThemeSwitchConfirmDesc">是否确认切换当前群聊主题并刷新话题？</div>
             <div style="display:flex;gap:8px;justify-content:center;">
               <button type="button" class="tw-mini-btn" id="twCancelThemeSwitchBtn" style="flex:1;padding:7px;background:var(--bg-sub);color:var(--text-main);border-color:var(--border-outer);font-weight:bold;">取消</button>
-              <button type="button" class="tw-refresh-forum-btn" id="twConfirmThemeSwitchBtn" style="flex:1;padding:7px;">确认重置并刷新</button>
+              <button type="button" class="tw-refresh-forum-btn" id="twConfirmThemeSwitchBtn" style="flex:1;padding:7px;">确认切换并刷新</button>
             </div>
           </div>
         </div>
@@ -1547,13 +1766,12 @@
           <span id="twPhoneTopSignal">灵犀满格 · ❖ 玖成</span>
         </div>
 
-                <div class="tw-app-header home-mode" id="twAppHeaderBar" style="display:none;">
+        <div class="tw-app-header home-mode" id="twAppHeaderBar" style="display:none;">
           <div style="display:flex;align-items:center;gap:8px;width:100%;">
             <button type="button" class="tw-back-home-btn" id="twBackHomeBtn">← 返回</button>
             <div class="tw-head-title" id="twAppHeaderTitle" style="flex:1;text-align:center;padding-right:42px;">太微宫闻录</div>
           </div>
         </div>
-
 
         <div class="tw-content">
           <div class="tw-status-tip" id="twApiStatusBar">刷新中…</div>
@@ -1570,10 +1788,10 @@
               </div>
               <div class="tw-home-mini-status">
                 <div><span class="tw-label">当前身份：</span><b id="twHomeUserTxt">未同步</b></div>
-                <div><span class="tw-label">帝王好感：</span><b id="twHomeAffTxt" style="color:var(--accent);">-- / 100</b></div>
+                <div><span class="tw-label">圣上好感：</span><b id="twHomeAffTxt" style="color:var(--accent);">-- / 100</b></div>
                 <div style="grid-column:1 / -1;"><div class="tw-bar" style="margin:2px 0 4px;"><i id="twAffBar"></i></div></div>
-                <div style="grid-column:1 / -1;"><span class="tw-label">圣人心情：</span><span class="tw-badge" id="twHomeMoodBadge">待同步</span><span id="twHomePoseTxt" style="font-size:11px;color:var(--text-sub);"></span></div>
-                <div style="grid-column:1 / -1;padding-top:3px;border-top:1px dashed var(--border-soft);color:var(--accent-strong);"><span class="tw-label">帝王心声：</span><span id="twHomeThoughtTxt">“……”</span></div>
+                <div style="grid-column:1 / -1;"><span class="tw-label">圣上心情：</span><span class="tw-badge" id="twHomeMoodBadge">待同步</span><span id="twHomePoseTxt" style="font-size:11px;color:var(--text-sub);"></span></div>
+                <div style="grid-column:1 / -1;padding-top:3px;border-top:1px dashed var(--border-soft);color:var(--accent-strong);"><span class="tw-label">圣上心声：</span><span id="twHomeThoughtTxt">“……”</span></div>
               </div>
             </div>
             <div class="tw-app-grid" id="twPhoneAppGrid"></div>
@@ -1587,15 +1805,13 @@
             </div>
           </div>
 
-                           <div class="tw-tab-page" id="tw-page-actions">
+          <div class="tw-tab-page" id="tw-page-actions">
             <div class="tw-game-tabs" style="margin-bottom:8px;">
               <button type="button" class="tw-game-tab-btn active" data-acttab="plans">✨ 六大剧情走向</button>
             </div>
-
-            <!-- 原有的：六大剧情走向分栏 -->
             <div class="tw-subgame-pane active" id="tw-act-pane-plans">
               <div class="tw-box">
-                                <div class="tw-sec-head">
+                <div class="tw-sec-head">
                   <span>自定义剧情走向与灵感</span>
                   <button type="button" class="tw-refresh-forum-btn" id="twRefreshActionsBtn" style="padding:4px 10px;font-size:11px;cursor:pointer !important;">手动刷新</button>
                 </div>
@@ -1603,7 +1819,7 @@
                   <span class="tw-chip" data-idea="未来三至五日的宫廷当差、伴驾起居与前朝后宫日程安排">📅 几日日程安排</span>
                   <span class="tw-chip" data-idea="临近宫廷节庆大典、游宴家宴、北苑骑射或出宫活动筹备安排">🏮 临近活动安排</span>
                   <span class="tw-chip" data-idea="暗生情愫与单独相处">感情升温</span>
-                  <span class="tw-chip" data-idea="嫉妒吃醋与强势试探">帝王吃醋</span>
+                  <span class="tw-chip" data-idea="嫉妒吃醋与强势试探">圣上吃醋</span>
                   <span class="tw-chip" data-idea="六宫刁难或朝堂交锋">突发冲突</span>
                   <span class="tw-chip" data-idea="旧部密信或外邦异动">暗流伏笔</span>
                   <span class="tw-chip" data-idea="北苑游宴或微服出宫">游宴散心</span>
@@ -1611,49 +1827,29 @@
                   <span class="tw-chip" data-idea="">✍️ 自定义（留空为随当前剧情生成）</span>
                 </div>
                 <input class="tw-input" id="twStoryCustomIdea" style="display:block !important;margin-bottom:0;margin-top:4px;" placeholder="点选上方标签，或点「✍️自定义」直接输入你想生成的剧情走向……">
-
-
               </div>
               <div class="tw-box"><div class="tw-sec-head"><span>六大剧情发展建议</span><span class="tw-badge">第三人称 · 点击导入</span></div><div id="twStoryPlanList"></div></div>
             </div>
-
-
-            <!-- 新增的：宫廷日程与大事件分栏 -->
             <div class="tw-subgame-pane" id="tw-act-pane-schedule">
               <div class="tw-box">
                 <div class="tw-sec-head">
                   <span>🏮 宫廷日程 · 岁时大事件筹备</span>
                   <button type="button" class="tw-refresh-forum-btn tw-manual-refresh-btn" id="twRefreshScheduleBtn" style="padding:4px 10px;font-size:11px;">推演日程</button>
                 </div>
-                <div class="tw-label" style="margin-bottom:5px;">点选下方宫廷例事或四时大典（或自定义输入），点击「推演日程」即可生成贴合当前进度的 4 项日程安排：</div>
                 <div class="tw-chip-row" id="twScheduleEventChips">
                   <span class="tw-chip" data-sched="明日早朝与延英殿伴驾日常">📜 明日伴驾日常</span>
                   <span class="tw-chip" data-sched="初一十五东西六宫晨昏定省与请安交锋">🌺 六宫请安例会</span>
                   <span class="tw-chip" data-sched="北苑猎场跑马射箭与校场比武">🏹 北苑骑射练武</span>
-                  <span class="tw-chip" data-sched="换上便装随圣人微服出宫夜游长安">🏮 微服出宫散心</span>
-                  <span class="tw-chip" data-sched="上元灯会长安弛禁三夜与太液池灯轮大宴">🌕 上元灯会夜游</span>
-                  <span class="tw-chip" data-sched="二月十五花朝节御花园剪彩赏红与百花宴">🌸 花朝剪彩赏红</span>
-                  <span class="tw-chip" data-sched="三月初三上巳节太液池曲水流觞与放纸鸢">🎋 上巳曲水流觞</span>
-                  <span class="tw-chip" data-sched="五月初五端阳节太液池龙舟竞渡与赐冰礼">🐉 端阳龙舟赐冰</span>
-                  <span class="tw-chip" data-sched="六月三伏太液池皇家画舫荷花深处避暑冷淘宴">🍧 盛夏画舫避暑</span>
-                  <span class="tw-chip" data-sched="七月初七乞巧节清思殿露台穿针卜巧夜宴">🌌 七夕露台乞巧</span>
-                  <span class="tw-chip" data-sched="八月十五中秋蓬莱殿池心岛赏月紫蟹家宴">🥮 中秋蓬莱赏月</span>
-                  <span class="tw-chip" data-sched="暮秋重阳北苑皇家猎场秋狝围猎与篝火炙肉大宴">🦌 北苑秋狝大典</span>
-                  <span class="tw-chip" data-sched="十一月冬至南郊祭天大典与含元殿万国朝贺">❄️ 冬至万国大朝</span>
-                  <span class="tw-chip" data-sched="除夕太微宫瑞炭火树与清思殿守岁赐压岁钱家宴">🧧 除夕守岁家宴</span>
+                  <span class="tw-chip" data-sched="换上便装随圣上微服出宫夜游长安">🏮 微服出宫散心</span>
                 </div>
-                <input class="tw-input" id="twScheduleCustomInput" style="margin-bottom:0;" placeholder="也可输入你想安排的宫廷活动/大事件，留空则按当前时辰与季节自动排程……">
+                <input class="tw-input" id="twScheduleCustomInput" style="margin-bottom:0;" placeholder="输入你想安排的宫廷活动/大事件，留空则按当前时辰自动排程……">
               </div>
               <div class="tw-box">
-                <div class="tw-sec-head">
-                  <span>📅 太微宫历 · 待办日程与盛事表</span>
-                  <span class="tw-badge">点击卡片推进至此日程</span>
-                </div>
+                <div class="tw-sec-head"><span>📅 太微宫历 · 待办日程与盛事表</span><span class="tw-badge">点击推进至此日程</span></div>
                 <div id="twPalaceScheduleList"></div>
               </div>
             </div>
           </div>
-
 
           <div class="tw-tab-page" id="tw-page-chat">
             <div class="tw-game-tabs">
@@ -1683,18 +1879,17 @@
             </div>
             <div class="tw-subgame-pane" id="tw-chat-pane-chatroom">
               <div class="tw-box" style="padding:8px 10px;margin-bottom:0;">
-                                <div class="tw-sec-head" style="margin-bottom:4px;padding-bottom:3px;">
+                <div class="tw-sec-head" style="margin-bottom:4px;padding-bottom:3px;">
                   <span style="font-size:11.5px;">太微群聊 · <span id="twChatroomRoleBadge">同步当前剧情</span></span>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
                     <button type="button" class="tw-reply-npc-btn" id="twGroupExportOfflineBtn" style="border-color:var(--accent);font-weight:bold;">转线下填入酒馆</button>
                     <button type="button" class="tw-reply-npc-btn" id="twClearChatroomBtn">清空</button>
                   </div>
                 </div>
-
                 <div style="margin-bottom:5px;padding-bottom:4px;border-bottom:1px dashed var(--border-soft);">
-                  <div class="tw-label" style="margin-bottom:3px;font-size:10px;">⇄ 左右滑动切换主题，每个主题独立聊天，点清空后当前所在群聊记录将清空（IF线/自定义转酒馆类似番外形式）</div>
+                  <div class="tw-label" style="margin-bottom:3px;font-size:10px;">⇄ 左右滑动切换主题，每个主题独立聊天，点清空后当前所在群聊记录将清空</div>
                   <div class="tw-chip-row tw-nowrap-scroll" id="twGroupThemeChips">
-                    <span class="tw-chip" data-gtheme="story_sync">📍 同步当前剧情</span><span class="tw-chip" data-gtheme="user_empress_harem">👑 我是女帝</span><span class="tw-chip" data-gtheme="palace_gossip">🍉 深宫八卦</span>
+                    <span class="tw-chip active" data-gtheme="story_sync">📍 同步当前剧情</span><span class="tw-chip" data-gtheme="user_empress_harem">👑 我是女帝</span><span class="tw-chip" data-gtheme="palace_gossip">🍉 深宫八卦</span>
                     <span class="tw-chip" data-gtheme="street_fun">🏮 市井趣闻</span><span class="tw-chip" data-gtheme="if_modern">💼 IF现代豪门</span><span class="tw-chip" data-gtheme="if_campus">🏫 IF皇家高中</span>
                     <span class="tw-chip" data-gtheme="if_scifi">🚀 IF星际舰队</span><span class="tw-chip" data-gtheme="if_genderbend">🌸 IF全员性转</span><span class="tw-chip" data-gtheme="custom">✍️ 自定义主题</span>
                   </div>
@@ -1715,7 +1910,7 @@
             </div>
           </div>
 
-                                                  <div class="tw-tab-page" id="tw-page-mailbox">
+          <div class="tw-tab-page" id="tw-page-mailbox">
             <div class="tw-box">
               <div class="tw-sec-head">
                 <span>🕊️ 鱼雁信匣 · 宫廷书信往来</span>
@@ -1725,8 +1920,6 @@
                   <button type="button" class="tw-refresh-forum-btn tw-manual-refresh-btn" id="twRefreshMailboxBtn" style="padding:3px 9px;font-size:11px;">查收新信</button>
                 </div>
               </div>
-
-              <!-- ✅ 这里就是嵌好四个实用档位的频率调节面板 -->
               <div id="twMailFreqConfigBar" style="display:none;background:var(--bg-sub);border:1px dashed var(--border-outer);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
                   <b style="font-size:11.5px;color:var(--accent-strong);">⏱️ 自动收信频率调节（手动点“查收新信”不受限）</b>
@@ -1745,8 +1938,7 @@
                   <b id="twMailProbValTxt" style="min-width:32px;text-align:right;color:var(--accent);">65%</b>
                 </div>
               </div>
-
-              <div class="tw-label" style="margin-bottom:7px;">随剧情推进，相关人物会按你设定的频率寄来书信或口谕。信件内容与【灵犀传音·私聊】共享记忆，亦可一键拆信入戏填入酒馆正剧。</div>
+              <div class="tw-label" style="margin-bottom:7px;">随剧情推进，相关人物会按你设定的频率寄来书信或口谕。信件内容与【灵犀传音·私聊】及【朋友圈】三端共享记忆。</div>
               <div id="twMailComposeBox" style="display:none;background:var(--bg-sub);border:1.5px solid var(--border-outer);border-radius:8px;padding:9px 10px;margin-bottom:9px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                   <b style="color:var(--accent-strong);">✉️ 撰写新信笺</b>
@@ -1765,9 +1957,7 @@
             </div>
           </div>
 
-
           <div class="tw-tab-page" id="tw-page-world">
-
             <div class="tw-box" style="padding:9px 11px;">
               <div class="tw-sec-head">
                 <span>🌐 太微宫闱与长安百坊实时动态</span>
@@ -1782,36 +1972,58 @@
 
           <div class="tw-tab-page" id="tw-page-emperor">
             <div class="tw-box">
-              <div class="tw-sec-head"><span>甘露殿起居秘录·偷窥圣人</span><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="tw-refresh-forum-btn tw-manual-refresh-btn" id="twRefreshEmperorSpyBtn" style="padding:4px 10px;font-size:11px;">偷窥刷新</button></div></div>
+              <div class="tw-sec-head"><span>甘露殿起居秘录·偷窥圣上</span><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="tw-refresh-forum-btn tw-manual-refresh-btn" id="twRefreshEmperorSpyBtn" style="padding:4px 10px;font-size:11px;">偷窥刷新</button></div></div>
               <div class="tw-label" style="margin-bottom:6px;" id="twSpySubHint">点击下方任意暗格即可打开独立详情页，查看萧承稷今日吃了什么、做了什么、秘阁查阅记录与更衣净手状态……</div>
               <div id="twEmperorSpyList"></div>
             </div>
           </div>
 
+          <!-- ====== 仿真古代朋友圈（玉简留影）：移除风格栏、增加消息通知抽屉与定位 ====== -->
           <div class="tw-tab-page" id="tw-page-forum">
-            <div class="tw-box" style="padding:8px 10px;margin-bottom:8px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span class="tw-badge" style="margin:0;">我的昵称</span>
-                <input class="tw-input" id="twForumNickInput" style="margin-bottom:0;flex:1;min-width:120px;padding:4px 8px;" value="" placeholder="默认空白（用本名），填马甲则盲猜…">
-                <button type="button" class="tw-reply-npc-btn" id="twSaveForumNickBtn" style="padding:4px 8px;font-size:10.5px;background:var(--accent);color:#fff;">保存</button>
-                <button type="button" class="tw-reply-npc-btn" id="twResetForumNickBtn" style="padding:4px 6px;font-size:10.5px;">恢复默认</button>
-              </div>
-              <div class="tw-label" style="margin-top:4px;margin-bottom:6px;">当前状态：<b id="twCurrentForumAuthorPreview" style="color:var(--accent-strong);">--</b></div>
-              <div style="border-top:1px dashed var(--border-soft);padding-top:6px;">
-                <div class="tw-chip-row" id="twForumStyleChips" style="margin-bottom:4px;">
-                  <span class="tw-chip" data-fstyle="lively">🔥 鲜活茶水间</span><span class="tw-chip" data-fstyle="gossip">🍉 欢脱吃瓜风</span><span class="tw-chip" data-fstyle="snarky">🍵 宫斗阴阳风</span>
-                  <span class="tw-chip" data-fstyle="street">🍡 市井烟火风</span><span class="tw-chip" data-fstyle="classical">📜 古风文雅风</span><span class="tw-chip" data-fstyle="custom">✍️ 自定义</span>
+                        <div class="tw-moments-cover">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div class="tw-moments-cover-title">玉简留影 · 大景朋友圈</div>
+                  <div class="tw-moments-cover-sub" id="twCurrentForumAuthorPreview">宫闱与百坊实时日常 · 自动同步开启</div>
                 </div>
-                <div id="twForumCustomStyleWrap" style="display:none;margin-top:4px;"><input class="tw-input" id="twForumCustomStyleInput" style="margin-bottom:0;padding:4px 8px;" placeholder="输入你想要的论坛说话风格……"></div>
+                <button type="button" class="tw-mini-btn" id="twClearAllMomentsBtn" style="padding:2px 8px;font-size:10px;background:rgba(158,36,30,0.65);border-color:#f2c4cc;">🗑️ 清空</button>
               </div>
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="tw-mini-btn api-btn" id="twTogglePublishMomentBtn" style="padding:3px 9px;font-size:10.5px;">发朋友圈</button>
+                <button type="button" class="tw-mini-btn" id="twToggleMomentsNotifBtn" style="padding:3px 9px;font-size:10.5px;position:relative;"> 消息 <span id="twMomentsNotifCountBadge" style="display:none;background:#e6392e;color:#fff;border-radius:8px;padding:0 5px;font-size:9.5px;font-weight:bold;margin-left:2px;">0</span></button>
+                <button type="button" class="tw-mini-btn tw-manual-refresh-btn" id="twRefreshForumBtn" style="padding:3px 9px;font-size:10.5px;">刷朋友圈</button>
+              </div>
+              <div class="tw-moments-user-float" id="twMomentsCoverUserBox"></div>
             </div>
-            <div class="tw-forum-bar"><input class="tw-input" id="twSearch" placeholder="搜索帖子或NPC……"><button type="button" class="tw-refresh-forum-btn tw-manual-refresh-btn" id="twRefreshForumBtn">手动刷新</button></div>
+
+
+            <!-- 朋友圈互动消息通知抽屉（点消息即可直接滚动定位到对应朋友圈） -->
+            <div class="tw-box" id="twMomentsNotifBox" style="display:none;border:1.5px solid var(--gold);padding:8px 10px;margin-bottom:8px;">
+              <div class="tw-sec-head" style="margin-bottom:5px;">
+                <span>🔔 互动消息通知（点击直接定位至该动态）</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="tw-reply-npc-btn" id="twClearMomentsNotifBtn">清空通知</button>
+                  <button type="button" class="tw-act-btn" id="twCloseMomentsNotifBtn">收起 ✕</button>
+                </div>
+              </div>
+              <div id="twMomentsNotifList" style="max-height:165px;overflow-y:auto;"></div>
+            </div>
+
+            <div class="tw-box" style="padding:6px 9px;margin-bottom:8px;">
+              <input class="tw-input" id="twSearch" style="margin-bottom:0;padding:4px 8px;" placeholder="🔍 搜索朋友圈姓名或动态内容……">
+            </div>
+
+            <div class="tw-box" id="twPublishMomentBox" style="display:none;border:1.5px solid var(--accent);">
+              <div class="tw-sec-head">
+                <span>📸 发布我的朋友圈动态</span>
+                <button type="button" class="tw-act-btn" id="twClosePublishMomentBtn">收起 ✕</button>
+              </div>
+              <textarea class="tw-textarea" id="twNewBody" style="min-height:52px;" placeholder="写下你此刻的心情、见闻或日常分享（若提起某位NPC送过的信物或私聊话题，对方会认出来并回应）……"></textarea>
+              <input class="tw-input" id="twNewImgDesc" placeholder="🖼️ 附上图片/留影画面描述（可选，如：案头刚插的一支红梅与热茶）……">
+              <button type="button" class="tw-refresh-forum-btn" id="twSendPost" style="width:100%;padding:7px;">✨ 发布朋友圈并唤起熟人点赞评论</button>
+            </div>
+
             <div id="twForumList"></div>
-            <div class="tw-box">
-              <div class="tw-sec-head"><span>投递新帖</span></div>
-              <input class="tw-input" id="twNewTitle" placeholder="输入帖子标题……"><input class="tw-input" id="twNewBody" placeholder="写下宫内外新鲜风声或吐槽……">
-              <button type="button" class="tw-mini-btn api-btn" id="twSendPost">发布并唤起群像NPC讨论</button>
-            </div>
           </div>
 
           <div class="tw-tab-page" id="tw-page-theater">
@@ -1821,7 +2033,7 @@
                 <button type="button" class="tw-reply-npc-btn" id="twClearTheaterBtn">清空小剧场</button>
               </div>
               <div class="tw-chip-row" id="twTheaterChips">
-                <span class="tw-chip" data-style="深夜甘露殿批阅奏章时的暗中温存与口是心非">甘露夜读</span><span class="tw-chip" data-style="萧承稷看到旁人与你说话后暗中吃醋并冷脸宣示主权">帝王吃醋</span>
+                <span class="tw-chip" data-style="深夜甘露殿批阅奏章时的暗中温存与口是心非">甘露夜读</span><span class="tw-chip" data-style="萧承稷看到旁人与你说话后暗中吃醋并冷脸宣示主权">圣上吃醋</span>
                 <span class="tw-chip" data-style="便装微服出宫同游长安上元灯会或曲江春水舫">微服夜游</span><span class="tw-chip" data-style="东西六宫或前朝受委屈时萧承稷突然驾临护短撑腰">御前护短</span><span class="tw-chip" data-style="平行时空长安富家公子萧四郎与你的初遇">平行番外</span>
               </div>
               <textarea class="tw-textarea" id="twTheaterPrompt" placeholder="自由输入想看的小剧场主题，留空则紧扣最新剧情随机生成……"></textarea>
@@ -1838,24 +2050,23 @@
 
           <div class="tw-tab-page" id="tw-page-tacit">
             <div class="tw-game-tabs">
-              <button type="button" class="tw-game-tab-btn active" data-tacitmode="guess_xiao">🎯 我猜萧承稷（圣人阅卷打分）</button>
-              <button type="button" class="tw-game-tab-btn" data-tacitmode="xiao_guess_me">👑 萧承稷猜我（我出题考圣人）</button>
+              <button type="button" class="tw-game-tab-btn active" data-tacitmode="guess_xiao">🎯 我猜萧承稷（圣上阅卷打分）</button>
+              <button type="button" class="tw-game-tab-btn" data-tacitmode="xiao_guess_me">👑 萧承稷猜我（我出题考圣上）</button>
             </div>
             <div class="tw-box">
               <div class="tw-sec-head">
                 <span id="twTacitModeTitle">选择挑战主题（结合人设与剧情抽5题）</span>
                 <button type="button" class="tw-refresh-forum-btn" id="twGenTacitQuizBtn">🎲 抽取5道新题</button>
               </div>
-                                         <div class="tw-chip-row" id="twTacitTopicChips">
+              <div class="tw-chip-row" id="twTacitTopicChips">
                 <span class="tw-chip active" data-ttopic="日常小习惯与起居怪癖" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">🍵 小习惯</span>
                 <span class="tw-chip" data-ttopic="恋爱心意、占有欲与吃醋反应" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">💞 恋爱吃醋</span>
                 <span class="tw-chip" data-ttopic="红绡帐暖与闺房私密癖好（NSFW尺度）" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">🔥 闺房私密(NSFW)</span>
-                <span class="tw-chip" data-ttopic="朝堂帝王心术与逆鳞底线" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">🗡️ 帝王逆鳞</span>
+                <span class="tw-chip" data-ttopic="朝堂帝王心术与逆鳞底线" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">🗡️ 圣上逆鳞</span>
                 <span class="tw-chip" data-ttopic="微服出宫吃喝玩乐偏好" onclick="var i=document.getElementById('twTacitCustomTopic');if(i)i.value=this.getAttribute('data-ttopic');this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">🏮 微服喜好</span>
                 <span class="tw-chip" data-ttopic="" onclick="var i=document.getElementById('twTacitCustomTopic');if(i){i.value='';i.focus();}this.parentNode.querySelectorAll('.tw-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');">✍️ 自定义主题（留空为纯盲盒）</span>
               </div>
               <input class="tw-input" id="twTacitCustomTopic" style="display:block !important;margin-bottom:0;margin-top:4px;" value="日常小习惯与起居怪癖" placeholder="点选上方标签，或点「✍️自定义主题」自由输入想考他的题目方向……">
-
             </div>
             <div class="tw-box">
               <div class="tw-sec-head">
@@ -1870,7 +2081,7 @@
 
           <div class="tw-tab-page" id="tw-page-memorial">
             <div class="tw-box">
-              <div class="tw-sec-head"><span>甘露殿御案 · 代圣人朱批奏章</span><div style="display:flex;gap:5px;"><button type="button" class="tw-reply-npc-btn" id="twNextMemorialBtn">换一封预设折子</button><button type="button" class="tw-reply-npc-btn" id="twAiMemorialBtn" style="background:var(--accent);color:#fff;">AI生成新折子</button></div></div>
+              <div class="tw-sec-head"><span>甘露殿御案 · 代圣上朱批奏章</span><div style="display:flex;gap:5px;"><button type="button" class="tw-reply-npc-btn" id="twNextMemorialBtn">换一封预设折子</button><button type="button" class="tw-reply-npc-btn" id="twAiMemorialBtn" style="background:var(--accent);color:#fff;">AI生成新折子</button></div></div>
               <div class="tw-memorial-scroll"><div style="font-size:11px;color:var(--text-sub);margin-bottom:3px;" id="twMemAuthor"></div><div style="font-size:13px;font-weight:bold;color:var(--accent-strong);margin-bottom:5px;" id="twMemTitle"></div><div style="font-size:12px;" id="twMemContent"></div></div>
               <div class="tw-chip-row" id="twMemorialQuickChips"></div>
               <div style="display:flex;gap:6px;"><input class="tw-input" id="twMemorialCustomInput" style="margin-bottom:0;" placeholder="亲手写下你的朱批……"><button type="button" class="tw-refresh-forum-btn" id="twSubmitMemorialBtn">朱批用印</button></div>
@@ -1878,13 +2089,8 @@
             <div class="tw-box"><div class="tw-sec-head"><span>萧承稷的反应与朱批点评</span></div><div id="twMemorialReaction" style="line-height:1.75;min-height:65px;white-space:pre-wrap;">挑选或输入朱批后点击“朱批用印”，即可查看萧承稷的反应。</div></div>
           </div>
 
-          <div class="tw-tab-page" id="tw-page-gomoku">
-            <div class="tw-box">
-              <div class="tw-sec-head"><span>延英殿手谈 · 与萧承稷对弈五子棋</span><button type="button" class="tw-reply-npc-btn" id="twRestartGomokuBtn">重新开局</button></div>
-              <div style="background:var(--bg-sub);padding:8px 10px;border-radius:6px;margin-bottom:6px;border-left:3px solid var(--accent);"><div style="font-size:11px;color:var(--text-sub);">萧承稷此刻对你说的话：</div><div id="twGomokuQuote" style="font-size:12px;color:var(--accent-strong);font-weight:bold;margin-top:3px;"></div></div>
-              <div class="tw-gomoku-wrap"><div class="tw-gomoku-board" id="twGomokuBoard"></div><div style="font-size:11px;color:var(--text-sub);margin-top:3px;" id="twGomokuStatus"></div></div>
-            </div>
-          </div>
+                    <div class="tw-tab-page" id="tw-page-music"></div>
+
 
           <div class="tw-tab-page" id="tw-page-settings">
             <div class="tw-box" style="display:none !important;">
@@ -1910,8 +2116,8 @@
                 <span class="tw-label">桌面图标字体颜色：</span>
                 <div style="display:flex;gap:4px;" id="twWpTextColorModeGroup">
                   <button type="button" class="tw-reply-npc-btn" data-wp-tmode="auto">✨ 自动随壁纸</button>
-                  <button type="button" class="tw-reply-npc-btn" data-wp-tmode="dark">🖤 浅壁纸</button>
-                  <button type="button" class="tw-reply-npc-btn" data-wp-tmode="light">🤍 深壁纸</button>
+                  <button type="button" class="tw-reply-npc-btn" data-wp-tmode="dark">🖤 黑字</button>
+                  <button type="button" class="tw-reply-npc-btn" data-wp-tmode="light">🤍 白字</button>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -1929,7 +2135,7 @@
                 <button type="button" class="tw-theme-btn" data-theme-val="rouge" style="grid-column:1 / -1;">薛涛花笺</button>
               </div>
             </div>
-                      <div class="tw-box">
+            <div class="tw-box">
               <div class="tw-sec-head"><span>自动刷新总控与分模块开关</span><span class="tw-badge" id="twAutoMasterStatusHint">总控开启中</span></div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;background:var(--bg-sub);border:1px solid var(--border-soft);border-radius:6px;margin-bottom:8px;">
                 <div><b style="color:var(--accent-strong);">一键开启自动刷新</b><div class="tw-label">关闭总开关后可单独开关各模块自动刷新（删楼时同步回滚）</div></div>
@@ -1940,16 +2146,16 @@
                 <div class="tw-sub-switch-row" data-sub-row="plot"><span>② 剧情梳理（时间轴）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="plot">已开启</button></div>
                 <div class="tw-sub-switch-row" data-sub-row="world"><span>③ 宫闱动态（宫内/宫外/NPC）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="world">已开启</button></div>
                 <div class="tw-sub-switch-row" data-sub-row="mailbox"><span>④ 鱼雁信匣（随剧情收信弹窗）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="mailbox">已开启</button></div>
+                <div class="tw-sub-switch-row" data-sub-row="forum"><span>⑤ 玉简留影</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="forum">已开启</button></div>
               </div>
             </div>
 
-                       <div class="tw-box">
+            <div class="tw-box">
               <div class="tw-sec-head">
                 <span>🎭 正剧后台静默注入控制台</span>
                 <span class="tw-badge" id="twBgInjectTokenBadge">当前注入：约 0 Token</span>
               </div>
               <div class="tw-label" style="margin-bottom:7px;">将小手机内的古风平行动态静默同步给酒馆AI（每轮自动覆盖不累加，且严守视角边界防止萧承稷全知）：</div>
-
               <div class="tw-sub-switch-row" style="padding:6px 4px;">
                 <span><b>① 鱼雁信匣</b>（注入方式）</span>
                 <select class="tw-select" id="twBgInjectMailModeSelect" style="width:155px;margin-bottom:0;padding:3px 6px;font-size:11px;">
@@ -1974,14 +2180,11 @@
                 <span><b>④ 宫内外世界动态</b>（太微/长安风声）</span>
                 <button type="button" class="tw-toggle-btn on" id="twBgInjectWorldToggle">已开启</button>
               </div>
-
               <details style="margin-top:7px;background:var(--bg-sub);padding:6px 8px;border-radius:6px;border:1px dashed var(--border-soft);">
                 <summary style="font-size:11px;color:var(--accent-strong);cursor:pointer;font-weight:bold;">👁️ 点击展开预览当前实际注入给AI的后台文本</summary>
                 <div id="twBgInjectPreviewText" style="font-size:10.5px;color:var(--text-sub);white-space:pre-wrap;margin-top:5px;line-height:1.5;max-height:140px;overflow-y:auto;">（暂无注入内容）</div>
               </details>
             </div>
-
-
 
             <div class="tw-box">
               <div class="tw-sec-head"><span>聊天记忆条数与剧情摘要设置</span><span class="tw-badge" id="twPlotPromptBadge">记忆${config.chatMemoryCount}条 · 摘要${config.plotWordLimit}字</span></div>
@@ -2018,7 +2221,7 @@
           </div>
         </div>
 
-                <div class="tw-phone-bottom-bar" id="twPhoneBottomHomeBar" style="position:relative;display:flex;align-items:center;justify-content:center;">
+        <div class="tw-phone-bottom-bar" id="twPhoneBottomHomeBar" style="position:relative;display:flex;align-items:center;justify-content:center;">
           <div class="tw-phone-home-pill" id="twPhoneHomePillBtn" title="点击返回太微玉简桌面"></div>
           <button type="button" id="twBottomBackBtn" title="返回上一级 / 桌面" style="position:absolute;right:22px;background:rgba(140,98,57,0.14);border:1px solid var(--border-soft);color:var(--accent-strong);border-radius:10px;padding:1px 9px;font-size:10.5px;font-weight:bold;cursor:pointer;line-height:1.35;font-family:inherit;">↩ 返回</button>
         </div>
@@ -2075,7 +2278,7 @@
     });
   }
 
-    function handleSmartBackNavigation() {
+  function handleSmartBackNavigation() {
     if (state.currentApp === "mailbox" && (state.activeMailId !== null || state.mailComposeOpen)) {
       state.activeMailId = null;
       state.mailComposeOpen = false;
@@ -2098,7 +2301,6 @@
     saveConfig();
     clearAppBadgeCount(state.currentApp);
 
-    // 每次点进鱼雁信匣，默认回到邮箱列表，不停留在上次打开的信件里
     if (state.currentApp === "mailbox" && !keepSubView) {
       state.activeMailId = null;
       state.mailComposeOpen = false;
@@ -2203,7 +2405,6 @@
   }
   renderPhoneHomeGrid();
 
-
   function detectImageLuminance(imgSrc, callback) {
     if (!imgSrc) { callback(true); return; }
     const img = new Image();
@@ -2230,7 +2431,7 @@
     img.src = imgSrc;
   }
 
-    function applyCustomWallpaperToUI() {
+  function applyCustomWallpaperToUI() {
     const wpEl = targetDoc.getElementById("twPhoneWallpaper");
     const maskEl = targetDoc.getElementById("twPhoneWallpaperMask");
     const panelEl = targetDoc.getElementById("twMainPanel");
@@ -2255,14 +2456,12 @@
     });
 
     if (dataUrl) {
-      if (wpEl) {
-        // 双保险：同时设置 CSS background-image 与 <img>，若图片链接失效自动回退到 DEFAULT_THEME_WALLPAPER_URL
+if (wpEl) {
         wpEl.style.backgroundImage = `url("${dataUrl}")`;
         wpEl.style.backgroundSize = "cover";
         wpEl.style.backgroundPosition = "center";
-        wpEl.innerHTML = `<img src="${dataUrl}" onerror="this.onerror=null;this.src='${DEFAULT_THEME_WALLPAPER_URL}';" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">`;
-      }
-      if (panelEl) {
+        wpEl.innerHTML = `<img src="${dataUrl}" onerror="if(this.dataset.fb){this.style.display='none';}else{this.dataset.fb='1';this.src='${DEFAULT_THEME_WALLPAPER_URL}';}" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">`;
+      }      if (panelEl) {
         panelEl.classList.add("has-custom-wp");
         const mode = config.wallpaperTextColorMode || "auto";
         let useDarkText = true;
@@ -2294,7 +2493,9 @@
       }
     }
   }
-  applyCustomWallpaperToUI();
+ applyCustomWallpaperToUI();
+  hydrateWallpaperFromPersistentStores();
+  setTimeout(hydrateWallpaperFromPersistentStores, 900);
 
   function compressAndSaveImageFile(file) {
     if (!file) return;
@@ -2307,8 +2508,8 @@
       img.onload = function () {
         try {
           const canvas = targetDoc.createElement("canvas");
-          const maxW = 900, maxH = 1600;
-          let w = img.width || 900, h = img.height || 1600;
+          const maxW = 720, maxH = 1280;
+          let w = img.width || 720, h = img.height || 1280;
           if (w > maxW || h > maxH) {
             const ratio = Math.min(maxW / w, maxH / h);
             w = Math.round(w * ratio);
@@ -2320,8 +2521,12 @@
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
-          let outUrl = canvas.toDataURL("image/jpeg", 0.88);
-          if (outUrl.length > 1400000) outUrl = canvas.toDataURL("image/jpeg", 0.76);
+          // 阶梯压缩到 <= 420KB，确保 localStorage 与酒馆 global 变量都能稳存
+          let outUrl = canvas.toDataURL("image/jpeg", 0.84);
+          for (const q of [0.74, 0.64, 0.54, 0.45]) {
+            if (outUrl.length <= 420000) break;
+            outUrl = canvas.toDataURL("image/jpeg", q);
+          }
           saveWallpaperDataUrl(outUrl);
           applyCustomWallpaperToUI();
           detectImageLuminance(outUrl, (isLight) => {
@@ -2435,7 +2640,6 @@
     openAppPage("home");
   });
 
-
   rootEl.querySelectorAll("button[data-chattab]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.activeChatTab = btn.dataset.chattab || "dm";
@@ -2524,6 +2728,7 @@
   targetDoc.getElementById("twCloseErrorBannerBtn")?.addEventListener("click", hideApiErrorBanner);
   targetDoc.getElementById("twClearApiLogsBtn")?.addEventListener("click", () => { state.apiLogs = []; renderApiLogs(); });
 
+  // 支持点击顶部弹窗直接跳转到朋友圈并定位到被评论的动态
   targetDoc.getElementById("twWechatBanner")?.addEventListener("click", (e) => {
     const banner = e.currentTarget;
     banner.classList.remove("show");
@@ -2536,6 +2741,8 @@
     if (jumpApp === "mailbox") {
       if (jumpMailId) state.activeMailId = Number(jumpMailId) || jumpMailId;
       renderMailboxSection();
+    } else if (jumpApp === "forum" && jumpMailId) {
+      setTimeout(() => scrollToMomentPostById(jumpMailId), 120);
     } else if (jumpApp === "chat") {
       state.activeChatTab = jumpChatTab;
       config.lastActiveChatTab = jumpChatTab;
@@ -2605,8 +2812,6 @@
     state.userName = detectCurrentUserName();
     return (state.userIdentity && state.userIdentity !== "未同步") ? state.userIdentity : "未同步";
   };
-  const getForumUserAuthor = () => { const custom = (config.forumNickname || "").trim(); return custom ? custom : state.userName; };
-  const isForumUsingAlias = () => { const custom = (config.forumNickname || "").trim(); return Boolean(custom && custom !== state.userName); };
 
   function checkIsXiaoChat() {
     try {
@@ -2642,7 +2847,7 @@
       return;
     }
     rootEl.classList.remove("tw-chat-inactive");
-       const curCid = getCurrentChatFileId();
+    const curCid = getCurrentChatFileId();
     if ((config.customSaveSlot || "chat_bind") === "chat_bind" && curCid !== "default_chat" && curCid !== state.boundChatId) {
       const nextKey = `${CHAT_BIND_VAR_KEY}_${curCid}`;
       const nextData = readFromTavernBackend(nextKey);
@@ -2653,7 +2858,6 @@
         applyParsedPayloadToState(nextData);
         renderAll();
       } else {
-        // 关键修复：当切换到一个没有存档的新对话（或刚开局只有开场白的对话）时，立即清空旧档残留！
         const rawMsgs = getRawChatList(0);
         if (!targetDoc.hidden && rawMsgs.length <= 2) {
           explicitClearCurrentArchive();
@@ -2696,9 +2900,9 @@
 
   const normalizeBaseUrl = (u) => (u || "").trim().replace(/\/+$/, "").replace(/\/(chat\/completions|models)$/, "");
 
-  async function callAI(promptText, sourceName = "闻录请求", preserveAlias = false, hideTrueUserIdentity = false) {
+  async function callAI(promptText, sourceName = "闻录请求") {
     state.userName = detectCurrentUserName();
-    const fullPrompt = `${promptText}\n\n${getWorldAddressRules(hideTrueUserIdentity)}`;
+    const fullPrompt = `${promptText}\n\n${getWorldAddressRules()}`;
     const startTime = Date.now();
     const modeLabel = config.apiMode === "custom" ? `自定义 · ${config.apiName || config.apiModel || "默认"}` : "酒馆主 API";
     try {
@@ -2726,7 +2930,7 @@
         else throw new Error("未检测到酒馆主 API，请在设置切换为使用其他 API");
       }
       if (!rawOut || !String(rawOut).trim()) throw new Error("API 返回内容为空");
-      const finalOut = enforceAddressingRules(rawOut, preserveAlias);
+      const finalOut = enforceAddressingRules(rawOut);
       addApiLog({ source: sourceName, mode: modeLabel, status: "success", duration: Date.now() - startTime, detail: `返回 ${finalOut.length} 字：${cleanPureText(finalOut).slice(0, 55)}…` });
       return finalOut;
     } catch (err) {
@@ -2737,16 +2941,15 @@
     }
   }
 
-    function fillUserChatInput(text) {
+  function fillUserChatInput(text) {
     try {
-      // 彻底清洗一切会导致酒馆 Markdown 渲染成 H1/H2 巨型大标题的符号、分割线与多余换行
       let cleaned = enforceAddressingRules(text || "");
       cleaned = cleaned
-        .replace(/<[^>]+>/g, "")                       // 移除任何残留 HTML 标签
-        .replace(/^[\s#* fullwidth＃＊\-—=~`>+]+/gm, "") // 移除每行开头可能触发标题/引用的符号 (#, -, =, > 等)
-        .replace(/[-—=]{2,}/g, "")                     // 移除所有 --- 或 === 分割线（防 Setext H1/H2 巨型标题！）
-        .replace(/[`*~_]/g, "")                        // 移除粗体/斜体/代码块符号
-        .replace(/\n{2,}/g, "\n")                      // 将多空行合并为单换行，呈现标准正文段落
+        .replace(/<[^>]+>/g, "")
+        .replace(/^[\s#* fullwidth＃＊\-—=~`>+]+/gm, "")
+        .replace(/[-—=]{2,}/g, "")
+        .replace(/[`*~_]/g, "")
+        .replace(/\n{2,}/g, "\n")
         .trim();
 
       const th = targetWin.TavernHelper || window.TavernHelper;
@@ -2763,7 +2966,6 @@
       setModalOpenState(false);
     } catch (e) {}
   }
-
 
   const getTag = (s, t) => { const m = (s || "").match(new RegExp(`<${t}>([\\s\\S]*?)<\\/${t}>`, "i")); return m ? m[1].trim() : ""; };
 
@@ -2797,7 +2999,7 @@
 
   const buildStableRoundId = (aiRoundNum, absIdx, cleanBody) => `ai_r${aiRoundNum}_m${absIdx}_${(cleanBody || "").slice(0, 24).replace(/\s+/g, "")}`;
 
-    function pruneDeletedRoundsAndRestoreSnapshot() {
+  function pruneDeletedRoundsAndRestoreSnapshot() {
     try {
       const fullList = getRawChatList(0);
       const aliveRoundIds = new Set();
@@ -2814,11 +3016,12 @@
         lastAliveRoundId = rid;
       });
 
-      // 如果你把所有AI楼层都删光了（回到了开局0楼），直接清空所有自动生成的模块
       if (maxAliveAiRoundNum === 0) {
-        if (state.plotSummary.length || (state.mailboxList && state.mailboxList.length)) {
+        if (state.plotSummary.length || (state.mailboxList && state.mailboxList.length) || state.posts.length) {
           state.plotSummary = [];
           state.mailboxList = [];
+          state.posts = [];
+          state.momentsNotifications = [];
           state.palaceDynamics = [];
           state.outsideDynamics = [];
           state.npcFocusDynamics = [];
@@ -2832,8 +3035,6 @@
       }
 
       let hasChanged = false;
-
-      // 1. 同步裁剪【故事时间轴】
       const beforePlotLen = state.plotSummary.length;
       state.plotSummary = state.plotSummary.filter((node, idx) => {
         const rid = node.roundId || node.turnKey || "";
@@ -2842,20 +3043,23 @@
       });
       if (state.plotSummary.length !== beforePlotLen) hasChanged = true;
 
-      // 2. 同步裁剪【鱼雁信匣】（只要信件绑定的 roundId 不在存活楼层中，或 roundNum 超出当前最大轮数，立即删除！）
+      // 删楼同步裁剪自动生成的朋友圈动态
+      if (Array.isArray(state.posts) && state.posts.length) {
+        const beforePostsLen = state.posts.length;
+        state.posts = state.posts.filter(post => {
+          if (!post) return false;
+          if (post.roundId && post.roundId.startsWith("ai_r") && !aliveRoundIds.has(post.roundId)) return false;
+          return true;
+        });
+        if (state.posts.length !== beforePostsLen) hasChanged = true;
+      }
+
       if (Array.isArray(state.mailboxList) && state.mailboxList.length) {
         const beforeMailLen = state.mailboxList.length;
         state.mailboxList = state.mailboxList.filter(mail => {
           if (!mail) return false;
-          // ① 若带有明确楼层指纹 roundId，且该楼层已被删除或重Roll替换，直接销毁此信
-          if (mail.roundId && mail.roundId.startsWith("ai_r") && !aliveRoundIds.has(mail.roundId)) {
-            return false;
-          }
-          // ② 若带有轮次号 roundNum，且大于当前酒馆剩余的最大轮数，直接销毁此信
-          if (typeof mail.roundNum === "number" && mail.roundNum > maxAliveAiRoundNum) {
-            return false;
-          }
-          // ③ 如果主信件是更早楼层的，但里面的某条“回信”是在被删掉的楼层里发的，精准删掉那条回信
+          if (mail.roundId && mail.roundId.startsWith("ai_r") && !aliveRoundIds.has(mail.roundId)) return false;
+          if (typeof mail.roundNum === "number" && mail.roundNum > maxAliveAiRoundNum) return false;
           if (Array.isArray(mail.replies) && mail.replies.length) {
             const beforeRepLen = mail.replies.length;
             mail.replies = mail.replies.filter(rep => {
@@ -2870,14 +3074,12 @@
 
         if (state.mailboxList.length !== beforeMailLen) {
           hasChanged = true;
-          // 如果当前正在查看的那封信刚好被删了，自动退回列表页
           if (state.activeMailId && !state.mailboxList.some(m => String(m.id) === String(state.activeMailId))) {
             state.activeMailId = null;
           }
         }
       }
 
-      // 3. 回滚宫闱动态与重置冷却计数
       if (hasChanged || (state.lastAutoProcessedRoundId && state.lastAutoProcessedRoundId.startsWith("ai_r") && !aliveRoundIds.has(state.lastAutoProcessedRoundId))) {
         state.lastAutoProcessedRoundId = lastAliveRoundId;
         if (lastAliveRoundId && state.roundSnapshots && state.roundSnapshots[lastAliveRoundId]) {
@@ -2887,7 +3089,6 @@
           if (Array.isArray(snap.npcFocusDynamics)) state.npcFocusDynamics = snap.npcFocusDynamics;
         }
         saveCurrentChatSessionData(false);
-        // 4. 关键：删信后立即重新同步酒馆后台注入，把被删信件从 <taiwei_world_context> 中彻底抹除！
         if (typeof syncAncientWorldToTavernPrompt === "function") syncAncientWorldToTavernPrompt();
         renderAll();
       }
@@ -2919,7 +3120,7 @@
     const lastFullTurn = lastTurn.body.length > 2200 ? "…" + lastTurn.body.slice(-2200) : lastTurn.body;
     const lastSceneEnding = lastTurn.body.slice(-550);
     const latestRoundText = (prevTurn ? `${prevTurn.name}：\n${prevTurn.body.slice(-600)}\n\n` : "") + `${lastTurn.name}：\n${lastFullTurn}`;
-        let latestRoundId = "";
+    let latestRoundId = "";
     let latestAiRoundNum = totalAiRounds;
     if (latestAiMsg) {
       latestAiRoundNum = latestAiMsg.aiRoundNum || totalAiRounds;
@@ -2929,31 +3130,130 @@
     return { historyText: historyParts.join("\n\n"), lastFullTurn: `最新一楼完整剧情·${lastTurn.name}：\n${lastFullTurn}`, lastSceneEnding, latestRoundText, latestRoundId, latestAiRoundNum, latestAiHasStatusBar, totalAiRounds };
   }
 
-
-  function getRelationshipAndFamiliarityContext(blindUserIdentity = false) {
+  function getRelationshipAndFamiliarityContext() {
     const timelineTail = state.plotSummary.slice(-6).map((x, i) => `${i + 1}. [${x.time}·${x.location}] ${x.summary}`).join("\n");
     const { latestRoundText } = getFullStoryContext();
     const userPersona = getUserPersonaContext();
     const idLabel = state.userIdentity !== "未同步" ? state.userIdentity : state.userName;
-    if (blindUserIdentity) {
-      return `\n【当前太微宫与长安城时间局势背景（发帖人真实身份已完全隐匿）】：\n1. 当前时间：${state.time}，圣人所在位置：${state.location}，圣人当前心情：${state.mood}。\n2. 重要提示：当前在论坛发言的「${getForumUserAuthor()}」是一个彻底匿名的神秘马甲！所有NPC【完全不知道】这个马甲背后是谁，只能盲猜！`;
-    }
     return `\n【当前世界背景、人设与时间线参考】：\n1. 当前身份：${idLabel}，当前地点：${state.location}，当前时间：${state.time}。\n2. ${state.userName} 的人设与性格特征：${userPersona || "（请直接根据下方近期剧情中她的言行举止、性情反应来推演）"}。\n3. 萧承稷对 ${state.userName} 好感度：${state.hasAffection ? state.affection : 0}（${state.stage || "【淡漠观察】"}），当前心情：${state.mood}。\n4. 近期时间轴脉络：\n${timelineTail || "刚开局"}\n5. 最新酒馆剧情节选：\n${latestRoundText ? latestRoundText.slice(-650) : "暂无"}`;
   }
 
-  function getNpcMailMemoryBlock(npcName) {
-    if (!Array.isArray(state.mailboxList) || !state.mailboxList.length) return "";
-    const related = state.mailboxList.filter(m => m && (m.sender === npcName || m.recipient === npcName || (npcName && String(m.sender).includes(npcName))));
-    if (!related.length) return "";
-    const lines = related.slice(0, 6).map(m => {
-      const base = `[往来书信《${m.title}》(${m.direction === "out" ? `${state.userName}寄给${npcName}` : `${npcName}寄给${state.userName}`})：${m.body}${m.gift ? ` | 随信附物：${m.gift}` : ""}]`;
-      const rep = Array.isArray(m.replies) && m.replies.length
-        ? "\n  " + m.replies.map(r => `↳ ${r.sender}回信：“${r.text}”`).join("\n  ")
-        : "";
-      return base + rep;
-    }).join("\n");
-    return `\n【🕊️ 你们在鱼雁信匣中的历史书信往来记忆（你在对话/回信中必须清楚记得这些信件与随信物品）】：\n${lines}\n`;
+  // ====== 三端记忆互通中枢：串联同一个 NPC 的【鱼雁信匣 + 灵犀私聊 + 朋友圈动态与评论】 ======
+  function getNpcCrossAppMemoryBlock(npcName) {
+    const { pureName } = parsePureNameAndRole(npcName || "");
+    if (!pureName) return "";
+    const uName = state.userName || detectCurrentUserName();
+    const parts = [];
+
+    // 1. 鱼雁信匣记忆（包含送过的礼物与回信）
+    if (Array.isArray(state.mailboxList) && state.mailboxList.length) {
+      const relatedMails = state.mailboxList.filter(m => {
+        if (!m) return false;
+        const sPure = parsePureNameAndRole(m.sender).pureName;
+        const rPure = parsePureNameAndRole(m.recipient).pureName;
+        return sPure === pureName || rPure === pureName || String(m.sender).includes(pureName) || String(m.recipient).includes(pureName);
+      });
+      if (relatedMails.length) {
+        const mailLines = relatedMails.slice(0, 5).map(m => {
+          const base = `· 书信《${m.title}》（${m.direction === "out" ? `${uName}寄给${pureName}` : `${pureName}寄给${uName}`}）：“${m.body}”${m.gift ? ` | 🎁随信送出礼物：【${m.gift}】` : ""}`;
+          const rep = Array.isArray(m.replies) && m.replies.length
+            ? "\n    " + m.replies.map(r => `↳ ${r.sender}回信：“${r.text}”${r.gift ? `（附礼：${r.gift}）` : ""}`).join("\n    ")
+            : "";
+          return base + rep;
+        }).join("\n");
+        parts.push(`【🕊️ 鱼雁信匣往来与送礼记忆】：\n${mailLines}`);
+      }
+    }
+
+    // 2. 灵犀私聊记忆
+    if (state.dmHistories && typeof state.dmHistories === "object") {
+      const dmKey = Object.keys(state.dmHistories).find(k => parsePureNameAndRole(k).pureName === pureName);
+      const dmList = dmKey ? state.dmHistories[dmKey] : [];
+      const validDm = (Array.isArray(dmList) ? dmList : []).filter(x => !x.type && x.text).slice(-6);
+      if (validDm.length) {
+        const dmLines = validDm.map(x => `  · ${parsePureNameAndRole(x.sender).pureName}：“${x.text}”`).join("\n");
+        parts.push(`【💬 灵犀传音私聊记忆】：\n${dmLines}`);
+      }
+    }
+
+    // 3. 朋友圈（玉简留影）公开记忆（仅限该 NPC 自己发的动态、女主公开晒出的动态、或该 NPC 参与评论的动态）
+    if (Array.isArray(state.posts) && state.posts.length) {
+      const relatedPosts = state.posts.filter(p => {
+        if (!p) return false;
+        const aPure = parsePureNameAndRole(p.author).pureName;
+        const hasNpcCmt = Array.isArray(p.comments) && p.comments.some(c => parsePureNameAndRole(c.user).pureName === pureName);
+        return aPure === pureName || p.isSelfUser || hasNpcCmt;
+      }).slice(0, 4);
+      if (relatedPosts.length) {
+        const momLines = relatedPosts.map(p => {
+          const imgStr = p.imageDesc ? `[留影画境：${p.imageDesc}]` : "";
+          const cmts = (p.comments || [])
+            .filter(c => {
+              const cu = parsePureNameAndRole(c.user).pureName;
+              return cu === pureName || cu === uName || c.isSelfUser;
+            })
+            .slice(-4)
+            .map(c => `${c.user}${c.replyTo ? `回复${c.replyTo}` : ""}：“${c.text}”`)
+            .join("；");
+          return `  · [${p.author}的公开朋友圈]：“${p.content}”${imgStr}${cmts ? ` | 评论：${cmts}` : ""}`;
+        }).join("\n");
+        parts.push(`【📸 朋友圈（玉简留影）公开动态记忆】：\n${momLines}`);
+      }
+    }
+
+    // 🔒 最高优先级视角隔离锁：彻底阻断酒馆后台 <taiwei_world_context> 里其他 NPC 的私下信件泄露！
+    const povIsolationRule = `\n【🔒 视角局限与私密信件隔离最高死命令（违者严重OOC）】：\n1. 鱼雁信匣中的书信是绝对一对一私密的！【${pureName}】只能知晓上方列出的、与【${pureName}本人】收发的书信与礼物！\n2. 即使你在上下文或 <taiwei_world_context> 中看到了沈砚、宋姑姑、赵怀安或其他任何人与 ${uName} 的“私下尺素/往来书信/私下传话”，只要收发信人不是【${pureName}】，且 ${uName} 未在当前私聊或公开朋友圈亲口告诉【${pureName}】，【${pureName}】在逻辑上 100% 毫不知情！严禁在私聊中提及、试探或点破任何其他 NPC 寄给 ${uName} 的信件内容与字句！\n`;
+
+    if (!parts.length) return povIsolationRule;
+    return `${povIsolationRule}\n【🔗 仅限 ${pureName} 本人与 ${uName} 知晓的跨端互通记忆（信匣+私聊+公开朋友圈）】：\n${parts.join("\n")}\n`;
   }
+
+  // 兼容旧调用点，统一指向三端互通记忆
+  function getNpcMailMemoryBlock(npcName) {
+    return getNpcCrossAppMemoryBlock(npcName);
+  }
+
+  // 构建全局近期跨端记忆 + 历史朋友圈上下文记忆（供刷新朋友圈与评论时全员连续记忆）
+  function getGlobalCrossAppSummaryForMoments() {
+    const uName = state.userName || detectCurrentUserName();
+    const lines = [];
+
+    // 1. 历史朋友圈记忆（携带最近 10 条已发动态、附图描述与代表性评论）
+    if (Array.isArray(state.posts) && state.posts.length) {
+      const recentPosts = state.posts.slice(0, 10);
+      lines.push(`【📸 朋友圈近期已发动态记忆（共${recentPosts.length}条，新动态与评论必须记住前面发过的内容，可自然延续前情、回应晒图或接梗，且严禁重复雷同！特に注意 ${uName} 发过的动态）】：`);
+      recentPosts.forEach((p, idx) => {
+        const who = p.isSelfUser ? `★${uName}(女主本人)` : p.author;
+        const imgStr = p.imageDesc ? ` [附图：${p.imageDesc}]` : "";
+        const cmtPreview = Array.isArray(p.comments) && p.comments.length
+          ? ` | 评论区：` + p.comments.slice(-3).map(c => `${c.user}${c.replyTo ? `回${c.replyTo}` : ""}：“${c.text}”`).join("；")
+          : "";
+        lines.push(`  ${idx + 1}. [${who}]：“${p.content}”${imgStr}${cmtPreview}`);
+      });
+    }
+
+    // 2. 鱼雁信匣近期书信与随信礼物记忆
+    if (Array.isArray(state.mailboxList) && state.mailboxList.length) {
+      state.mailboxList.slice(0, 4).forEach(m => {
+        const giftTxt = m.gift ? `（随信附赠礼物：【${m.gift}】）` : "";
+        lines.push(`· 信匣记录：${m.sender} 致 ${m.recipient}《${m.title}》：“${m.body.slice(0, 45)}…”${giftTxt}`);
+      });
+    }
+
+    // 3. 灵犀私聊近期对话记忆
+    if (state.dmHistories && typeof state.dmHistories === "object") {
+      Object.keys(state.dmHistories).slice(0, 4).forEach(k => {
+        const arr = (state.dmHistories[k] || []).filter(x => !x.type && x.text).slice(-2);
+        if (arr.length) {
+          lines.push(`· 私聊记录（与${parsePureNameAndRole(k).pureName}）：` + arr.map(x => `${x.sender}：“${x.text}”`).join(" / "));
+        }
+      });
+    }
+
+    if (!lines.length) return "";
+    return `\n【🔗 朋友圈上下文与三端互通记忆库】：\n${lines.join("\n")}\n`;
+  }
+
 
   function applyFallbackStatusIfMissing(fs) {
     if (!fs || typeof fs !== "object") return;
@@ -3039,46 +3339,250 @@
     }
   }
 
+  // ====== 自动刷新总任务：新增自动刷新朋友圈（每轮自动置顶新增 2~3 条） ======
+    // ====== 核心单次 API 合并刷新引擎（1次请求同时完成：状态卡 + 时间轴 + 宫闱动态 + 鱼雁信匣 + 朋友圈） ======
+    async function executeUnifiedBatchSync(opts = { isAuto: false, currentRoundId: "" }) {
+    await syncFromWorldbookAndChat(false);
+    const isAuto = Boolean(opts.isAuto);
+    const uName = state.userName || detectCurrentUserName();
+    const ctxObj = getFullStoryContext() || {};
+    const lastFullTurn = ctxObj.lastFullTurn || "";
+    const lastSceneEnding = ctxObj.lastSceneEnding || "";
+    const latestRoundText = ctxObj.latestRoundText || "";
+    const latestRoundId = opts.currentRoundId || ctxObj.latestRoundId || "";
+    const latestAiRoundNum = ctxObj.latestAiRoundNum || 1;
+    const latestAiHasStatusBar = ctxObj.latestAiHasStatusBar;
+
+    // 1. 判定本次需要合并生成的模块
+    const doStatus = isAutoModuleOn("status") && (!isAuto || !latestAiHasStatusBar || state.clothes === "未同步" || !state.innerThought);
+    const alreadyInTimeline = Boolean(latestRoundId && state.plotSummary.some(x => (x.roundId || x.turnKey) === latestRoundId));
+    const doPlot = isAutoModuleOn("plot") && (!isAuto || !alreadyInTimeline);
+    const doWorld = isAutoModuleOn("world");
+    const doForum = isAutoModuleOn("forum");
+    const forumCountStr = isAuto ? "2" : "4";
+    const forumMaxSlice = isAuto ? 2 : 4;
+
+    // 2. 判定信匣是否满足触发条件
+    const store = targetWin.localStorage || localStorage;
+    const cdKey = "tw_mail_rounds_since_last_" + getCurrentChatFileId();
+    let doMail = false;
+    if (!isAuto) {
+      doMail = true;
+    } else if (isAutoModuleOn("mailbox")) {
+      const cdLimit = typeof config.mailCooldownRounds === "number" ? Number(config.mailCooldownRounds) : 1;
+      const probPct = typeof config.mailTriggerProb === "number" ? Number(config.mailTriggerProb) : 65;
+      if (probPct > 0) {
+        let roundsSince = Number(store.getItem(cdKey) ?? state.mailRoundsSinceLast ?? 0) + 1;
+        state.mailRoundsSinceLast = roundsSince;
+        try { store.setItem(cdKey, String(roundsSince)); } catch (err) {}
+        if (roundsSince > cdLimit) {
+          const overRounds = Math.max(0, roundsSince - cdLimit - 1);
+          const effectiveProb = Math.min(100, probPct + overRounds * 25);
+          if (Math.random() * 100 <= effectiveProb) doMail = true;
+        }
+      }
+    }
+
+    if (!doStatus && !doPlot && !doWorld && !doMail && !doForum) return;
+
+    // 3. 组装单次复合 JSON 结构与提示词要求（完整支持六大剧情线与防重复轮换）
+    const relCtx = getRelationshipAndFamiliarityContext();
+    const crossMem = typeof getGlobalCrossAppSummaryForMoments === "function" ? getGlobalCrossAppSummaryForMoments() : "";
+    const plotInstruction = getPlotSummaryInstruction();
+    const recentMailSenders = (state.mailboxList || []).slice(0, 4).map(m => `${m.sender}《${m.title}》`).join("、");
+    const { isWifeRoute, isDancerRoute, isFolkGirlRoute, isReunionRoute, isHaremRoute, isMaidRoute } = detectActiveStoryBranchAndWorldbook();
+
+    const schemaFields = [];
+    const ruleNotes = [];
+
+    if (doStatus) {
+      schemaFields.push(`"fallbackStatus": {"time":"当前年号日期时辰","location":"萧承稷所在宫殿","userIdentity":"${state.userIdentity !== "未同步" ? state.userIdentity : uName}","clothes":"萧承稷衣着十字内","pose":"萧承稷动作十字内","mood":"四字情绪","innerThought":"萧承稷第一人称真实心声，自称朕，28字内","affection":${state.hasAffection ? state.affection : 10},"stage":"${state.stage !== "未同步" ? state.stage : "【淡漠观察】"}"}`);
+    }
+    if (doPlot) {
+      schemaFields.push(`"latestTimelineNode": {"time":"本轮具体时间","location":"本轮具体地点","summary":"仅概括最新这一轮进展，遵守：${plotInstruction}"}`);
+    }
+    if (doWorld) {
+      schemaFields.push(`"palaceDynamics": [{"npc":"姓名（位分或官职）","event":"宫内实时动向50字内","tag":"宫殿地点"}],\n"outsideDynamics": [{"npc":"身份·姓名","event":"长安或边关动向50字内","tag":"坊市或边关"}],\n"npcFocusDynamics": [{"npc":"人物姓名","event":"重点NPC在各自场所的行动55字内（严禁写准备写信或重复送礼）","tag":"人物动向"}]`);
+      ruleNotes.push(`- 【宫闱动态】：palaceDynamics(3条)、outsideDynamics(3条)、npcFocusDynamics(3条)，严禁与信匣送礼重复。`);
+    }
+    if (doMail) {
+      schemaFields.push(`"newMail": {"sender":"寄信人姓名（后妃带位分，宫人带职责）","title":"紧扣本轮剧情的信笺标题8字内","seal":"四字印鉴","body":"直接回应或延伸本轮正剧事件的书信正文90至130字","gift":"随信附赠之物（无则填\\"无\\"）"}`);
+      ruleNotes.push(`- 【鱼雁信匣（剧情第一优先级）】：必须严格读取本轮最新正剧剧情中发生的具体事件，挑选一位与本轮事件相关、未在现场与${uName}面对面独处且不在近期已寄信名单（${recentMailSenders || "无"}）中的人物，围绕本轮刚发生的事给${uName}寄信！严禁脱离正剧乱套其他分支身份！`);
+    }
+    if (doForum) {
+      const recentCooldownAuthors = [...new Set(
+        (state.posts || []).slice(0, 10).filter(p => !p.isSelfUser && p.author).map(p => parsePureNameAndRole(p.author).pureName)
+      )];
+      const activePlotNpcs = state.dmNpcOptions
+        .filter(x => x.inCurrentPlot && !recentCooldownAuthors.includes(x.name))
+        .map(x => `${x.name}（${x.title}）`)
+        .slice(0, 6)
+        .join("、");
+      const freshAutoPool = Object.entries(NPC_ROLE_LOOKUP)
+        .filter(([name]) => {
+          if (name === "萧四郎" || name === "萧四爷" || name === "萧承礼") return false;
+          if (!isWifeRoute && ["裴昭", "秦妈妈", "墨竹", "晚晴", "裴卢氏", "裴二夫人", "裴婉儿"].includes(name)) return false;
+          return !recentCooldownAuthors.includes(name) && !isNpcMatchingUser(name);
+        })
+        .map(([name, role]) => `${name}（${role}）`)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 12)
+        .join("、");
+
+      const routeFocusHint = isWifeRoute
+        ? `当前为【臣妻线（光德坊裴府）】，可刷裴玄度、裴府众人及朝堂圣上重臣`
+        : isDancerRoute
+          ? `当前为【民间线/舞姬（平康坊听雨楼）】，可刷听雨楼顾清商、钟离弦、崔明远、洛青衣、柳三娘及化名萧四爷的萧承稷与微服挚友`
+          : isFolkGirlRoute
+            ? `当前为【民间线/民女（长安小院）】，可刷萧承稷（萧四郎）、沈砚、陆敬、众挚友与长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）`
+            : isReunionRoute
+              ? `当前为【破镜重圆线】，可刷宫外NPC、萧承稷、知晓当年旧情的沈砚、陆敬、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人`
+              : isHaremRoute
+                ? `当前为【后宫线（居芳林殿）】，可刷萧承稷和挚友、书筠与阿禾、东西六宫诸妃及前朝近臣太医`
+                : `当前为【宫女线（甘露殿御前当差）】，可刷（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆敬、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）`;
+
+      schemaFields.push(`"momentsPosts": [{"author":"NPC纯姓名","location":"发布地点","content":"日常鲜活古风白话朋友圈正文28至65字（贴合各自官职位分性格，题材多样）","imageDesc":"附带的留影画面描述（无图则填\\"\\"）","likesUsers":["点赞NPC纯姓名1","点赞NPC纯姓名2"],"comments":[{"user":"评论NPC纯姓名","replyTo":"被回复NPC纯姓名（直接评动态则填\\"\\"）","text":"鲜活回复35字内"}]}]`);
+      ruleNotes.push(`- 【玉简留影（朋友圈防重复铁律）】：生成 ${forumCountStr} 条实名动态（每条配 3~4 条评论），${routeFocusHint}。**严禁让近期刚发过帖的冷却人物【${recentCooldownAuthors.join("、") || "无"}】再次担任发帖人 author**！请优先从本轮新鲜轮换池【${freshAutoPool}】中挑选互不相同的角色发帖，每条题材必须不同，最多 1 条提及 ${uName}；author、user、replyTo 均只写纯姓名，严禁替 ${uName} 发动态或评论！`);
+    }
+
+    const prompt = `你是《太微宫闻录》全模块合一总控史官。请通过这一次回复，同时完成以下所有开启模块的同步推演！
+${ruleNotes.join("\n")}
+${crossMem}
+本轮最新剧情：
+${latestRoundText || lastFullTurn}
+${lastSceneEnding}
+${relCtx}
+请严格输出一个纯 JSON 对象（不要任何多余解释，严格包含以下字段）：
+{
+${schemaFields.join(",\n")}
+}`;
+
+    const resp = await callAI(prompt, isAuto ? "全模块单次自动同步" : "全模块单次一键刷新");
+    const cleanJsonStr = String(resp || "").replace(/```json|```/gi, "").trim();
+    const m = cleanJsonStr.match(/{[\s\S]*}/);
+    if (!m) return;
+
+    const p = JSON.parse(m[0]);
+
+    // ① 解析状态卡
+    if (doStatus && p.fallbackStatus) {
+      applyFallbackStatusIfMissing(p.fallbackStatus);
+    }
+
+    // ② 解析故事时间轴
+    if (doPlot && p.latestTimelineNode && (p.latestTimelineNode.summary || p.latestTimelineNode.event)) {
+      upsertTimelineNode(latestRoundId, p.latestTimelineNode.time, p.latestTimelineNode.location, p.latestTimelineNode.summary || p.latestTimelineNode.event);
+      addAppBadgeCount("plot", 1);
+    }
+
+    // ③ 解析宫闱动态
+    if (doWorld) {
+      if (Array.isArray(p.palaceDynamics)) state.palaceDynamics = p.palaceDynamics.map(x => ({ npc: enforceAddressingRules(x.npc), event: enforceAddressingRules(x.event), tag: enforceAddressingRules(x.tag || "太微宫内") }));
+      if (Array.isArray(p.outsideDynamics)) state.outsideDynamics = p.outsideDynamics.map(x => ({ npc: enforceAddressingRules(x.npc), event: enforceAddressingRules(x.event), tag: enforceAddressingRules(x.tag || "宫墙之外") }));
+      if (Array.isArray(p.npcFocusDynamics)) state.npcFocusDynamics = p.npcFocusDynamics.map(x => ({ npc: enforceAddressingRules(x.npc), event: enforceAddressingRules(x.event), tag: enforceAddressingRules(x.tag || "相关NPC") }));
+      addAppBadgeCount("world", 1);
+    }
+
+    // ④ 解析鱼雁信匣来信
+    if (doMail && p.newMail && p.newMail.sender && p.newMail.body) {
+      const nm = p.newMail;
+      const senderStd = formatConsortStandardName(enforceAddressingRules(nm.sender));
+      if (!isNpcMatchingUser(senderStd)) {
+        state.mailRoundsSinceLast = 0;
+        try { store.setItem(cdKey, "0"); } catch (err) {}
+        const giftClean = (nm.gift && nm.gift !== "无" && nm.gift !== "none") ? enforceAddressingRules(nm.gift) : "";
+        const newMailObj = {
+          id: Date.now() + 10,
+          roundId: latestRoundId || "",
+          roundNum: latestAiRoundNum || 0,
+          direction: "in",
+          unread: true,
+          injectToBg: false,
+          sender: senderStd,
+          recipient: uName,
+          time: state.time !== "未同步" ? state.time : "刚刚",
+          title: enforceAddressingRules(nm.title || `${senderStd}来信`),
+          seal: enforceAddressingRules(nm.seal || "谨封"),
+          body: cleanPureText(nm.body),
+          gift: giftClean,
+          replies: []
+        };
+        state.mailboxList.unshift(newMailObj);
+        addAppBadgeCount("mailbox", 1);
+        showWechatNotification(
+          `🕊️ 收到【${senderStd}】的来信`,
+          `《${newMailObj.title}》：${newMailObj.body}`,
+          { app: "mailbox", mailId: String(newMailObj.id) }
+        );
+      }
+    }
+
+    // ⑤ 解析朋友圈（玉简留影）并强制去重置顶追加
+    if (doForum && Array.isArray(p.momentsPosts) && p.momentsPosts.length) {
+      const rawPosts = p.momentsPosts.filter(x => !isNpcMatchingUser(x.author || x.user));
+      const batchSeenAuthors = new Set((state.posts || []).slice(0, 3).map(post => parsePureNameAndRole(post.author).pureName));
+      const dedupedRawPosts = [];
+      for (const item of rawPosts) {
+        const candAuthor = pickForumNick(item, Math.floor(Math.random() * 12));
+        if (!batchSeenAuthors.has(candAuthor) || dedupedRawPosts.length === 0) {
+          batchSeenAuthors.add(candAuthor);
+          dedupedRawPosts.push({ ...item, _resolvedAuthor: candAuthor });
+        }
+      }
+
+      const newPosts = dedupedRawPosts.slice(0, forumMaxSlice).map((x, i) => {
+        const authorPure = x._resolvedAuthor || pickForumNick(x, i);
+        const likesArr = Array.isArray(x.likesUsers)
+          ? x.likesUsers.map(u => normalizeMomentsRealName(u)).filter(u => u && !isNpcMatchingUser(u))
+          : [];
+        return {
+          id: Date.now() + i + Math.floor(Math.random() * 1000),
+          roundId: isAuto ? (latestRoundId || "") : "",
+          isSelfUser: false,
+          author: authorPure,
+          location: enforceAddressingRules(x.location || ""),
+          time: state.time !== "未同步" ? state.time : "刚刚",
+          content: pickForumText(x),
+          imageDesc: x.imageDesc && String(x.imageDesc).trim() && x.imageDesc !== "无" ? enforceAddressingRules(String(x.imageDesc).trim()) : "",
+          likesUsers: likesArr,
+          likes: likesArr.length || (Math.floor(Math.random() * 10) + 2),
+          liked: false,
+          comments: Array.isArray(x.comments)
+            ? x.comments
+                .filter(c => !isNpcMatchingUser(c.user || c.nick || c.author))
+                .map((c, cIdx) => ({
+                  isSelfUser: false,
+                  user: pickForumNick(c, i * 5 + cIdx + 1),
+                  replyTo: c.replyTo && String(c.replyTo).trim() ? normalizeMomentsRealName(c.replyTo) : "",
+                  text: pickForumText(c)
+                }))
+                .filter(c => c.text)
+            : []
+        };
+      });
+      if (!Array.isArray(state.posts)) state.posts = [];
+      state.posts = [...newPosts, ...state.posts];
+      if (state.posts.length > 60) state.posts = state.posts.slice(0, 60);
+      addAppBadgeCount("forum", newPosts.length);
+    }
+
+    if (latestRoundId) saveRoundSnapshot(latestRoundId);
+    saveCurrentChatSessionData(false);
+    if (typeof syncAncientWorldToTavernPrompt === "function") syncAncientWorldToTavernPrompt();
+    renderAll();
+  }
+
+
   async function runEnabledAutoRefreshTasks(currentRoundId = "", totalAiRounds = 0) {
-    const runStatus = isAutoModuleOn("status"), runPlot = isAutoModuleOn("plot"), runWorld = isAutoModuleOn("world"), runMail = isAutoModuleOn("mailbox");
-    if (!runStatus && !runPlot && !runWorld && !runMail) return;
-    if (runStatus) setModuleRefreshing("status", true, "自动同步中…");
-    if (runPlot) setModuleRefreshing("plot", true, "自动同步中…");
-    if (runWorld) setModuleRefreshing("world", true, "自动同步中…");
-    if (runMail) setModuleRefreshing("mailbox", true, "自动同步中…");
+    const runStatus = isAutoModuleOn("status"), runPlot = isAutoModuleOn("plot"), runWorld = isAutoModuleOn("world"), runMail = isAutoModuleOn("mailbox"), runForum = isAutoModuleOn("forum");
+    if (!runStatus && !runPlot && !runWorld && !runMail && !runForum) return;
+    setGlobalRefreshingState(true, "正在自动同步，时间较长…");
     try {
-      const alreadyInTimeline = Boolean(currentRoundId && state.plotSummary.some(x => (x.roundId || x.turnKey) === currentRoundId));
-      if (runPlot && state.plotSummary.length < totalAiRounds - 1) {
-        if (runStatus) await autoGenerateCorePlotData(true, { doStatus: true, doPlot: false });
-        setModuleRefreshing("status", false);
-        await rebuildFullLongTimeline(true);
-        setModuleRefreshing("plot", false);
-      } else if (runStatus || (runPlot && !alreadyInTimeline)) {
-        await autoGenerateCorePlotData(true, { doStatus: runStatus, doPlot: runPlot && !alreadyInTimeline });
-        setModuleRefreshing("status", false);
-        setModuleRefreshing("plot", false);
-      } else {
-        setModuleRefreshing("status", false);
-        setModuleRefreshing("plot", false);
-      }
-      if (runWorld) {
-        await refreshWorldOnly(null, true);
-        setModuleRefreshing("world", false);
-      }
-      if (runMail) {
-        await checkAndReceivePlotMail(null, true);
-        setModuleRefreshing("mailbox", false);
-      }
-      if (currentRoundId) {
-        saveRoundSnapshot(currentRoundId);
-        saveCurrentChatSessionData(false);
-      }
+      await executeUnifiedBatchSync({ isAuto: true, currentRoundId });
       showModuleSuccessToast("自动同步完成", true);
-    } catch (e) {
-      setModuleRefreshing("status", false);
-      setModuleRefreshing("plot", false);
-      setModuleRefreshing("world", false);
-      setModuleRefreshing("mailbox", false);
+    } catch (e) {}
+    finally {
+      setGlobalRefreshingState(false);
     }
   }
 
@@ -3190,8 +3694,8 @@
     sel.innerHTML = state.dmNpcOptions.map(n => `<option value="${n.id}" ${n.id === state.mailComposeTarget ? "selected" : ""}>${n.inCurrentPlot ? "【剧情登场】" : ""}${n.display || `${n.name}（${n.title}）`}</option>`).join("");
   }
 
-    function renderMailboxSection() {
-syncMailFreqUI();
+  function renderMailboxSection() {
+    syncMailFreqUI();
     renderMailTargetSelect();
     const composeBox = targetDoc.getElementById("twMailComposeBox");
     if (composeBox) composeBox.style.display = state.mailComposeOpen ? "block" : "none";
@@ -3242,7 +3746,7 @@ syncMailFreqUI();
           ${repliesHtml}
           <div style="background:var(--bg-sub);border:1px solid var(--border-soft);border-radius:8px;padding:8px 9px;margin-bottom:8px;">
             <div class="tw-label" style="margin-bottom:4px;">✒️ 提笔回信给【${enforceAddressingRules(npcName)}】：</div>
-            <textarea class="tw-textarea" id="twReplyMailTextarea" style="min-height:52px;margin-bottom:6px;" placeholder="写下你的回信内容，对方将结合此前所有书信与剧情记忆回函……"></textarea>
+            <textarea class="tw-textarea" id="twReplyMailTextarea" style="min-height:52px;margin-bottom:6px;" placeholder="写下你的回信内容，对方将结合书信、私聊与朋友圈记忆回函……"></textarea>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" class="tw-refresh-forum-btn" id="twReplyMailSendBtn" data-mail-id="${mail.id}" style="flex:1;padding:6px;">🕊️ 寄出回信</button>
               <button type="button" class="tw-reply-npc-btn" id="twToggleMailBgPinBtn" data-mail-id="${mail.id}" style="padding:6px 7px;font-weight:bold;${mail.injectToBg ? "background:#2d5248;color:#fff8eb;border-color:#2d5248;" : "border-color:var(--border-outer);"}">${mail.injectToBg ? "📌 已入后台" : "📌 纳入后台"}</button>
@@ -3256,11 +3760,11 @@ syncMailFreqUI();
     }
 
     if (!state.mailboxList.length) {
-      view.innerHTML = `<div class="tw-empty-hint">信匣目前空空如也。<br>随剧情推进，相关NPC会主动寄来信笺；你也可以点击上方「✍️ 执笔写信」或「查收新信」！</div>`;
+      view.innerHTML = `<div class="tw-empty-hint">信匣目前空空如也。<br>随剧情推进，相关NPC会主动寄来信笺；你也可以点击上方「✍️ 写信」或「查收新信」！</div>`;
       return;
     }
 
-        view.innerHTML = state.mailboxList.map(m => {
+    view.innerHTML = state.mailboxList.map(m => {
       const isOut = m.direction === "out";
       const badgeTxt = isOut ? `寄给 ${m.recipient}` : `来自 ${m.sender}`;
       const pinBadge = m.injectToBg ? `<span class="tw-badge" style="background:#2b5b84;color:#fff;">📌已入后台</span>` : "";
@@ -3282,11 +3786,8 @@ syncMailFreqUI();
         </div>
       `;
     }).join("");
-
-
   }
 
-          // ==================== 【全局收信频率独立持久化锁（跨所有对话框永久保存）】 ====================
   const GLOBAL_MAIL_FREQ_KEY = "tw_palace_global_mail_freq_lock_v1";
 
   function loadGlobalMailFreqLock() {
@@ -3322,12 +3823,9 @@ syncMailFreqUI();
     } catch (e) {}
     saveConfig();
   }
-
-  // 初始化时立即从独立全局锁恢复
   loadGlobalMailFreqLock();
 
   function syncMailFreqUI() {
-    // 每次刷新界面或切换对话框时，强制从独立全局锁读取，绝不被重置！
     loadGlobalMailFreqLock();
     const cd = Number(config.mailCooldownRounds);
     const prob = Number(config.mailTriggerProb);
@@ -3352,7 +3850,6 @@ syncMailFreqUI();
   }
 
   rootEl.addEventListener("click", (e) => {
-    // 1. 点击右上角“⚙️ 频率”展开/收起面板（严格对应你的 twToggleMailFreqBarBtn）
     if (e.target.closest("#twToggleMailFreqBarBtn")) {
       e.preventDefault();
       e.stopPropagation();
@@ -3364,7 +3861,6 @@ syncMailFreqUI();
       return;
     }
 
-    // 2. 点击四个频率档位芯片，直接锁入独立全局存储！
     const freqChip = e.target.closest("#twMailFreqPresetChips .tw-chip");
     if (freqChip) {
       e.preventDefault();
@@ -3386,7 +3882,6 @@ syncMailFreqUI();
     }
   });
 
-  // 3. 监听手动输入冷却轮数与拖动概率滑块，同步锁入独立全局存储！
   rootEl.addEventListener("input", (e) => {
     if (e.target && e.target.id === "twMailCooldownInput") {
       const newCd = Math.max(0, Math.min(20, Number(e.target.value) || 0));
@@ -3399,31 +3894,7 @@ syncMailFreqUI();
     }
   });
 
-
-
-  targetDoc.getElementById("twMailFreqPresetChips")?.addEventListener("click", (e) => {
-    const chip = e.target.closest(".tw-chip[data-mcd]");
-    if (!chip) return;
-    config.mailCooldownRounds = Number(chip.dataset.mcd) || 0;
-    config.mailTriggerProb = Number(chip.dataset.mprob) || 0;
-    saveConfig();
-    syncMailFreqUI();
-    showModuleSuccessToast(`收信频率已设为：${chip.textContent.trim()}`);
-  });
-
-  targetDoc.getElementById("twMailCooldownInput")?.addEventListener("input", (e) => {
-    config.mailCooldownRounds = Math.max(0, Math.min(20, Number(e.target.value) || 0));
-    saveConfig();
-    syncMailFreqUI();
-  });
-
-  targetDoc.getElementById("twMailProbRange")?.addEventListener("input", (e) => {
-    config.mailTriggerProb = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-    saveConfig();
-    syncMailFreqUI();
-  });
-
-              async function checkAndReceivePlotMail(e, isAutoFromPlot = false) {
+  async function checkAndReceivePlotMail(e, isAutoFromPlot = false) {
     if (e && typeof e.preventDefault === "function") {
       e.preventDefault();
       e.stopPropagation();
@@ -3466,28 +3937,28 @@ syncMailFreqUI();
       const relCtx = getRelationshipAndFamiliarityContext();
       const uName = state.userName || "云鸢";
       const recentMailSenders = (state.mailboxList || []).slice(0, 4).map(m => `${m.sender}《${m.title}》`).join("、");
-      const sharedLedger = typeof getSharedDailyLedgerPrompt === "function" ? getSharedDailyLedgerPrompt() : "";
+      const crossMem = getGlobalCrossAppSummaryForMoments();
 
-      const prompt = `你是《太微宫闻录》鱼雁信匣总管。
+             const prompt = `你是《太微宫闻录》鱼雁信匣总管。
 【最高指令：当前已满足收信触发条件，你必须返回 "shouldSend": true 并立即生成一封新信件！】
-请结合最新一轮正剧发展、${uName}目前的身份和处境，${uName}对各NPC的关系亲密程度，直接从世界书（World Info）设定中的五大阵营里挑选最契合的一位人物给 ${uName} 寄来书信、手札或托人捎话（无需局限于固定几人，请充分调动世界书里的各类人物）：
-  ①【御前天子】（萧承稷——仅限其本人当前未在正剧现场与${uName}面对面独处时，可传下御笔口谕、夜间便签或赏赐手札）；
-  ②【前朝文武与近臣】（世界书中的宰辅词臣、禁军统领、御前太医、司法重臣或王爷世子等，可寄来朝堂风声、脉案叮嘱或暗中照拂）
-  ③【后宫东西六宫妃嫔】（世界书中各宫主位娘娘、九嫔婕妤或交好/敌对妃嫔，可寄来茶点邀约、闲话字条或敲打试探）；
-  ④【太微宫内廷宫人】（世界书中的尚食/尚衣/尚药/尚舍/秘阁等六局女官姑姑、甘露殿及各宫的掌事大宫女、贴身宫女与内侍太监——可寄来膳食衣料知会、内廷私下提醒、小姐妹间的日常关怀或宫道风声）；
-  ⑤【宫外长安坊市故人】（世界书中的皇商掌柜、酒肆医馆、书局太学或江湖故交，可托采办入宫捎来民间时鲜零嘴与坊间轶闻）。
-  ⑥【可攻略NPC】（若世界书已开启“可攻略NPC”条目，可适当从可攻略NPC里发来问候或者关心暧昧试探。）
+请结合最新一轮正剧发展、${uName}目前的身份和处境，直接从世界书设定中的五大阵营里挑选最契合的一位人物给 ${uName} 寄来书信、手札或托人捎话：
+  ①【御前圣上】（萧承稷——仅限其本人当前未在正剧现场与${uName}面对面独处时，可传下御笔口谕、夜间便签或赏赐手札）；
+  ②【前朝文武与近臣】（沈砚、陆敬、温言酌、裴玄度、霍惊弦等）；
+  ③【后宫东西六宫妃嫔】（各宫主位娘娘、九嫔婕妤等）；
+  ④【太微宫内廷宫人】（六局女官姑姑、掌事宫女与内侍太监）；
+  ⑤【宫外长安坊市故人】（谢无咎、柳三娘、洛青衣、白芷、顾清商等）。
 【排重与在场铁律】：
 1. 若当前场景某人正与${uName}面对面交谈，严禁让该在场之人同时寄信！
-2. 近期已寄信名单：${recentMailSenders || "暂无"}（请换一位近期未寄信的人物，避免同一人连续刷屏）。
-${sharedLedger}
+2. 近期已寄信名单：${recentMailSenders || "暂无"}（请换一位近期未寄信的人物）。
+${crossMem}
 最新剧情：
 ${lastFullTurn}
 ${lastSceneEnding}
 ${relCtx}
-如果寄信，请让寄信人写出符合其身份与口吻的古风书信/便签正文（约90~140字，萧承稷必自称朕，禁称孤；宫人自称奴婢；后妃自称妾/妾身），并可附带一件贴合身份的随信小物（如尚食局新点心、尚衣局丝帕、太医草药、民间小玩意等）。
 请输出纯 JSON 对象：
-{"shouldSend":true,"sender":"寄信人姓名（后妃带位分，宫人/女官可带职责，如：苏云娘（尚食女官）、岁寒、沈砚、苏枕月（丽嫔）等）","title":"古风信笺标题8字内","seal":"四字印鉴或落款（如御笔亲敕、尚食局记、岁寒手启）","body":"信件古风正文90至140字","gift":"随信附赠之物（无则填“无”）"}`;
+{"shouldSend":true,"sender":"寄信人姓名（后妃带位分，宫人/女官可带职责）","title":"古风信笺标题8字内","seal":"四字印鉴或落款","body":"信件古风正文90至140字","gift":"随信附赠之物（无则填“无”）"}`;
+
+
 
       const resp = await callAI(prompt, "鱼雁信匣收信判定");
       const m = String(resp).match(/{[\s\S]*}/);
@@ -3516,9 +3987,6 @@ ${relCtx}
               replies: []
             };
             state.mailboxList.unshift(newMail);
-            if (typeof recordDailyLedgerEvent === "function") {
-              recordDailyLedgerEvent(senderStd, "寄信", newMail.title, giftClean);
-            }
             addAppBadgeCount("mailbox", 1);
             if (latestRoundId) saveRoundSnapshot(latestRoundId);
             saveCurrentChatSessionData(false);
@@ -3545,12 +4013,7 @@ ${relCtx}
     }
   }
 
-
-
-
-
-
-      async function sendOrReplyMail(existingMailId = null) {
+  async function sendOrReplyMail(existingMailId = null) {
     const isReply = Boolean(existingMailId);
     let targetNpc = state.mailComposeTarget || "萧承稷";
     let userBody = "";
@@ -3572,7 +4035,6 @@ ${relCtx}
       if (!userBody) { showModuleSuccessToast("请先写下信件正文"); return; }
     }
 
-    // ✅ 核心修复：绝不回退到 BASE_DM_NPC_CATALOG[0]（萧承稷）！任何宫人、女官、妃嫔、朝臣皆用自己的真实身份回信！
     const cleanTarget = String(targetNpc || "").replace(/（.*?）|\(.*?\)/g, "").trim();
     const npcMeta = state.dmNpcOptions.find(x =>
       x.id === targetNpc || x.name === targetNpc ||
@@ -3582,7 +4044,7 @@ ${relCtx}
       id: targetNpc,
       name: targetNpc,
       title: targetNpc.includes("（") ? (targetNpc.match(/（(.*?)）/)?.[1] || "宫廷人物") : "大景人物",
-      personality: `严格依据世界书中【${targetNpc}】的真实身份、位分、职责与性格回信（宫人/女官面对平级可亲切相称或自称奴婢，后妃自称妾/妾身，外臣守礼；非萧承稷本人严禁自称“朕”）`
+      personality: `严格依据世界书中【${targetNpc}】的真实身份、位分、职责与性格回信（非萧承稷本人严禁自称“朕”）`
     };
 
     const btnId = isReply ? "twReplyMailSendBtn" : "twSendNewMailBtn";
@@ -3594,8 +4056,7 @@ ${relCtx}
       const latestRoundId = ctxObj.latestRoundId || "";
       const latestAiRoundNum = ctxObj.latestAiRoundNum || 1;
       const relCtx = getRelationshipAndFamiliarityContext();
-      const mailMem = getNpcMailMemoryBlock(npcMeta.name);
-      const dmHist = (state.dmHistories[npcMeta.id] || []).filter(x => !x.type && x.text).slice(-6).map(x => `${x.sender}：“${x.text}”`).join("\n");
+      const crossMem = getNpcCrossAppMemoryBlock(npcMeta.name);
 
       if (!isReply) {
         mailObj = {
@@ -3644,12 +4105,10 @@ ${relCtx}
 【当前回信人身份锁定】：本次提笔回信的人是【${npcMeta.name}】，绝对不是别人！
 人设要求：${npcMeta.personality}（${isEmperorTarget ? "萧承稷必自称朕，禁称孤" : `⚠️注意：回信人是${npcMeta.name}，严禁使用萧承稷的口吻，严禁自称“朕”！`}）
 ${relCtx}
-${mailMem}
-近期私聊记忆：
-${dmHist || "无"}
+${crossMem}
 当前这封信的完整往来内容：
 ${threadContext}
-请让【${npcMeta.name}】以TA自己的真实身份、口吻，结合此前书信内容亲笔写一封回信（约80~130字），并可选择是否随回信回赠一件符合TA身份的小物。
+请让【${npcMeta.name}】以TA自己的真实身份、口吻，结合书信、私聊及朋友圈记忆亲笔写一封回信（约80~130字），并可选择是否随回信回赠一件符合TA身份的小物。
 请输出纯 JSON 对象：
 {"replyText":"${npcMeta.name}的回信古风正文80至130字","returnGift":"随回信附赠之物（无则填“无”）"}`;
 
@@ -3689,8 +4148,6 @@ ${threadContext}
       }
     }
   }
-
-
 
   async function syncMailToDmAndOpen(mailId) {
     const mail = state.mailboxList.find(m => String(m.id) === String(mailId));
@@ -3756,7 +4213,7 @@ ${threadContext}
       }
     } catch (e) {}
     finally {
-      if (btn) { btn.disabled = false; btn.textContent = "🎭 拆信入戏(填酒馆)"; }
+      if (btn) { btn.disabled = false; btn.textContent = "🎭 填酒馆"; }
     }
   }
 
@@ -3775,7 +4232,7 @@ ${threadContext}
   targetDoc.getElementById("twSendNewMailBtn")?.addEventListener("click", () => sendOrReplyMail(null));
   targetDoc.getElementById("twRefreshMailboxBtn")?.addEventListener("click", (e) => checkAndReceivePlotMail(e, false));
 
-    targetDoc.getElementById("twMailboxMainView")?.addEventListener("click", (e) => {
+  targetDoc.getElementById("twMailboxMainView")?.addEventListener("click", (e) => {
     const openItem = e.target.closest("[data-open-mail]");
     if (openItem) {
       state.activeMailId = openItem.dataset.openMail;
@@ -3826,7 +4283,6 @@ ${threadContext}
     }
   });
 
-
   function extractSpyEntriesList(infoObj) {
     if (!infoObj || typeof infoObj !== "object") return ["暂无具体记录"];
     const cleanNumPrefix = (s) => enforceAddressingRules(String(s || "").replace(/^【?第\s*[0-9一二三四五六七八九十]+\s*条】?\s*/g, "").trim());
@@ -3844,7 +4300,7 @@ ${threadContext}
     if (!box) return;
     if (!state.emperorSpyData) {
       if (subHint) subHint.style.display = "block";
-      box.innerHTML = `<div class="tw-empty-hint">目前尚未偷窥到圣人今日起居秘录，请点击右上角「偷窥刷新」生成八大暗格卡片。</div>`;
+      box.innerHTML = `<div class="tw-empty-hint">目前尚未偷窥到圣上今日起居秘录，请点击右上角「偷窥刷新」生成八大暗格卡片。</div>`;
       return;
     }
     const d = state.emperorSpyData, revealed = state.emperorSpyRevealed || {};
@@ -3884,7 +4340,7 @@ ${threadContext}
     try {
       const relCtx = getRelationshipAndFamiliarityContext();
       const prompt = `${state.userName} 刚刚偷偷翻看甘露殿起居秘录【${clickedCardTitle}】（原因：${catchReason}），被萧承稷当场察觉抓包！\n${relCtx}\n萧承稷必自称“朕”（禁称孤），请输出纯 JSON：\n{"catchScene":"65字左右第三人称描写萧承稷察觉时的冷峻反应","dmQuestion":"萧承稷发给 ${state.userName} 的私聊质问消息（45字内，自称朕）"}`;
-      const resp = await callAI(prompt, "圣人抓包质问联动");
+      const resp = await callAI(prompt, "圣上抓包质问联动");
       const m = String(resp).match(/{[\s\S]*}/);
       let catchScene = `赵怀安刚把甘露殿起居注合上，殿内便传来一声极轻的冷哼。萧承稷指尖慢条斯理地转过墨玉扳指，早已将 ${state.userName} 偷看他【${clickedCardTitle}】的举动尽收眼底。`;
       let dmQuestion = `抱着朕的【${clickedCardTitle}】看了这么久还没看够？${state.userName}，自己过来甘露殿当面问朕。`;
@@ -3894,8 +4350,9 @@ ${threadContext}
         if (parsed.dmQuestion) dmQuestion = cleanPureText(parsed.dmQuestion);
       }
       if (!Array.isArray(state.dmHistories["萧承稷"])) state.dmHistories["萧承稷"] = [];
-      state.dmHistories["萧承稷"].push({ type: "system", text: `⚠️ 你偷看【${clickedCardTitle}】已被萧承稷当场抓包` });
-      state.dmHistories["萧承稷"].push({ sender: "萧承稷", text: dmQuestion, self: false });
+      const catchGroupId = "catch_" + Date.now();
+      state.dmHistories["萧承稷"].push({ type: "system", isCaughtEvent: true, catchGroupId, text: `⚠️ 你偷看【${clickedCardTitle}】已被萧承稷当场抓包` });
+      state.dmHistories["萧承稷"].push({ sender: "萧承稷", isCaughtEvent: true, catchGroupId, text: dmQuestion, self: false });
       addAppBadgeCount("chat", 1);
       saveCurrentChatSessionData(false);
       renderDmSection();
@@ -3934,13 +4391,13 @@ ${threadContext}
   async function refreshEmperorSpyOnly() {
     const btn = targetDoc.getElementById("twRefreshEmperorSpyBtn");
     if (btn) btn.textContent = "偷窥中…";
-    setModuleRefreshing("emperor", true, "正在偷窥圣人今日八事清单…");
+    setModuleRefreshing("emperor", true, "正在偷窥圣上今日八事清单…");
     try {
       await syncFromWorldbookAndChat(false);
       const { lastFullTurn, lastSceneEnding } = getFullStoryContext();
       const relCtx = getRelationshipAndFamiliarityContext();
       const prompt = `你是甘露殿秘密起居注记录官。请结合当前最新剧情与萧承稷的人设，生成萧承稷今日的 8 项私密日常状态：visitors（今日见客）、actions（今日所做）、meals（吃了什么）、memorials（所批折子）、search（查阅记录）、toilet（更衣净手/如厕起居）、leisure（今日消遣）、desire（隐秘欲念）。\n每个分类包含 entries（3~4条具体明细数组，直接写内容不要加编号）、mood（四字心情）、murmur（第一人称碎碎念，必自称朕，禁称孤）。\n最新剧情：${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n请输出纯 JSON 对象：\n{"visitors":{"entries":["明细1","明细2","明细3"],"mood":"四字","murmur":"自称朕"},"actions":{"entries":["明细1","明细2","明细3"],"mood":"四字","murmur":"自称朕"},"meals":{"entries":["早膳明细","午膳明细","晚膳夜茶明细"],"mood":"四字","murmur":"自称朕"},"memorials":{"entries":["折子1","折子2","折子3"],"mood":"四字","murmur":"自称朕"},"search":{"entries":["查阅1","查阅2","查阅3"],"mood":"四字","murmur":"自称朕"},"toilet":{"entries":["晨起盥洗更衣","午后恭房如厕与净手","夜间沐浴更衣"],"mood":"四字","murmur":"自称朕"},"leisure":{"entries":["消遣1","消遣2","消遣3"],"mood":"四字","murmur":"自称朕"},"desire":{"entries":["暗念1","暗念2","暗念3"],"mood":"四字","murmur":"自称朕"}}`;
-      const resp = await callAI(prompt, "圣人日常八事窥探");
+      const resp = await callAI(prompt, "圣上日常八事窥探");
       const m = String(resp).match(/{[\s\S]*}/);
       if (m) {
         state.emperorSpyData = JSON.parse(m[0]);
@@ -3959,12 +4416,11 @@ ${threadContext}
       setModuleRefreshing("emperor", false);
     }
   }
-  // ✅ 加在 async function generateStoryPlansOnly() 的正上方：
+
   window.__twRunStoryPlans = targetWin.__twRunStoryPlans = function () {
     generateStoryPlansOnly();
   };
 
-  async function generateStoryPlansOnly() {
   async function generatePalaceScheduleOnly() {
     const btn = targetDoc.getElementById("twRefreshScheduleBtn");
     if (btn) { btn.disabled = true; btn.textContent = "排程中…"; }
@@ -3977,10 +4433,10 @@ ${threadContext}
       const relCtx = getRelationshipAndFamiliarityContext();
 
       const focusRule = customTheme
-        ? `用户指定了本次日程/大事件主题：【${customTheme}】！请围绕该主题，拆解或衍生出 4 个不同阶段/不同切入点的宫廷日程或大事件节点（例如：事前筹备/试衣、赴宴/途中偶遇、正场高潮交锋、散场后私下独处）！`
-        : `请紧密结合当前正剧时间（${state.time}）与处境，为 ${uName} 排定接下来最值得推进的 4 项【太微宫日程与大事件】：\n- 第1项（近期当差/起居日程）：紧接当前时辰的下一项日常起居或伴驾差事（参考卯时早朝、延英殿议政、午膳散步、甘露殿夜读等）；\n- 第2项（内廷/六宫人际活动）：六尚当差、初一十五请安、小宴茶会或宫苑差遣；\n- 第3项（帝王休闲/出游活动）：北苑骑射跑马、延英殿手谈对弈、太液池泛舟或便装微服出宫散心；\n- 第4项（岁时节庆/朝堂大事件）：结合当前月份时节（如正月元日/上元灯会、春闱、花朝、上巳、端阳、中秋、秋狝、冬至或前朝大案/外邦使团入京），安排一场隆重的宫廷大事件！`;
+        ? `用户指定了本次日程/大事件主题：【${customTheme}】！请围绕该主题，拆解或衍生出 4 个不同阶段的宫廷日程或大事件节点！`
+        : `请紧密结合当前正剧时间（${state.time}）与处境，为 ${uName} 排定接下来最值得推进的 4 项【太微宫日程与大事件】！`;
 
-      const prompt = `你是《太微宫闻录》尚宫局与太常寺司历女官。\n${focusRule}\n最新剧情：\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n要求：每一项日程包含 type（如“伴驾日程”、“六宫例事”、“游宴骑射”、“岁时大典”）、timeSlot（预计发生的日期或时辰）、location（具体宫殿或长安场所）、title（日程标题12字内）、desc（活动内容看点45字内）、prompt（点击后直接填入酒馆输入框的第三人称时间推进与开场描写，约95字，自然衔接当前剧情推进到该日程现场，只写开端与气氛悬念，不写结局）。\n请直接输出纯 JSON 对象：\n{"schedules":[{"type":"伴驾日程","timeSlot":"明日卯时","location":"甘露殿至宣政殿","title":"日程标题","desc":"日程内容简述","prompt":"点击填入酒馆输入框的第三人称时间推进与事件开场描写95字左右"}]}`;
+      const prompt = `你是《太微宫闻录》尚宫局与太常寺司历女官。\n${focusRule}\n最新剧情：\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n要求：每一项日程包含 type、timeSlot、location、title（12字内）、desc（45字内）、prompt（点击后直接填入酒馆输入框的第三人称时间推进与开场描写，约95字）。\n请直接输出纯 JSON 对象：\n{"schedules":[{"type":"伴驾日程","timeSlot":"明日卯时","location":"甘露殿至宣政殿","title":"日程标题","desc":"日程内容简述","prompt":"点击填入酒馆输入框的第三人称时间推进与事件开场描写95字左右"}]}`;
 
       const resp = await callAI(prompt, "宫廷日程与大事件推演");
       const m = String(resp).match(/{[\s\S]*}/);
@@ -4007,7 +4463,6 @@ ${threadContext}
     }
   }
 
-  // 绑定【剧情选择】顶部的双标签切换、日程芯片、推演按钮与卡片点击导入
   rootEl.addEventListener("click", (e) => {
     const actTabBtn = e.target.closest("button[data-acttab]");
     if (actTabBtn) {
@@ -4042,6 +4497,7 @@ ${threadContext}
     }
   });
 
+  async function generateStoryPlansOnly() {
     const btn = targetDoc.getElementById("twRefreshActionsBtn");
     if (btn) btn.textContent = "刷新中…";
     setModuleRefreshing("actions", true, "剧情选择生成中…");
@@ -4070,7 +4526,7 @@ ${threadContext}
     }
   }
 
-    async function refreshWorldOnly(e, fromGlobalTask = false) {
+  async function refreshWorldOnly(e, fromGlobalTask = false) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const btn = targetDoc.getElementById("twRefreshWorldBtn");
     if (btn) btn.textContent = "刷新中…";
@@ -4079,17 +4535,16 @@ ${threadContext}
       await syncFromWorldbookAndChat(false);
       const { lastFullTurn, lastSceneEnding, latestRoundId } = getFullStoryContext();
 
-      // 【核心防重锁 1】：提取近期鱼雁信匣里已经寄出的信件与随信礼物，严禁动态重复写送礼或写信！
       const recentMailsInfo = (state.mailboxList || []).slice(0, 5).map(m => {
         const giftStr = m.gift ? `（已在信中送出物品：${m.gift}）` : "";
         return `· ${m.sender}致${m.recipient}《${m.title}》：${m.body.slice(0, 45)}…${giftStr}`;
       }).join("\n");
 
       const antiDupMailRule = recentMailsInfo
-        ? `\n【⚠️ 严禁与鱼雁信匣重复最高铁律】：\n以下是信匣中刚刚已经送达的书信与随信物品：\n${recentMailsInfo}\n在生成下方的宫内、宫外及【相关NPC焦点动态】时：\n1. 凡是信件里已经送出过的物品（如手炉、茶点、令牌、药丸等）或已经在信里叮嘱过的话，【绝对禁止】在动态里再次写“某人准备送某物给${state.userName}”或“某人正在给${state.userName}写信”！\n2. 如果要写寄信人的动态，必须写TA在自己殿内/官署做别的事（如处理朝政、应付世家、焚毁底稿、或信件送出后的后续行动），实现与信件的完全互补！\n3. 严禁在动态里凭空替NPC发起新的“派人送礼给${state.userName}”行为（送礼统一归鱼雁信匣管，动态只写人物自身的行动、交锋与暗中部署）！\n`
-        : `\n【⚠️ 职能边界铁律】：动态只写人物在各自场所的行动、朝堂后宫交锋与暗中部署，【严禁】在动态里写“某人准备给${state.userName}写信或派人送某件礼物”（写信与送礼统一由鱼雁信匣模块负责，切勿抢戏重复）！\n`;
+        ? `\n【⚠️ 严禁与鱼雁信匣重复最高铁律】：\n以下是信匣中刚刚已经送达的书信与随信物品：\n${recentMailsInfo}\n在生成下方的宫内、宫外及【相关NPC焦点动态】时，严禁再次写送出相同物品或正在写信！\n`
+        : `\n【⚠️ 职能边界铁律】：动态只写人物在各自场所的行动、朝堂后宫交锋与暗中部署，严禁写准备写信或派人送礼！\n`;
 
-      const prompt = `请根据最新剧情推演此刻同步发生的：1.宫内各处实时动向(3条)；2.长安百坊与边塞动向(3条)；3.与 ${state.userName} 有交集的重点NPC专属动态(3条，如沈砚、陆敬、霍惊弦、卫凛、温言酌、苏枕月、秦昭华等此刻正在各自的场所做什么事)。后妃写为「真名（位分）」。\n${antiDupMailRule}\n最新剧情：\n${lastFullTurn}\n${lastSceneEnding}\n输出纯 JSON：\n{"palaceDynamics":[{"npc":"姓名（位分或官职）","event":"动向50字内","tag":"宫殿地点"}],"outsideDynamics":[{"npc":"身份·姓名","event":"动向50字内","tag":"坊市或边关"}],"npcFocusDynamics":[{"npc":"人物姓名","event":"人物在各自场所的行动或暗中部署55字内（严禁写准备写信或重复送礼）","tag":"人物动向"}]}`;
+      const prompt = `请根据最新剧情推演此刻同步发生的：1.宫内各处实时动向(3条)；2.长安百坊与边塞动向(3条)；3.与 ${state.userName} 有交集的重点NPC专属动态(3条)。后妃写为「真名（位分）」。\n${antiDupMailRule}\n最新剧情：\n${lastFullTurn}\n${lastSceneEnding}\n输出纯 JSON：\n{"palaceDynamics":[{"npc":"姓名（位分或官职）","event":"动向50字内","tag":"宫殿地点"}],"outsideDynamics":[{"npc":"身份·姓名","event":"动向50字内","tag":"坊市或边关"}],"npcFocusDynamics":[{"npc":"人物姓名","event":"人物在各自场所的行动或暗中部署55字内","tag":"人物动向"}]}`;
       const resp = await callAI(prompt, "宫闱动态刷新");
       const m = String(resp).match(/{[\s\S]*}/);
       if (m) {
@@ -4111,125 +4566,295 @@ ${threadContext}
     }
   }
 
+  // ====== 朋友圈互动消息通知管理与定位跳转 ======
+  function addMomentNotification(item) {
+    if (!item || !item.postId) return;
+    if (!Array.isArray(state.momentsNotifications)) state.momentsNotifications = [];
+    state.momentsNotifications.unshift({
+      id: Date.now() + Math.random(),
+      postId: item.postId,
+      fromUser: item.fromUser || "宫中好友",
+      type: item.type || "comment", // "like" | "comment"
+      text: item.text || "",
+      time: state.time !== "未同步" ? state.time : "刚刚",
+      unread: true
+    });
+    if (state.momentsNotifications.length > 35) state.momentsNotifications.pop();
+    renderMomentsNotifBox();
+  }
 
-  const FORUM_NPC_ROSTER = `每一个主帖 author 和评论 nick 必须采用「趣味网名（纯姓名）」格式（如“今日有戏听吗（苏枕月）”、“百步穿杨将门女（秦昭华）”、“飞龙厩第一快马（霍惊弦）”、“御膳房掌勺（苏云娘）”、“西市胡姬酒最烈（洛青衣）”）。括号内只写纯姓名，严禁在括号里写职位或位分！严禁使用玩家名字或马甲！`;
+  function renderMomentsNotifBox() {
+    const badgeEl = targetDoc.getElementById("twMomentsNotifCountBadge");
+    const boxEl = targetDoc.getElementById("twMomentsNotifBox");
+    const listEl = targetDoc.getElementById("twMomentsNotifList");
+    const notifs = Array.isArray(state.momentsNotifications) ? state.momentsNotifications : [];
+    const unreadCnt = notifs.filter(n => n.unread).length;
 
+    if (badgeEl) {
+      badgeEl.style.display = unreadCnt > 0 ? "inline-block" : "none";
+      badgeEl.textContent = unreadCnt > 99 ? "99+" : String(unreadCnt);
+    }
+    if (boxEl) {
+      boxEl.style.display = state.momentsNotifOpen ? "block" : "none";
+    }
+    if (!listEl) return;
+    if (!notifs.length) {
+      listEl.innerHTML = `<div class="tw-empty-hint" style="padding:10px;">暂无朋友圈互动通知</div>`;
+      return;
+    }
+    listEl.innerHTML = notifs.map(n => {
+      const actDesc = n.type === "like" ? `♥ 赞了你的朋友圈` : `💬 回复了你：“${enforceAddressingRules(n.text)}”`;
+      return `
+        <div class="tw-mom-notif-item ${n.unread ? "unread" : ""}" data-jump-post-id="${n.postId}" data-notif-id="${n.id}">
+          <div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <b style="color:var(--accent-strong);">${enforceAddressingRules(n.fromUser)}</b> ${actDesc}
+          </div>
+          <span class="tw-label" style="white-space:nowrap;">定位 ➔</span>
+        </div>
+      `;
+    }).join("");
+  }
 
-  async function refreshForumOnly(e, fromGlobalTask = false) {
+  function scrollToMomentPostById(postId) {
+    if (!postId) return;
+    const searchInp = targetDoc.getElementById("twSearch");
+    if (searchInp && searchInp.value) {
+      searchInp.value = "";
+      renderForum("");
+    }
+    const cardEl = targetDoc.getElementById(`tw-mom-post-${postId}`);
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      cardEl.classList.remove("tw-mom-highlight-flash");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("tw-mom-highlight-flash");
+    } else {
+      showModuleSuccessToast("该条朋友圈已被删除");
+    }
+  }
+
+  // ====== 仿真古代朋友圈刷新：自动刷新 2~3 条 / 手动刷新 6~8 条，全部置顶追加在原有动态上方！ ======
+  async function refreshForumOnly(e, fromGlobalTask = false, isAutoMode = false) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const btn = targetDoc.getElementById("twRefreshForumBtn");
     if (btn) btn.textContent = "刷新中…";
-    if (!fromGlobalTask) setModuleRefreshing("forum", true, "宫内外坛刷新中…");
+    const targetCountStr = isAutoMode ? "2" : "6~8";
+    const maxSliceCount = isAutoMode ? 2 : 7;
+    if (!fromGlobalTask) setModuleRefreshing("forum", true, `正在刷新朋友圈…`);
     try {
       await syncFromWorldbookAndChat(false);
-      const { lastFullTurn, lastSceneEnding } = getFullStoryContext();
-      const relCtx = getRelationshipAndFamiliarityContext(false), styleBlock = getForumStylePromptBlock();
-      const prompt = `请生成 4 条《太微宫内外坛》热帖，每帖 4~6 条评论。\n【主题分布强制要求】：不要全都围着 ${state.userName} 转！4条帖子里最多只能有 1 条提及当前主线或 ${state.userName}，其余 3~4 条必须写大景王朝鲜活的宫内外百态！\n每帖评论既要有直接单独回复主帖的，也要有 @楼上NPC 互相接话抬杠的！严禁AI替玩家发帖或回帖！\n当前时间背景：${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n${styleBlock}\n${FORUM_NPC_ROSTER}\n输出纯 JSON 数组：\n[{"author":"趣味网名（真名·位分）","title":"标题","content":"正文65字内","tags":["宫内趣闻"],"comments":[{"nick":"趣味网名（真名·位分）","text":"评论内容45字内"}]}]`;
-      const resp = await callAI(prompt, "宫内外坛刷新", true, false);
+      const { lastFullTurn, lastSceneEnding, latestRoundId } = getFullStoryContext();
+      const relCtx = getRelationshipAndFamiliarityContext();
+      const styleBlock = getForumStylePromptBlock();
+      const crossMem = getGlobalCrossAppSummaryForMoments();
+                  const { isWifeRoute, isDancerRoute, isFolkGirlRoute, isReunionRoute, isHaremRoute, isMaidRoute } = detectActiveStoryBranchAndWorldbook();
+
+      // 1. 提取最近 10 条已发过朋友圈的作者进入“冷却黑名单”，强制本轮换人发帖
+      const recentCooldownAuthors = [...new Set(
+        (state.posts || []).slice(0, 10).filter(p => !p.isSelfUser && p.author).map(p => parsePureNameAndRole(p.author).pureName)
+      )];
+      const activePlotNpcs = state.dmNpcOptions
+        .filter(x => x.inCurrentPlot && !recentCooldownAuthors.includes(x.name))
+        .map(x => `${x.name}（${x.title}）`)
+        .slice(0, 8)
+        .join("、");
+      const existingRecentAuthors = (state.posts || []).slice(0, 8).map(p => `${p.author}：“${String(p.content || "").slice(0, 22)}”`).join("；");
+
+      // 2. 从全员名录中剔除冷却黑名单，随机洗牌抽出 14 位新鲜面孔供本轮轮换
+      const shuffledFreshNpcs = Object.entries(NPC_ROLE_LOOKUP)
+        .filter(([name]) => {
+          if (name === "萧四郎" || name === "萧四爷" || name === "萧承礼") return false;
+          if (!isWifeRoute && ["裴昭", "秦妈妈", "墨竹", "晚晴", "裴卢氏", "裴二夫人", "裴婉儿"].includes(name)) return false;
+          return !recentCooldownAuthors.includes(name) && !isNpcMatchingUser(name);
+        })
+        .map(([name, role]) => `${name}（${role}）`)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 14)
+        .join("、");
+
+      const routeFocusHint = isWifeRoute
+        ? `当前 ${state.userName} 身处【臣妻线（光德坊裴府）】，请多刷夫君裴玄度、裴府众人（裴昭、晚晴、墨竹、秦妈妈、裴卢氏、裴婉儿）以及朝堂圣上萧承稷与众重臣挚友的朋友圈！`
+        : isDancerRoute
+          ? `当前 ${state.userName} 身处【民间线/舞姬（平康坊听雨楼）】，请多刷听雨楼顾清商、琴师钟离弦、探花崔明远、洛青衣、柳三娘，以及化名“萧四爷”包场点舞的萧承稷与微服挚友（谢无咎、霍惊弦、沈砚、陆敬、温言酌）的朋友圈！`
+          : isFolkGirlRoute
+            ? `当前 ${state.userName} 身处【民间线/民女（长安小院）】，请多刷萧承稷（萧四郎）、沈砚、陆敬，以及谢无咎、霍惊弦、温言酌和长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）的朋友圈！`
+            : isReunionRoute
+              ? `当前 ${state.userName} 身处【破镜重圆线】，请结合当前阶段（大理寺北狱关押审讯或提调太微宫罪奴近身伺候），多刷宫外NPC，萧承稷、知晓当年旧情的沈砚、陆敬、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人的朋友圈！`
+              : isHaremRoute
+                ? `当前 ${state.userName} 身处【后宫线（居芳林殿）】，请多刷萧承稷和他的挚友、芳林殿宫女书筠与阿禾、西六宫（秦昭华、苏枕月、柳如絮、沈青禾、韩怜儿）、东六宫（崔清漪、卢婉兮、郑芷兰、周妙音）以及前朝近臣太医的朋友圈！`
+                : `当前 ${state.userName} 身处【宫女线（甘露殿御前当差）】，请结合剧情中联系紧密的人物（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆敬、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）的日常来刷朋友圈！`;
+
+      const prompt = `请新生成 ${targetCountStr} 条《大景朋友圈（玉简留影）》实时动态，每条动态配 3~5 条 NPC 评论。
+【仿真古代朋友圈核心规则】：
+1. 【全员真名实名制】：author 与评论里的 user、replyTo 必须直接写 NPC 的纯姓名（如“萧承稷”、“苏枕月”、“霍惊弦”、“沈砚”、“柳三娘”、“小禄子”），严禁使用网名或匿名马甲！不需要帖子标题！
+2. 【🚫 发帖人防重复死命令】：
+   - 近期已发过动态的冷却黑名单：【${recentCooldownAuthors.join("、") || "无"}】（本轮严禁黑名单中的人物再次担任发帖人 author！但他们可以在别人的评论区里评论互动）。
+   - 本轮优先推荐的新鲜发帖候选池：【${shuffledFreshNpcs}】（且本轮生成的每条动态 author 必须 100% 互不相同，涵盖不同身份圈层！）。
+3. 【内容与留影画卷描述】：
+   - content 为朋友圈正文（贴合各自官职/位分/性格的日常感悟、当差吐槽、美食、练武、坊市奇闻或宫闱暗讽，25~65字，每条题材必须不同）；
+   - imageDesc 为附带的仿真古风图片/留影画面描述（可为约一半动态配上画面描述，纯文字动态则填 "" 空字符串）。
+4. 【去中心化与防重复】：${routeFocusHint} 本次生成的动态里【最多只允许 1 条】提及 ${state.userName}，其余必须分享各 NPC 自己的日常生活或剧情延伸趣事！已有前排动态：${existingRecentAuthors || "无"}（请勿重复相同内容）。
+5. 【评论区双向互动】：每条动态的 comments 数组中，既有直接评论动态主人的（replyTo 填 ""），也有回复楼上其他评论者的（replyTo 填楼上某位评论 NPC 的纯姓名）！严禁替 ${state.userName} 发朋友圈或评论！
+${crossMem}
+当前剧情背景：
+${lastFullTurn}
+${lastSceneEnding}
+${relCtx}
+${styleBlock}
+请输出纯 JSON 数组（共 ${targetCountStr} 项，每项 author 必须完全不同且避开冷却黑名单）：
+[{"author":"NPC纯姓名","location":"发布地点","content":"朋友圈纯文字正文","imageDesc":"附带的图片画面描述（无图则填\"\"）","likesUsers":["点赞NPC纯姓名1","点赞NPC纯姓名2"],"comments":[{"user":"评论NPC纯姓名","replyTo":"被回复的NPC纯姓名（直接评论主动态则填\"\"）","text":"评论内容40字内"}]}]`;
+
+      const resp = await callAI(prompt, isAutoMode ? "自动刷新朋友圈(2~3条)" : "手动刷新朋友圈(6~8条)");
       const m = String(resp).match(/\[[\s\S]*\]/);
       if (m) {
-        const rawPosts = JSON.parse(m[0]).filter(x => !isNpcMatchingUser(x.author || x.nick));
-        state.posts = rawPosts.map((x, i) => ({
-          id: Date.now() + i, isSelfUser: false, author: pickForumNick(x, i), time: "刚刚",
-          title: enforceAddressingRules(x.title || "宫中闲话", true), content: pickForumText(x),
-          tags: Array.isArray(x.tags) ? x.tags : ["闲谈"], likes: Math.floor(Math.random() * 60) + 15, liked: false,
-          comments: Array.isArray(x.comments)
-            ? x.comments
-                .filter(c => !isNpcMatchingUser(c.nick || c.user || c.author))
-                .map((c, cIdx) => ({ isSelfUser: false, user: pickForumNick(c, i * 5 + cIdx + 1), text: pickForumText(c) }))
-                .filter(c => c.text)
-            : []
-        }));
-        state.replyTargets = {};
-        addAppBadgeCount("forum", 1);
+        const rawPosts = JSON.parse(m[0]).filter(x => !isNpcMatchingUser(x.author || x.user));
+        // 代码层去重：确保同批次内绝不出现同名 author，且不与当前最顶上前3条撞人
+        const batchSeenAuthors = new Set((state.posts || []).slice(0, 3).map(p => parsePureNameAndRole(p.author).pureName));
+        const dedupedRawPosts = [];
+        for (const item of rawPosts) {
+          const candAuthor = pickForumNick(item, dedupedRawPosts.length);
+          if (!batchSeenAuthors.has(candAuthor) || dedupedRawPosts.length === 0) {
+            batchSeenAuthors.add(candAuthor);
+            dedupedRawPosts.push({ ...item, _resolvedAuthor: candAuthor });
+          }
+        }
+
+        const newPosts = dedupedRawPosts.slice(0, maxSliceCount).map((x, i) => {
+          const authorPure = x._resolvedAuthor || pickForumNick(x, i);
+          const likesArr = Array.isArray(x.likesUsers)
+            ? x.likesUsers.map(u => normalizeMomentsRealName(u)).filter(u => u && !isNpcMatchingUser(u))
+            : [];
+          return {
+            id: Date.now() + i + Math.floor(Math.random() * 1000),
+            roundId: isAutoMode ? (latestRoundId || "") : "",
+            isSelfUser: false,
+            author: authorPure,
+            location: enforceAddressingRules(x.location || ""),
+            time: state.time !== "未同步" ? state.time : "刚刚",
+            content: pickForumText(x),
+            imageDesc: x.imageDesc && String(x.imageDesc).trim() && x.imageDesc !== "无" ? enforceAddressingRules(String(x.imageDesc).trim()) : "",
+            likesUsers: likesArr,
+            likes: likesArr.length || (Math.floor(Math.random() * 10) + 2),
+            liked: false,
+            comments: Array.isArray(x.comments)
+              ? x.comments
+                  .filter(c => !isNpcMatchingUser(c.user || c.nick || c.author))
+                  .map((c, cIdx) => ({
+                    isSelfUser: false,
+                    user: pickForumNick(c, i * 5 + cIdx + 1),
+                    replyTo: c.replyTo && String(c.replyTo).trim() ? normalizeMomentsRealName(c.replyTo) : "",
+                    text: pickForumText(c)
+                  }))
+                  .filter(c => c.text)
+              : []
+          };
+        });
+
+        // ✅ 核心改造：将新刷出的朋友圈置顶插入在原有朋友圈上方，不覆盖旧动态！
+        if (!Array.isArray(state.posts)) state.posts = [];
+        state.posts = [...newPosts, ...state.posts];
+        if (state.posts.length > 60) state.posts = state.posts.slice(0, 60);
+
+
+        addAppBadgeCount("forum", newPosts.length);
         saveCurrentChatSessionData(false);
         renderForum(targetDoc.getElementById("twSearch").value);
-        if (!fromGlobalTask) showModuleSuccessToast("宫内外坛热帖已更新 (+1)");
+        if (!fromGlobalTask) showModuleSuccessToast(`已置顶新增 ${newPosts.length} 条朋友圈动态`);
       }
     } catch (err) {}
     finally {
-      if (btn) btn.textContent = "手动刷新";
+      if (btn) btn.textContent = "🔄 刷新朋友圈";
       if (!fromGlobalTask) setModuleRefreshing("forum", false);
     }
   }
 
-  async function syncAllWithAI() {
-    const btn = targetDoc.getElementById("twBtnApiSync");
-    if (btn) btn.textContent = "刷新中";
-    setGlobalRefreshingState(true, "全部模块刷新中…");
+      async function syncAllWithAI() {
+    setGlobalRefreshingState(true, "正在同步刷新，时间比较长…");
     try {
-      await syncFromWorldbookAndChat(false);
-      const firstHasName = state.plotSummary.length > 0 && String(state.plotSummary[0]?.summary || "").includes(state.userName);
-      if (!state.plotSummary.length || !firstHasName) {
-        await autoGenerateCorePlotData(true, { doStatus: true, doPlot: false });
-        setModuleRefreshing("status", false, "状态卡已完成，正在重梳时间轴…");
-        await rebuildFullLongTimeline(true);
-        setModuleRefreshing("plot", false, "剧情梳理已完成，正在刷新宫闱动态…");
-      } else {
-        await autoGenerateCorePlotData(true, { doStatus: true, doPlot: true });
-        setModuleRefreshing("status", false, "状态与剧情已完成，正在刷新宫闱动态…");
-        setModuleRefreshing("plot", false, "状态与剧情已完成，正在刷新宫闱动态…");
-      }
-      setModuleRefreshing("actions", false);
-      setModuleRefreshing("emperor", false);
-      await refreshWorldOnly(null, true);
-      setModuleRefreshing("world", false, "宫闱动态已完成，正在查收鱼雁信匣…");
-      await checkAndReceivePlotMail(null, false);
-      setModuleRefreshing("mailbox", false, "鱼雁信匣已完成，正在刷新论坛…");
-      await refreshForumOnly(null, true);
-      setModuleRefreshing("forum", false);
-      setModuleRefreshing("all", false);
-      showModuleSuccessToast("全部模块同步刷新完毕");
+      await executeUnifiedBatchSync({ isAuto: false });
+      showModuleSuccessToast("同步刷新完毕！");
     } catch (e) {
       setGlobalRefreshingState(false);
     } finally {
       setGlobalRefreshingState(false);
       renderAll();
-      if (btn) btn.textContent = "全刷";
     }
   }
 
-  function maskRealIdentityForAnonPrompt(rawStr, aliasName) {
-    if (!rawStr) return "";
-    const uName = state.userName || detectCurrentUserName();
-    let res = String(rawStr);
-    if (uName) res = res.split(uName).join(aliasName);
-    if (state.userIdentity && state.userIdentity !== "未同步") res = res.split(state.userIdentity).join("神秘宫人");
-    return res;
-  }
 
+
+  // ====== 朋友圈评论互动触发：支持三端记忆互通 + 自动生成点赞与评论消息通知 ======
   async function triggerNpcCommentReply(post, text, targetNpc, isNewPost = false) {
     const randomReplyCount = isNewPost ? 5 : 4;
-    const usingAlias = isForumUsingAlias(), forumUser = getForumUserAuthor();
-    setModuleRefreshing("forum", true, "正在盖楼回复…");
+    const uName = state.userName || detectCurrentUserName();
+    setModuleRefreshing("forum", true, "好友们正在点赞评论…");
     try {
-      const relCtx = getRelationshipAndFamiliarityContext(usingAlias), styleBlock = getForumStylePromptBlock();
-      const identityRule = usingAlias
-        ? `当前发帖/回帖人使用的是纯匿名马甲「${forumUser}」！全场NPC 100%不知道TA的真名，请让NPC根据发言口吻盲猜TA身份！`
-        : `当前使用的是公开本名「${state.userName}」，请按熟识度回应。`;
+      const relCtx = getRelationshipAndFamiliarityContext();
+      const styleBlock = getForumStylePromptBlock();
+      const globalCrossMem = getGlobalCrossAppSummaryForMoments();
+      const specificCrossMem = targetNpc ? getNpcCrossAppMemoryBlock(targetNpc) : (post.author !== uName ? getNpcCrossAppMemoryBlock(post.author) : "");
+
       const existingComments = Array.isArray(post.comments) ? post.comments : [];
-      const fullThreadHistory = existingComments.map((c, idx) => `[${idx + 1}楼] ${c.isSelfUser ? forumUser : (c.user || c.nick || "路人")}：${usingAlias ? maskRealIdentityForAnonPrompt(c.text, forumUser) : c.text}`).join("\n");
-      const safePostTitle = usingAlias ? maskRealIdentityForAnonPrompt(post.title, forumUser) : post.title;
-      const safePostContent = usingAlias ? maskRealIdentityForAnonPrompt(post.content, forumUser) : post.content;
-      const safeInputText = usingAlias ? maskRealIdentityForAnonPrompt(text, forumUser) : text;
-      const prompt = `这里是《太微宫内外坛》盖楼现场。\n主帖：《${safePostTitle}》：“${safePostContent}”\n历史楼层：\n${fullThreadHistory || "无"}\n刚刚「${forumUser}」发言：“${safeInputText}”${targetNpc ? `（点名回复 ${targetNpc}）` : ""}。\n请生成 ${randomReplyCount} 条新评论！严禁AI冒充「${forumUser}」或「${state.userName}」回帖！\n${styleBlock}\n${identityRule}\n${relCtx}\n${FORUM_NPC_ROSTER}\n输出纯 JSON 数组：\n[{"nick":"趣味网名（真名·位分）","text":"鲜活回复45字内"}]`;
-      const resp = await callAI(prompt, "论坛全楼层互通回复", true, usingAlias);
-      const m = String(resp).match(/\[[\s\S]*\]/);
+      const fullThreadHistory = existingComments.map((c, idx) => {
+        const repPrefix = c.replyTo ? ` 回复 ${c.replyTo}` : "";
+        return `[${idx + 1}楼] ${c.user}${repPrefix}：${c.text}`;
+      }).join("\n");
+
+      const imgContext = post.imageDesc ? `（附留影画面：[${post.imageDesc}]）` : "";
+      const actionDesc = isNewPost
+        ? `刚刚 ${uName} 发布了一条新的朋友圈动态：“${post.content}”${imgContext}！\n请先挑选 3~6 位与 ${uName} 熟识或相关的 NPC（如萧承稷及剧情相关人物）放入 newLikes 数组为她点赞，再让 4~5 位 NPC 发表评论（若 ${uName} 在朋友圈提到了某人送过的礼物、信件或私聊的事，该当事人必须认出来并做出回应！评论区 NPC 之间也可以互相回复抬杠）！`
+        : `在【${post.author}】的朋友圈动态（“${post.content}”${imgContext}）下方，刚刚 ${uName} ${targetNpc ? `专门点名回复了【${targetNpc}】` : "发表了评论"}：“${text}”。\n${targetNpc ? `请务必让被点名的【${targetNpc}】第一个直接回复 ${uName}（设置 "replyTo": "${uName}"），随后动态主人【${post.author}】或其他熟人也顺着接话或互相回复！` : `请让动态主人【${post.author}】优先回复 ${uName}（设置 "replyTo": "${uName}"），同时其他熟人也顺着评论或互相回复！`}`;
+
+      const prompt = `这里是《大景朋友圈（玉简留影）》评论区互动现场（全员真名实名制）。\n动态作者：${post.author}\n动态内容：“${post.content}”${imgContext}\n已有评论记录：\n${fullThreadHistory || "（尚无评论）"}\n${actionDesc}\n${globalCrossMem}\n${specificCrossMem}\n${styleBlock}\n${relCtx}\n请输出纯 JSON 对象（含新增点赞名单 newLikes 与 ${randomReplyCount} 条新评论 comments，user 与 replyTo 均只写纯姓名，严禁替 ${uName} 发言）：\n{"newLikes":["点赞NPC纯姓名1","点赞NPC纯姓名2"],"comments":[{"user":"评论NPC纯姓名","replyTo":"被回复人纯姓名（直接评论动态则填\"\"）","text":"鲜活回复40字内"}]}`;
+
+      const resp = await callAI(prompt, "朋友圈评论互动");
+      const m = String(resp).match(/{[\s\S]*}/) || String(resp).match(/\[[\s\S]*\]/);
       if (m) {
-        const arr = JSON.parse(m[0]).filter(r => !isNpcMatchingUser(r.nick || r.user || r.author));
-        for (let i = 0; i < arr.length; i++) {
-          const r = arr[i], rNick = pickForumNick(r, i + post.comments.length);
-          let replyTxt = pickForumText(r);
-          if (rNick && replyTxt) {
-            await new Promise(res => setTimeout(res, 420));
-            if (usingAlias && state.userName && replyTxt.includes(state.userName)) replyTxt = replyTxt.split(state.userName).join(forumUser);
-            post.comments.push({ isSelfUser: false, user: rNick, text: replyTxt });
+        const parsed = JSON.parse(m[0]);
+        const newLikes = Array.isArray(parsed.newLikes) ? parsed.newLikes : [];
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.comments) ? parsed.comments : []);
+
+        if (!Array.isArray(post.likesUsers)) post.likesUsers = [];
+        newLikes.forEach(lk => {
+          const cleanLk = normalizeMomentsRealName(lk);
+          if (cleanLk && !isNpcMatchingUser(cleanLk) && !post.likesUsers.includes(cleanLk)) {
+            post.likesUsers.push(cleanLk);
+            // 如果是女主自己发的朋友圈，别人点赞时写入通知
+            if (post.isSelfUser) {
+              addMomentNotification({ postId: post.id, fromUser: cleanLk, type: "like", text: "赞了你的朋友圈" });
+            }
+          }
+        });
+        post.likes = Math.max(post.likes || 0, post.likesUsers.length);
+        saveCurrentChatSessionData(false);
+        renderForum(targetDoc.getElementById("twSearch").value);
+
+        const validReplies = arr.filter(r => !isNpcMatchingUser(r.user || r.nick || r.author));
+        let lastNotifUser = "", lastNotifText = "";
+        for (let i = 0; i < validReplies.length; i++) {
+          const r = validReplies[i];
+          const rUser = pickForumNick(r, i + post.comments.length);
+          const rTo = r.replyTo && String(r.replyTo).trim() ? normalizeMomentsRealName(r.replyTo) : "";
+          const replyTxt = pickForumText(r);
+          if (rUser && replyTxt) {
+            await new Promise(res => setTimeout(res, 360));
+            post.comments.push({ isSelfUser: false, user: rUser, replyTo: rTo, text: replyTxt });
+            // 如果这条动态是女主发的，或者该评论直接回复了女主，自动计入顶部「🔔 消息」通知！
+            if (post.isSelfUser || rTo === uName) {
+              addMomentNotification({ postId: post.id, fromUser: rUser, type: "comment", text: replyTxt });
+              lastNotifUser = rUser;
+              lastNotifText = replyTxt;
+            }
             saveCurrentChatSessionData(false);
             renderForum(targetDoc.getElementById("twSearch").value);
           }
         }
         addAppBadgeCount("forum", 1);
-        showModuleSuccessToast("论坛NPC已接话盖楼");
+        if (lastNotifUser && lastNotifText) {
+          showWechatNotification(`📸 朋友圈回复 · ${lastNotifUser}`, lastNotifText, { app: "forum", mailId: String(post.id) });
+        } else {
+          showModuleSuccessToast("朋友圈收到新的点赞与回复");
+        }
       }
     } catch (e) {}
     finally { setModuleRefreshing("forum", false); }
@@ -4238,19 +4863,43 @@ ${threadContext}
   function scanChatForActiveDmNpcs() {
     try {
       const recentMsgs = getRawChatList(18);
-      const combinedText = recentMsgs.map(m => m.raw).join("\n") + "\n" + state.plotSummary.map(p => p.summary).join("\n");
+      const combinedText = recentMsgs.map(m => m.raw).join("\n") + "\n" + state.plotSummary.map(p => p.summary).join("\n") + "\n" + (state.location || "") + "\n" + (state.userIdentity || "");
+
+      const { isWifeRoute, isFolkRoute, dynamicExtractedNpcs } = detectActiveStoryBranchAndWorldbook();
+
+      const pool = [...BASE_DM_NPC_CATALOG];
+      if (isWifeRoute) {
+        BRANCH_NPC_POOLS.wife.forEach(n => { if (!pool.some(x => x.id === n.id)) pool.splice(1, 0, { ...n }); });
+      }
+      if (isFolkRoute) {
+        BRANCH_NPC_POOLS.folk_city.forEach(n => { if (!pool.some(x => x.id === n.id)) pool.splice(1, 0, { ...n }); });
+      }
+      (dynamicExtractedNpcs || []).forEach(n => {
+        if (!pool.some(x => x.id === n.id)) pool.splice(1, 0, n);
+      });
+      state.dmNpcOptions.filter(x => x && x.isDynamic).forEach(n => {
+        if (!pool.some(x => parsePureNameAndRole(x.id || x.name).pureName === parsePureNameAndRole(n.id || n.name).pureName)) {
+          pool.push(n);
+        }
+      });
+
       const activeFirst = [], rest = [];
-      state.dmNpcOptions.forEach(npc => {
+      pool.forEach(npc => {
         if (npc.id === "萧承稷") { activeFirst.unshift(npc); return; }
-        const kws = npc.keywords || [npc.name.replace(/（.*）/, "")];
-        if (kws.some(k => k && combinedText.includes(k))) activeFirst.push({ ...npc, inCurrentPlot: true });
-        else rest.push({ ...npc, inCurrentPlot: false });
+        const pure = parsePureNameAndRole(npc.name || npc.id).pureName;
+        const kws = npc.keywords || [pure];
+        if (kws.some(k => k && combinedText.includes(k))) {
+          activeFirst.push({ ...npc, inCurrentPlot: true });
+        } else {
+          rest.push({ ...npc, inCurrentPlot: false });
+        }
       });
       state.dmNpcOptions = [...activeFirst, ...rest];
+      deduplicateDmNpcOptions();
     } catch (e) {}
   }
 
-    async function refreshDmRosterFromPlotAndWorldbook() {
+  async function refreshDmRosterFromPlotAndWorldbook() {
     const btn = targetDoc.getElementById("twDmRefreshRosterBtn");
     if (btn) { btn.disabled = true; btn.textContent = "扫描中…"; }
     try {
@@ -4266,7 +4915,6 @@ ${threadContext}
           const { pureName, role, dropdownLabel } = parsePureNameAndRole(enforceAddressingRules(item.id), enforceAddressingRules(item.title || ""));
           if (!pureName || pureName === state.userName || isNpcMatchingUser(pureName)) return;
 
-          // 按纯姓名查找是否已存在（彻底杜绝出现两个萧承稷或两个沈砚！）
           const existing = state.dmNpcOptions.find(x => parsePureNameAndRole(x.id || x.name).pureName === pureName);
           if (existing) {
             existing.inCurrentPlot = true;
@@ -4326,7 +4974,6 @@ ${threadContext}
     if (!box) return;
     const npcId = state.dmActiveNpc || "萧承稷";
     const { pureName: activePureName, dropdownLabel: activeFullLabel } = parsePureNameAndRole(npcId);
-    // 兼容合并旧存档里带括号 key 的历史记录
     let list = Array.isArray(state.dmHistories[npcId]) ? state.dmHistories[npcId] : [];
     if (!list.length && state.dmHistories[activePureName]) list = state.dmHistories[activePureName];
 
@@ -4348,14 +4995,16 @@ ${threadContext}
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtn}</div>${revealBox}</div>`;
       }
       if (m.type === "system" || m.type === "join") {
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span></div></div>`;
+        const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
+        const delCatchBtn = isCatchTip ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>` : "";
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
       }
-      // ✅ 核心修改：私聊聊天框内只显示纯姓名，不带括号职位！
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
       const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${parsePureNameAndRole(m.quote.sender).pureName}：${m.quote.text}」</div>` : "";
+      const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
-        ? `<button type="button" class="tw-chat-quote-btn" data-dm-recall-idx="${idx}">撤回</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>`;
+        ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
       return `<div class="tw-chat-msg ${m.self ? "self" : ""}"><div class="tw-chat-head-row"><span class="tw-chat-sender">${senderPure}</span>${actionBtns}</div><div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div></div>`;
     });
     if (state.dmTyping) {
@@ -4366,8 +5015,6 @@ ${threadContext}
     updateDmQuoteBar();
     if (typeof syncAncientWorldToTavernPrompt === "function") syncAncientWorldToTavernPrompt();
   }
-
-
 
   function appendDmUserMessageOnly(userMsg) {
     const npcId = state.dmActiveNpc || "萧承稷";
@@ -4402,39 +5049,51 @@ ${threadContext}
         return `${m.sender}${quotePrefix}：${m.text}`;
       }).join("\n");
       const relCtx = getRelationshipAndFamiliarityContext();
-      const mailMem = getNpcMailMemoryBlock(npcMeta.name);
-      const prompt = `这里是 ${state.userName} 与【${npcMeta.name}（${npcMeta.title}）】的 1对1 私密对话。\n人设：${npcMeta.personality}（萧承稷必自称朕，禁称孤）\n${relCtx}\n${mailMem}\n最近对话记录：\n${hist || "（暂无对话，请主动开启话题）"}\n请让 ${npcMeta.name} 直接回复 1~3 条简短自然的消息（若此前有书信往来或信物，可自然提及或顺着往下聊）。如果情绪微妙、口误失言或口是心非，可随机在某条消息设置 "recall": true。严禁替 ${state.userName} 发言！\n直接输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "回复内容", "recall": false}]`;
-      const resp = await callAI(prompt, `灵犀传音·${npcMeta.name}`);
+      const crossMem = getNpcCrossAppMemoryBlock(npcMeta.name);
+      const prompt = `这里是 ${state.userName} 与【${npcMeta.name}（${npcMeta.title}）】的 1对1 私密对话。\n人设：${npcMeta.personality}（萧承稷必自称朕，禁称孤）\n${relCtx}\n${crossMem}\n最近对话记录：\n${hist || "（暂无对话，请主动开启话题）"}\n请让 ${npcMeta.name} 直接回复 1~3 条简短自然的消息（结合书信送礼、朋友圈动态与当前对话记录自然回应）。如果对方情绪微妙、口误失言或口是心非，可随机在某条消息设置 "recall": true。严禁替 ${state.userName} 发言！\n直接输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "回复内容", "recall": false}]`;
+                 const resp = await callAI(prompt, `灵犀传音·${npcMeta.name}`);
       state.dmTyping = false;
       renderDmSection();
+
+      let arr = [];
       const m = String(resp).match(/\[[\s\S]*\]/);
       if (m) {
-        const arr = JSON.parse(m[0]).filter(item => !isNpcMatchingUser(item.sender));
-        let lastReplyText = "", addedCount = 0;
-        for (let i = 0; i < arr.length; i++) {
-          const item = arr[i];
-          if (!item || !item.text) continue;
-          await new Promise(r => setTimeout(r, i === 0 ? 300 : 580));
-          const cleanTxt = cleanPureText(item.text);
-          lastReplyText = cleanTxt;
-          addedCount++;
-          const msgObj = { sender: npcMeta.name, text: cleanTxt, self: false };
-          state.dmHistories[npcId].push(msgObj);
-          saveCurrentChatSessionData(false);
-          renderDmSection();
-          if (item.recall === true || (arr.length > 1 && i === 0 && Math.random() < 0.2)) {
-            await new Promise(r => setTimeout(r, 1150));
-            const idx = state.dmHistories[npcId].indexOf(msgObj);
-            if (idx !== -1) {
-              state.dmHistories[npcId][idx] = { type: "recall", selfRecall: false, recallBy: npcMeta.name, originalText: cleanTxt, showRecalled: false, text: `${npcMeta.name} 撤回了一条消息` };
-              saveCurrentChatSessionData(false);
-              renderDmSection();
-            }
+        try {
+          arr = JSON.parse(m[0]);
+        } catch (err) {
+          // 若AI在JSON内部混入了未转义换行或中文引号导致JSON.parse报错，逐条精准提取每个气泡对象
+          const itemMatches = [...m[0].matchAll(/"text"\s*:\s*"([\s\S]*?)"\s*(?:,\s*"recall"\s*:\s*(true|false))?\s*}/g)];
+          arr = itemMatches.map(im => ({ sender: npcMeta.name, text: im[1], recall: im[2] === "true" }));
+        }
+      }
+
+      arr = (Array.isArray(arr) ? arr : []).filter(item => item && !isNpcMatchingUser(item.sender));
+      let lastReplyText = "", addedCount = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
+        if (!item || !item.text) continue;
+        await new Promise(r => setTimeout(r, i === 0 ? 300 : 580));
+        const cleanTxt = cleanPureText(item.text);
+        lastReplyText = cleanTxt;
+        addedCount++;
+        const msgObj = { sender: npcMeta.name, text: cleanTxt, self: false };
+        state.dmHistories[npcId].push(msgObj);
+        saveCurrentChatSessionData(false);
+        renderDmSection();
+        if (item.recall === true || (arr.length > 1 && i === 0 && Math.random() < 0.2)) {
+          await new Promise(r => setTimeout(r, 1150));
+          const idx = state.dmHistories[npcId].indexOf(msgObj);
+          if (idx !== -1) {
+            state.dmHistories[npcId][idx] = { type: "recall", selfRecall: false, recallBy: npcMeta.name, originalText: cleanTxt, showRecalled: false, text: `${npcMeta.name} 撤回了一条消息` };
+            saveCurrentChatSessionData(false);
+            renderDmSection();
           }
         }
-        if (addedCount > 0) addAppBadgeCount("chat", addedCount);
-        if (lastReplyText) showWechatNotification(`💬 ${npcMeta.name}（私密传音）`, lastReplyText, { app: "chat", chatTab: "dm", npc: npcMeta.id });
       }
+      if (addedCount > 0) addAppBadgeCount("chat", addedCount);
+      if (lastReplyText) showWechatNotification(`💬 ${npcMeta.name}（私密传音）`, lastReplyText, { app: "chat", chatTab: "dm", npc: npcMeta.id });
+
+
     } catch (e) {}
     finally {
       state.dmTyping = false;
@@ -4453,8 +5112,8 @@ ${threadContext}
     try {
       await syncFromWorldbookAndChat(false);
       const { lastFullTurn, lastSceneEnding } = getFullStoryContext(), relCtx = getRelationshipAndFamiliarityContext();
-      const mailMem = getNpcMailMemoryBlock(npcMeta.name);
-      const prompt = `根据最新剧情让【${npcMeta.name}（${npcMeta.title}）】主动给 ${state.userName} 发来 2~3 条与当前剧情紧密相关的消息！\n人设：${npcMeta.personality}\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n${mailMem}\n输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "主动发来的消息"}]`;
+      const crossMem = getNpcCrossAppMemoryBlock(npcMeta.name);
+      const prompt = `根据最新剧情让【${npcMeta.name}（${npcMeta.title}）】主动给 ${state.userName} 发来 2~3 条与当前剧情或近期信件/朋友圈紧密相关的消息！\n人设：${npcMeta.personality}\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n${crossMem}\n输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "主动发来的消息"}]`;
       const resp = await callAI(prompt, `传音同步剧情·${npcMeta.name}`);
       state.dmTyping = false;
       renderDmSection();
@@ -4561,8 +5220,8 @@ ${threadContext}
     const titleEl = targetDoc.getElementById("twTacitModeTitle");
     if (titleEl) {
       titleEl.textContent = state.tacitMode === "guess_xiao"
-        ? `我猜萧承稷（选圣人最可能选的答案）`
-        : `萧承稷猜我（先勾出你自己的真实答案考圣人）`;
+        ? `我猜萧承稷（选圣上最可能选的答案）`
+        : `萧承稷猜我（先勾出你自己的真实答案考圣上）`;
     }
     const qBox = targetDoc.getElementById("twTacitQuestionsBox");
     const subBtn = targetDoc.getElementById("twSubmitTacitBtn");
@@ -4597,11 +5256,11 @@ ${threadContext}
         if (state.tacitMode === "guess_xiao") {
           const xiaoIdx = Number(q.xiaoAnswerIndex) || 0;
           const isHit = userPick === xiaoIdx;
-          feedbackHtml = `<div class="tw-tacit-comment"><b>${isHit ? "✅ 猜中圣心" : `❌ 猜错（圣人真实心意：${["甲", "乙", "丙", "丁"][xiaoIdx]}）`}</b><br>萧承稷朱批：“${enforceAddressingRules(q.xiaoComment || "……")}”</div>`;
+          feedbackHtml = `<div class="tw-tacit-comment"><b>${isHit ? "✅ 猜中圣心" : `❌ 猜错（圣上真实心意：${["甲", "乙", "丙", "丁"][xiaoIdx]}）`}</b><br>萧承稷朱批：“${enforceAddressingRules(q.xiaoComment || "……")}”</div>`;
         } else {
           const xiaoGuess = Number(q.xiaoGuessIndex) || 0;
           const isHit = userPick === xiaoGuess;
-          feedbackHtml = `<div class="tw-tacit-comment"><b>${isHit ? `✅ 圣人猜中了你（他选了 ${["甲", "乙", "丙", "丁"][xiaoGuess]}）` : `❌ 圣人猜错了（他选了 ${["甲", "乙", "丙", "丁"][xiaoGuess]}，你的真实答案是 ${["甲", "乙", "丙", "丁"][userPick]}）`}</b><br>萧承稷反应：“${enforceAddressingRules(q.xiaoReaction || "……")}”</div>`;
+          feedbackHtml = `<div class="tw-tacit-comment"><b>${isHit ? `✅ 圣上猜中了你（他选了 ${["甲", "乙", "丙", "丁"][xiaoGuess]}）` : `❌ 圣上猜错了（他选了 ${["甲", "乙", "丙", "丁"][xiaoGuess]}，你的真实答案是 ${["甲", "乙", "丙", "丁"][userPick]}）`}</b><br>萧承稷反应：“${enforceAddressingRules(q.xiaoReaction || "……")}”</div>`;
         }
       }
       return `<div class="tw-tacit-q-card"><div class="tw-tacit-q-title">第 ${["一", "二", "三", "四", "五"][qIdx] || (qIdx + 1)} 题：${enforceAddressingRules(q.question)}</div>${optsHtml}${feedbackHtml}</div>`;
@@ -4609,7 +5268,7 @@ ${threadContext}
 
     if (!isSubmitted) {
       subBtn.style.display = "block";
-      subBtn.textContent = state.tacitMode === "guess_xiao" ? "呈交萧承稷朱批打分" : "锁定我的答案 · 请圣人盲猜";
+      subBtn.textContent = state.tacitMode === "guess_xiao" ? "呈交萧承稷朱批打分" : "锁定我的答案 · 请圣上盲猜";
       resBox.style.display = "none";
       if (shareBtn) shareBtn.style.display = "none";
     } else {
@@ -4634,15 +5293,6 @@ ${threadContext}
     });
   });
 
-  targetDoc.getElementById("twTacitTopicChips")?.addEventListener("click", (e) => {
-    const chip = e.target.closest(".tw-chip[data-ttopic]");
-    if (!chip) return;
-    rootEl.querySelectorAll("#twTacitTopicChips .tw-chip").forEach(c => c.classList.remove("active"));
-    chip.classList.add("active");
-    state.tacitTopic = chip.dataset.ttopic || "日常小习惯与起居怪癖";
-    targetDoc.getElementById("twTacitCustomTopic").value = "";
-  });
-
   targetDoc.getElementById("twGenTacitQuizBtn")?.addEventListener("click", async () => {
     const btn = targetDoc.getElementById("twGenTacitQuizBtn");
     const customT = targetDoc.getElementById("twTacitCustomTopic")?.value.trim() || "";
@@ -4653,10 +5303,10 @@ ${threadContext}
       const relCtx = getRelationshipAndFamiliarityContext();
       const userPersona = getUserPersonaContext();
       const { lastFullTurn } = getFullStoryContext();
-      const styleRule = `【语言风格与剧情结合死命令】：\n1. 全程题目、四个选项与点评必须采用**白话**（唐代宫廷日常口语与白话结合，自然生动，严禁出现现代网络词、手机、约会、男神等现代出戏词汇，也不要太文言文）！\n2. 必须紧密结合当前酒馆已发生的剧情事件、萧承稷人设以及 ${state.userName} 的人设（${userPersona || "参考最新酒馆剧情表现"}）来量身定制题目！`;
+      const styleRule = `【语言风格与剧情结合死命令】：\n1. 全程题目、四个选项与点评必须采用**白话**（唐代宫廷日常口语与白话结合，自然生动，严禁出现现代网络词）！\n2. 必须紧密结合当前酒馆已发生的剧情事件、萧承稷人设以及 ${state.userName} 的人设（${userPersona || "参考最新酒馆剧情表现"}）来量身定制题目！`;
 
       if (state.tacitMode === "guess_xiao") {
-        const prompt = `请围绕主题【${activeTopic}】，结合大景天子萧承稷的人设与当前与 ${state.userName} 的最新剧情互动，现场随机出 5 道《测试 ${state.userName} 有多了解萧承稷》的四选一古风白话默契题！\n${styleRule}\n${relCtx}\n最新剧情参考：\n${lastFullTurn.slice(-600)}\n每道题包含 question、options（4个古风白话选项数组）、xiaoAnswerIndex（0~3，萧承稷按其性格与当前好感阶段真实会选的索引）、xiaoComment（萧承稷看到 ${state.userName} 选对或选错时的简短古风白话点评，自称朕）。\n直接输出纯 JSON 对象：\n{"topic":"${activeTopic}","questions":[{"question":"古风白话题目内容","options":["选项甲","选项乙","选项丙","选项丁"],"xiaoAnswerIndex":0,"xiaoComment":"萧承稷的一句话古风点评"}]}`;
+        const prompt = `请围绕主题【${activeTopic}】，结合大景圣上萧承稷的人设与当前与 ${state.userName} 的最新剧情互动，现场随机出 5 道《测试 ${state.userName} 有多了解萧承稷》的四选一古风白话默契题！\n${styleRule}\n${relCtx}\n最新剧情参考：\n${lastFullTurn.slice(-600)}\n直接输出纯 JSON 对象：\n{"topic":"${activeTopic}","questions":[{"question":"古风白话题目内容","options":["选项甲","选项乙","选项丙","选项丁"],"xiaoAnswerIndex":0,"xiaoComment":"萧承稷的一句话古风点评"}]}`;
         const resp = await callAI(prompt, `默契出题·猜萧承稷`);
         const m = String(resp).match(/{[\s\S]*}/);
         if (m) {
@@ -4668,7 +5318,7 @@ ${threadContext}
           showModuleSuccessToast("5道古风默契题已生成！");
         }
       } else {
-        const prompt = `请围绕主题【${activeTopic}】，深度读取 ${state.userName} 的人设（${userPersona || "未填固定人设，请直接依据下方最新酒馆剧情中她的言行性情"}）与两人近期相处剧情，现场生成 5 道《关于 ${state.userName} 性情喜好/小心思/遇到某事时的反应》的四选一古风白话题目（用来让 ${state.userName} 先选自己的真实答案，再请萧承稷根据他对她的观察来盲猜）！\n${styleRule}\n${relCtx}\n最新剧情参考：\n${lastFullTurn.slice(-600)}\n直接输出纯 JSON 对象：\n{"topic":"${activeTopic}","questions":[{"question":"关于${state.userName}的古风白话题目","options":["选项甲","选项乙","选项丙","选项丁"]}]}`;
+        const prompt = `请围绕主题【${activeTopic}】，深度读取 ${state.userName} 的人设（${userPersona || "依据下方最新酒馆剧情中她的言行性情"}）与两人近期相处剧情，现场生成 5 道《关于 ${state.userName} 性情喜好/小心思/遇到某事时的反应》的四选一古风白话题目！\n${styleRule}\n${relCtx}\n最新剧情参考：\n${lastFullTurn.slice(-600)}\n直接输出纯 JSON 对象：\n{"topic":"${activeTopic}","questions":[{"question":"关于${state.userName}的古风白话题目","options":["选项甲","选项乙","选项丙","选项丁"]}]}`;
         const resp = await callAI(prompt, `默契出题·考萧承稷`);
         const m = String(resp).match(/{[\s\S]*}/);
         if (m) {
@@ -4716,7 +5366,7 @@ ${threadContext}
           return `第${i + 1}题：${q.question} | ${state.userName}选了：${q.options[uPick]} | 萧承稷真实答案：${q.options[xAns]}（${uPick === xAns ? "答对" : "答错"}）`;
         }).join("\n");
         const score = hitCount * 20;
-        const prompt = `${state.userName} 刚刚做完了《关于萧承稷的默契挑战（主题：${state.tacitData.topic}）》，共 5 题答对了 ${hitCount} 题（得分 ${score}/100）。\n答题明细：\n${detailLines}\n${relCtx}\n请以萧承稷的口吻（必自称朕，禁称孤，使用纯正古风白话）对每一道题 ${state.userName} 的选择作出一句针对性朱批点评，并给出一段 70 字左右的总评与敲打/奖赏！\n输出纯 JSON：\n{"perQuestionComments":["第1题点评","第2题点评","第3题点评","第4题点评","第5题点评"],"overallRoast":"萧承稷的古风白话总评70字左右"}`;
+        const prompt = `${state.userName} 刚刚做完了《关于萧承稷的默契挑战（主题：${state.tacitData.topic}）》，共 5 题答对了 ${hitCount} 题（得分 ${score}/100）。\n答题明细：\n${detailLines}\n${relCtx}\n请以萧承稷的口吻（必自称朕，禁称孤，使用纯正古风白话）对每一道题 ${state.userName} 的选择作出一句针对性朱批点评，并给出一段 70 字左右的总评！\n输出纯 JSON：\n{"perQuestionComments":["第1题点评","第2题点评","第3题点评","第4题点评","第5题点评"],"overallRoast":"萧承稷的古风白话总评70字左右"}`;
         const resp = await callAI(prompt, "萧承稷批阅默契考卷");
         const m = String(resp).match(/{[\s\S]*}/);
         if (m) {
@@ -4733,7 +5383,7 @@ ${threadContext}
         renderTacitSection();
       } else {
         const qSummary = qs.map((q, i) => `第${i + 1}题：${q.question}\n选项：0:${q.options[0]} | 1:${q.options[1]} | 2:${q.options[2]} | 3:${q.options[3]}\n（${state.userName} 的真实答案索引是：${state.tacitUserChoices[i]}）`).join("\n\n");
-        const prompt = `${state.userName} 出了一份关于她自己的默契考卷（主题：${state.tacitData.topic}）考萧承稷。\n${state.userName}的人设信息：${userPersona || "请结合近期酒馆剧情中她的言行表现判断"}\n${qSummary}\n${relCtx}\n请让萧承稷根据他对 ${state.userName} 人设与日常剧情的观察盲猜这 5 道题（根据当前好感度与了解程度，合理决定他猜对几题、或因帝王思维猜错哪题），并用纯正古风白话写出他揭晓答案后发现自己猜对/猜错时的反应（自称朕）以及最终总评！\n输出纯 JSON：\n{"guesses":[{"xiaoGuessIndex":0,"xiaoReaction":"萧承稷发现猜对或猜错这题时的古风白话反应"},{"xiaoGuessIndex":1,"xiaoReaction":"..."},{"xiaoGuessIndex":0,"xiaoReaction":"..."},{"xiaoGuessIndex":2,"xiaoReaction":"..."},{"xiaoGuessIndex":1,"xiaoReaction":"..."}],"overallRoast":"萧承稷考完后的古风白话总评70字左右"}`;
+        const prompt = `${state.userName} 出了一份关于她自己的默契考卷（主题：${state.tacitData.topic}）考萧承稷。\n${state.userName}的人设信息：${userPersona || "请结合近期酒馆剧情判断"}\n${qSummary}\n${relCtx}\n请让萧承稷根据他对 ${state.userName} 的观察盲猜这 5 道题，并用纯正古风白话写出他揭晓答案后的反应（自称朕）以及最终总评！\n输出纯 JSON：\n{"guesses":[{"xiaoGuessIndex":0,"xiaoReaction":"反应"},{"xiaoGuessIndex":1,"xiaoReaction":"..."},{"xiaoGuessIndex":0,"xiaoReaction":"..."},{"xiaoGuessIndex":2,"xiaoReaction":"..."},{"xiaoGuessIndex":1,"xiaoReaction":"..."}],"overallRoast":"萧承稷考完后的古风白话总评70字左右"}`;
         const resp = await callAI(prompt, "萧承稷盲猜默契考卷");
         const m = String(resp).match(/{[\s\S]*}/);
         let hitCount = 0;
@@ -4763,7 +5413,7 @@ ${threadContext}
   targetDoc.getElementById("twShareTacitToDmBtn")?.addEventListener("click", () => {
     if (!state.tacitData || !state.tacitData.submitted) return;
     if (!Array.isArray(state.dmHistories["萧承稷"])) state.dmHistories["萧承稷"] = [];
-    const modeTitle = state.tacitMode === "guess_xiao" ? `${state.userName}猜圣人` : `圣人猜${state.userName}`;
+    const modeTitle = state.tacitMode === "guess_xiao" ? `${state.userName}猜圣上` : `圣上猜${state.userName}`;
     const cardMsg = `【默契挑战卷 · ${state.tacitData.topic}（${modeTitle}）】得分：${state.tacitData.score}/100 分（契合 ${state.tacitData.hitCount}/5 题）`;
     state.dmHistories["萧承稷"].push({ sender: state.userName, text: cardMsg, self: true });
     if (state.tacitData.overallRoast) {
@@ -4782,32 +5432,55 @@ ${threadContext}
     showModuleSuccessToast("成绩单已转发至萧承稷私聊");
   });
 
-  function renderTheaterFancyView() {
+    function renderTheaterFancyView() {
     const outBox = targetDoc.getElementById("twTheaterResult");
     if (!outBox) return;
-    const raw = (state.theaterText || "").trim();
+    const raw = stripProseRoleBrackets(enforceAddressingRules(state.theaterText || "")).trim();
     if (!raw) {
       outBox.innerHTML = `<div class="tw-empty-hint">目前画卷为空白，请在上方选择或输入主题后点击「✨ 执笔生成画卷剧场」。</div>`;
       return;
     }
-    const safeTxt = enforceAddressingRules(raw);
-    const paras = safeTxt.split(/\n+/).map(s => s.trim()).filter(Boolean);
-    const titleStr = enforceAddressingRules(state.theaterTitle || targetDoc.getElementById("twTheaterPrompt")?.value.trim() || "太微宫 · 浮生秘戏");
+
+    // 1. 先按换行切段；若 AI 某一段写得太长（超过130字未换行），自动在句号/引号结束处智能拆分为多个自然段
+    let rawParas = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const paras = [];
+    rawParas.forEach(block => {
+      if (block.length <= 135) {
+        paras.push(block);
+      } else {
+        // 按完整的句子或闭合双引号智能切分，每段约 80~120 字
+        const sentences = block.match(/[^。！？]*[。！？]+(?:”)?|.+$/g) || [block];
+        let curChunk = "";
+        sentences.forEach(sen => {
+          if ((curChunk + sen).length > 110 && curChunk.length >= 45) {
+            paras.push(curChunk.trim());
+            curChunk = sen;
+          } else {
+            curChunk += sen;
+          }
+        });
+        if (curChunk.trim()) paras.push(curChunk.trim());
+      }
+    });
+
+    const titleStr = stripProseRoleBrackets(enforceAddressingRules(state.theaterTitle || targetDoc.getElementById("twTheaterPrompt")?.value.trim() || "太微宫 · 浮生秘戏"));
     const shortTitle = titleStr.length > 16 ? titleStr.slice(0, 16) + "…" : titleStr;
 
     const formattedParas = paras.map((p, idx) => {
       const coloredQuotes = p.replace(/(“[^”]+”)/g, '<span class="tw-theater-quote">$1</span>');
+      const paraStyle = "font-size:12.8px;line-height:1.95;margin:0 0 12px;padding-bottom:10px;border-bottom:1px dashed rgba(184,138,62,0.22);text-align:justify;letter-spacing:0.5px;";
       if (idx === 0 && p.length > 2) {
         const firstChar = p.charAt(0);
         const restStr = p.slice(1).replace(/(“[^”]+”)/g, '<span class="tw-theater-quote">$1</span>');
-        return `<p class="tw-theater-para first-para"><span class="tw-theater-dropcap">${firstChar}</span>${restStr}</p>`;
+        return `<p class="tw-theater-para first-para" style="${paraStyle}text-indent:0;"><span class="tw-theater-dropcap">${firstChar}</span>${restStr}</p>`;
       }
-      return `<p class="tw-theater-para">${coloredQuotes}</p>`;
+      const isLast = idx === paras.length - 1;
+      return `<p class="tw-theater-para" style="${paraStyle}${isLast ? "border-bottom:none;margin-bottom:4px;padding-bottom:0;" : ""}text-indent:2em;">${coloredQuotes}</p>`;
     }).join("");
 
     outBox.innerHTML = `
-      <div class="tw-theater-scroll-card">
-        <div class="tw-theater-scroll-head">
+      <div class="tw-theater-scroll-card" style="padding:16px 16px 14px;">
+        <div class="tw-theater-scroll-head" style="margin-bottom:14px;padding-bottom:10px;">
           <div class="tw-theater-scroll-title">《 ${shortTitle} 》</div>
           <div class="tw-theater-scroll-meta">
             <span>⏳ ${state.time !== "未同步" ? state.time : "延昭二年"}</span>
@@ -4826,8 +5499,9 @@ ${threadContext}
     `;
   }
 
+
   const PRESET_MEMORIALS = [
-    { author: "御史大夫 · 魏征", title: "《参定远侯世子霍惊弦于北苑飞龙厩私烤全羊疏》", content: "臣启陛下：今日卯时三刻，定远侯世子霍惊弦竟在皇家飞龙厩旁架起铁锅炭火，偷烤西域肥尾绵羊，香气飘进宣政殿，引得早朝百官频频咽口水！请罚霍惊弦抄《景律》百遍，并没收烤羊！", options: ["准奏。烤羊即刻没收，趁热呈送甘露殿御案。", "魏公想吃直说便是，赐魏御史烤羊腿一条。", "罚霍惊弦再烤十只分与北衙羽林卫，少一只罚俸半年。"] },
+    { author: "御史大夫 · 魏征", title: "《参定远侯世子霍惊弦于北苑飞龙厩私烤全羊疏》", content: "臣启圣上：今日卯时三刻，定远侯世子霍惊弦竟在皇家飞龙厩旁架起铁锅炭火，偷烤西域肥尾绵羊，香气飘进宣政殿，引得早朝百官频频咽口水！请罚霍惊弦抄《景律》百遍，并没收烤羊！", options: ["准奏。烤羊即刻没收，趁热呈送甘露殿御案。", "魏公想吃直说便是，赐魏御史烤羊腿一条。", "罚霍惊弦再烤十只分与北衙羽林卫，少一只罚俸半年。"] },
     { author: "端王 · 萧承泽", title: "《恳请皇兄免除臣弟本月弘文馆策论功课折》", content: "臣弟承泽叩首：臣弟新得的西域细犬“追风”正值换毛期，昨日路过吏部不小心放狗咬掉了卢尚书半截袍角，臣弟愿自罚去北苑替皇兄驯马一月，求免背书！", options: ["咬得好。赏追风肉骨两根，但策论照背，少一篇禁足一月。", "把西域细犬牵来内廷养两日，你的策论功课翻倍。", "准去北苑驯马，顺道每日牵狗去卢尚书府外溜两圈。"] }
   ];
   let curMemorialIdx = 0;
@@ -4839,81 +5513,6 @@ ${threadContext}
     targetDoc.getElementById("twMemContent").textContent = m.content;
     targetDoc.getElementById("twMemorialQuickChips").innerHTML = (m.options || []).map(o => `<span class="tw-chip" data-zhupi="${o}">${o}</span>`).join("");
   }
-
-  const BOARD_SIZE = 11;
-  let gomokuBoard = [], gomokuOver = false;
-  const XIAO_LINES = {
-    start: "“朕让你执黑先行，落子无悔，莫要耍赖。”",
-    mid: ["“步子迈得太急，两翼空虚。兵法与棋道，皆忌贪功。”", "“这步尚可，倒比霍惊弦那臭棋篓子强上几分。”", "“想声东击西？在朕眼皮底下做局，你还嫩了些。”", "“盯着朕的脸看做什么？棋盘上可没写着破局之法。”"],
-    block: ["“暗度陈仓连成三子？可惜被朕看穿了，这条路封死了。”", "“趁朕饮茶时偷连四子？这路数倒是跟谢无咎学的精明，堵上。”"],
-    win: "“五子连珠，承让。愿赌服输，今夜留在甘露殿替朕研墨，不许逃。”",
-    lose: "“方才北苑风大，吹迷了朕的眼。罢了，答应你的大盈内库奇珍照赏不误，再来一局。”"
-  };
-
-  function initGomoku() {
-    gomokuBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(0));
-    gomokuOver = false;
-    targetDoc.getElementById("twGomokuQuote").textContent = XIAO_LINES.start;
-    targetDoc.getElementById("twGomokuStatus").textContent = `当前回合：轮到 ${state.userName} 落黑子`;
-    renderGomokuBoard();
-  }
-
-  function renderGomokuBoard() {
-    let html = "";
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      for (let c = 0; c < BOARD_SIZE; c++) {
-        const v = gomokuBoard[r][c];
-        html += `<div class="tw-gomoku-cell" data-r="${r}" data-c="${c}">${v === 1 ? '<div class="tw-stone black"></div>' : v === 2 ? '<div class="tw-stone white"></div>' : ""}</div>`;
-      }
-    }
-    targetDoc.getElementById("twGomokuBoard").innerHTML = html;
-  }
-
-  function checkGomokuWin(r, c, color) {
-    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-      let cnt = 1;
-      for (let s = 1; s < 5; s++) { const nr = r + dr * s, nc = c + dc * s; if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || gomokuBoard[nr][nc] !== color) break; cnt++; }
-      for (let s = 1; s < 5; s++) { const nr = r - dr * s, nc = c - dc * s; if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || gomokuBoard[nr][nc] !== color) break; cnt++; }
-      if (cnt >= 5) return true;
-    }
-    return false;
-  }
-
-  function evalPoint(r, c, color) {
-    let total = 0;
-    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-      let cnt = 1, open = 0, s = 1;
-      while (s < 5) { const nr = r + dr * s, nc = c + dc * s; if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break; if (gomokuBoard[nr][nc] === color) cnt++; else { if (!gomokuBoard[nr][nc]) open++; break; } s++; }
-      s = 1;
-      while (s < 5) { const nr = r - dr * s, nc = c - dc * s; if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break; if (gomokuBoard[nr][nc] === color) cnt++; else { if (!gomokuBoard[nr][nc]) open++; break; } s++; }
-      if (cnt >= 5) total += 100000; else if (cnt === 4) total += open === 2 ? 15000 : 3500; else if (cnt === 3) total += open === 2 ? 1800 : 300; else if (cnt === 2 && open === 2) total += 120;
-    }
-    return total;
-  }
-
-  function xiaoMoveGomoku() {
-    if (gomokuOver) return;
-    let best = -1, br = 5, bc = 5, blocked = false;
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      for (let c = 0; c < BOARD_SIZE; c++) {
-        if (gomokuBoard[r][c]) continue;
-        const atk = evalPoint(r, c, 2), def = evalPoint(r, c, 1), sc = atk * 1.1 + def + (10 - Math.abs(r - 5) - Math.abs(c - 5));
-        if (sc > best) { best = sc; br = r; bc = c; blocked = def >= 1800 && def > atk; }
-      }
-    }
-    gomokuBoard[br][bc] = 2;
-    renderGomokuBoard();
-    if (checkGomokuWin(br, bc, 2)) {
-      gomokuOver = true;
-      targetDoc.getElementById("twGomokuQuote").textContent = XIAO_LINES.win;
-      targetDoc.getElementById("twGomokuStatus").textContent = "对局结束：萧承稷获胜";
-      return;
-    }
-    const pool = blocked ? XIAO_LINES.block : XIAO_LINES.mid;
-    targetDoc.getElementById("twGomokuQuote").textContent = pool[Math.floor(Math.random() * pool.length)];
-    targetDoc.getElementById("twGomokuStatus").textContent = `当前回合：轮到 ${state.userName} 落黑子`;
-  }
-
   function getThemeDisplayNameByKey(themeKey, customTextOverride = "") {
     const k = themeKey || "story_sync";
     const preset = GROUP_CHAT_THEMES[k] || GROUP_CHAT_THEMES.story_sync;
@@ -4936,9 +5535,9 @@ ${threadContext}
         ? `【群聊焦点规则】：因为 ${uName} 刚刚在群里说了话（或 @了某人），请被 @到的角色或群友自然接住 ${uName} 的话往下聊，同时其他群友之间也可以顺着话题互相 @对方 斗嘴插科打诨！`
         : `【群聊去中心化最高铁律】：严禁全员围着 ${uName} 聊天！群成员们必须严格围绕当前主题【${preset.name}】聊他们自己的日常、朝堂差事、后宫八卦、打球喝酒或互相抬杠互怼！`;
 
-    const fancyJoinRule = `【NPC花样进群提示与群聊现场旁白铁律】：\n- 中途穿插 1 条 {"type": "join", "text": "..."} 花样进群提示（结合角色人设与特色动作，严禁只写干巴巴的某某进入了聊天室）；\n- 同时穿插 1~2 条 {"type": "narration", "text": "..."} 群聊现场趣味动作/环境/小插曲旁白（显示样式与进群提示相同，用于描写群成员此刻在屏幕外的动作神态、气氛或搞笑小插曲）。`;
+    const fancyJoinRule = `【NPC花样进群提示与群聊现场旁白铁律】：\n- 中途穿插 1 条 {"type": "join", "text": "..."} 花样进群提示；\n- 同时穿插 1~2 条 {"type": "narration", "text": "..."} 群聊现场趣味动作/环境/小插曲旁白。`;
 
-    const consortFormatRule = `\n【群聊命名、@艾特与人设死命令】：\n1. 后宫妃嫔 sender 必须写为「真名（位分）」格式！萧承稷发言时（非女皇反串主题下）必自称“朕”或“我”，禁称“孤”！严禁AI代替 ${uName} 发言！\n2. 群成员之间互相接话或怼人时，可在 text 中自然使用「@某人 」。\n3. ${focusRule}\n4. ${fancyJoinRule}`;
+    const consortFormatRule = `\n【群聊命名、@艾特与人设死命令】：\n1. sender 直接写姓名！萧承稷发言时（非女皇反串主题下）必自称“朕”或“我”，禁称“孤”！严禁AI代替 ${uName} 发言！\n2. 群成员之间互相接话或怼人时，可在 text 中自然使用「@某人 」。\n3. ${focusRule}\n4. ${fancyJoinRule}`;
 
     return { key, name: getThemeDisplayNameByKey(key, customTxt), isIfMode, isUserCentric, block: `【当前太微群聊主题模式：${preset.name}】\n主题要求：${desc}\n${consortFormatRule}` };
   }
@@ -4951,8 +5550,7 @@ ${threadContext}
       return;
     }
     const kw = (state.atFilterKeyword || "").trim().toLowerCase();
-        const allCandidates = ["全体成员", ...state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName)];
-
+    const allCandidates = ["全体成员", ...state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName)];
     const filtered = kw ? allCandidates.filter(n => n.toLowerCase().includes(kw)) : allCandidates;
     if (!filtered.length) {
       bar.classList.remove("active");
@@ -4982,7 +5580,7 @@ ${threadContext}
     renderAtPickerBar();
     inp.focus();
   }
-  // ====== 新增：每个群聊主题独立保存一个对话框（切换主题时自动加载对应房间记录） ======
+
   function syncGroupRoomMessages(targetThemeKey = "") {
     if (!state.groupHistories || typeof state.groupHistories !== "object") {
       state.groupHistories = {};
@@ -4991,7 +5589,6 @@ ${threadContext}
     if (!Array.isArray(state.groupHistories[curKey])) {
       state.groupHistories[curKey] = [];
     }
-    // 让 state.groupMessages 永远指向当前主题房间的数组引用！
     state.groupMessages = state.groupHistories[curKey];
     state.groupLockedTheme = curKey;
     state.groupLockedCustomText = config.groupChatCustomThemeText || "";
@@ -4999,9 +5596,10 @@ ${threadContext}
   }
 
   function updateGroupThemeUI() {
-    rootEl.querySelectorAll("#twGroupThemeChips .tw-chip").forEach(chip => chip.classList.toggle("active", chip.dataset.gtheme === (config.groupChatTheme || "story_sync")));
+    const activeTheme = config.groupChatTheme || "story_sync";
+    rootEl.querySelectorAll("#twGroupThemeChips .tw-chip").forEach(chip => chip.classList.toggle("active", chip.dataset.gtheme === activeTheme));
     const wrap = targetDoc.getElementById("twGroupCustomThemeWrap"), inp = targetDoc.getElementById("twGroupCustomThemeInput");
-    if (wrap) wrap.style.display = config.groupChatTheme === "custom" ? "block" : "none";
+    if (wrap) wrap.style.display = activeTheme === "custom" ? "block" : "none";
     if (inp && targetDoc.activeElement !== inp) inp.value = config.groupChatCustomThemeText || "";
   }
 
@@ -5019,7 +5617,7 @@ ${threadContext}
   }
 
   function renderChatroom() {
-syncGroupRoomMessages();
+    syncGroupRoomMessages();
     updateGroupThemeUI();
     renderAtPickerBar();
     const box = targetDoc.getElementById("twChatroomBox");
@@ -5040,13 +5638,11 @@ syncGroupRoomMessages();
     const activeChatCustomTxt = hasChatHistory ? (state.groupLockedCustomText || selectedCustomTxt) : selectedCustomTxt;
     const activeChatThemeName = getThemeDisplayNameByKey(activeChatThemeKey, activeChatCustomTxt);
     const activePreset = GROUP_CHAT_THEMES[activeChatThemeKey] || GROUP_CHAT_THEMES.story_sync;
-    const roleStr = activeChatThemeKey === "user_empress_harem" ? `女皇陛下·${state.userName}` : getUserFullTag();
 
-        const badgeEl = targetDoc.getElementById("twChatroomRoleBadge");
+    const badgeEl = targetDoc.getElementById("twChatroomRoleBadge");
     if (badgeEl) {
       badgeEl.innerHTML = `<b style="color:var(--accent);">【${activeChatThemeName}】</b>`;
     }
-
 
     const isPendingSwitch = hasChatHistory && (selectedKey !== activeChatThemeKey || (selectedKey === "custom" && selectedCustomTxt !== activeChatCustomTxt));
     const pendingHintHtml = isPendingSwitch
@@ -5082,16 +5678,13 @@ syncGroupRoomMessages();
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span></div></div>`;
       }
 
-                  // ✅ 群聊头部：左侧显示古风泥金职位头衔牌 + 右侧显示纯姓名（如：[圣上] 萧承稷、[淑妃] 崔清漪、[中书侍郎] 沈砚）
       const senderWithTitleHtml = buildGroupSenderWithTitleHtml(m.sender, m.self);
       const quotePureSender = m.quote ? parsePureNameAndRole(m.quote.sender).pureName : "";
       const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${quotePureSender}：${m.quote.text}」</div>` : "";
       const actionBtns = m.self
-        ? `<button type="button" class="tw-chat-quote-btn" data-chat-recall-idx="${idx}">撤回</button><button type="button" class="tw-del-btn" data-chat-del-idx="${idx}">删除</button>`
+        ? `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}">删除</button>`
         : `<button type="button" class="tw-chat-quote-btn" data-chat-quote-idx="${idx}">引用</button>`;
       return `<div class="tw-chat-msg ${m.self ? "self" : ""}"><div class="tw-chat-head-row"><span class="tw-chat-sender" style="display:inline-flex;align-items:center;">${senderWithTitleHtml}</span>${actionBtns}</div><div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div></div>`;
-
-
     });
 
     if (state.chatroomTyping) {
@@ -5135,7 +5728,7 @@ syncGroupRoomMessages();
           await new Promise(res => setTimeout(res, 1100));
           const idx = state.groupMessages.indexOf(msgObj);
           if (idx !== -1) {
-            state.groupMessages[idx] = { type: "recall", selfRecall: false, recallBy: lastSender, originalText: lastText, showRecalled: false, text: `${lastSender} 撤回了一条消息` };
+            state.groupMessages[idx] = { type: "recall", selfRecall: false, recallBy: lastSender, originalText: lastText, showRecalled: false, text: `${parsePureNameAndRole(lastSender).pureName} 撤回了一条消息` };
             saveCurrentChatSessionData(false);
             renderChatroom();
           }
@@ -5143,13 +5736,13 @@ syncGroupRoomMessages();
       }
     }
     if (realMsgCount > 0) addAppBadgeCount("chat", realMsgCount);
-    if (lastSender && lastText) showWechatNotification(`🏮 太微群聊（+${realMsgCount}条）`, `${lastSender}：${lastText}`, { app: "chat", chatTab: "chatroom" });
+    if (lastSender && lastText) showWechatNotification(`🏮 太微群聊（+${realMsgCount}条）`, `${parsePureNameAndRole(lastSender).pureName}：${lastText}`, { app: "chat", chatTab: "chatroom" });
   }
 
   function getEmptyHintText(modName) {
     if (state.refreshingModules && state.refreshingModules[modName]) return "刷新中…";
-    if (modName && isAutoModuleOn(modName)) return "目前空白，若未自动刷新请点击手动刷新。";
-    return "目前空白，请点击手动刷新。";
+    if (modName && isAutoModuleOn(modName)) return "目前空白，若未自动刷新请点击刷新。";
+    return "目前空白，请点击刷新。";
   }
 
   function renderWorldLists() {
@@ -5177,17 +5770,16 @@ syncGroupRoomMessages();
   }
 
   function updateForumNicknameUI() {
-    const nickInput = targetDoc.getElementById("twForumNickInput"), previewEl = targetDoc.getElementById("twCurrentForumAuthorPreview");
-    if (nickInput && targetDoc.activeElement !== nickInput) nickInput.value = config.forumNickname || "";
+    const previewEl = targetDoc.getElementById("twCurrentForumAuthorPreview");
+    const coverUserBox = targetDoc.getElementById("twMomentsCoverUserBox");
+    const uName = state.userName || detectCurrentUserName();
     if (previewEl) {
-      const author = getForumUserAuthor(), curStyleKey = config.forumSpeakStyle || "lively";
-      const curStyleName = FORUM_STYLE_PRESETS[curStyleKey]?.name || "鲜活茶水间";
-      previewEl.textContent = (isForumUsingAlias() ? `${author}（匿名马甲）` : `${author}（本名）`) + ` · 【${curStyleName}】`;
+      previewEl.textContent = `${uName} · 宫闱与百坊实时留影`;
     }
-    rootEl.querySelectorAll("#twForumStyleChips .tw-chip").forEach(chip => chip.classList.toggle("active", chip.dataset.fstyle === (config.forumSpeakStyle || "lively")));
-    const customWrap = targetDoc.getElementById("twForumCustomStyleWrap"), customInput = targetDoc.getElementById("twForumCustomStyleInput");
-    if (customWrap) customWrap.style.display = config.forumSpeakStyle === "custom" ? "block" : "none";
-    if (customInput && targetDoc.activeElement !== customInput) customInput.value = config.forumCustomStyleText || "";
+    if (coverUserBox) {
+      coverUserBox.innerHTML = `<span class="tw-moments-user-name">${uName}</span>${buildMomentsAvatarHtml(uName, true, 44)}`;
+    }
+    renderMomentsNotifBox();
   }
 
   function syncAutoSwitchSettingsUI() {
@@ -5208,7 +5800,7 @@ syncGroupRoomMessages();
     });
   }
 
-    function renderActions() {
+  function renderActions() {
     const planBox = targetDoc.getElementById("twStoryPlanList");
     if (planBox) {
       if (!state.storyPlans.length) {
@@ -5268,7 +5860,6 @@ syncGroupRoomMessages();
       const onNpc = config.bgInjectNpc !== false;
       const onWorld = config.bgInjectWorld !== false;
 
-      // 1. 鱼雁信匣注入（完整不截断）
       if (mailMode !== "off" && Array.isArray(state.mailboxList) && state.mailboxList.length) {
         let selectedMails = [];
         if (mailMode === "manual") {
@@ -5299,7 +5890,6 @@ syncGroupRoomMessages();
         }
       }
 
-      // 2. 灵犀私聊（单人传音）注入
       if (dmMode !== "off" && state.dmHistories && typeof state.dmHistories === "object") {
         const dmBlocks = [];
         const npcKeys = dmMode === "active"
@@ -5328,13 +5918,11 @@ syncGroupRoomMessages();
         }
       }
 
-      // 3. 相关NPC专属动态（完整全注入）
       if (onNpc && Array.isArray(state.npcFocusDynamics) && state.npcFocusDynamics.length) {
         const npcLines = state.npcFocusDynamics.map(x => `  · ${x.npc}（${x.tag || "动向"}）：${x.event}`);
         chunks.push(`【各方人物近况（相关NPC动态）】\n${npcLines.join("\n")}`);
       }
 
-      // 4. 宫内外世界动态（完整全注入）
       if (onWorld && ((Array.isArray(state.palaceDynamics) && state.palaceDynamics.length) || (Array.isArray(state.outsideDynamics) && state.outsideDynamics.length))) {
         const pLines = (state.palaceDynamics || []).map(x => `  · [宫内·${x.tag || "太微宫"}] ${x.npc}：${x.event}`);
         const oLines = (state.outsideDynamics || []).map(x => `  · [宫外·${x.tag || "长安"}] ${x.npc}：${x.event}`);
@@ -5342,7 +5930,7 @@ syncGroupRoomMessages();
       }
 
       const promptBody = chunks.length
-        ? `<taiwei_world_context>\n[以下是大景王朝当前正在发生的书信往来、私下传话、人物动向与宫内外风声背景。请将其作为正剧演化的自然底色：1.严守视角局限，萧承稷绝不可直接得知“私下尺素”或“与他人私下传话”的具体字句，唯有见到随信物品或察觉${uName}神色异常时方可起疑试探；2.仅在情境契合时自然化用，切勿每轮重复罗列。]\n${chunks.join("\n")}\n</taiwei_world_context>`
+        ? `<taiwei_world_context>\n[以下是大景王朝当前正在发生的书信往来、私下传话、人物动向与宫内外风声背景。请将其作为正剧演化的自然底色：1.严守视角局限，萧承稷绝不可直接得知“私下尺素”或“与他人私下传话”的具体字句；2.仅在情境契合时自然化用，切勿每轮重复罗列。]\n${chunks.join("\n")}\n</taiwei_world_context>`
         : "";
 
       if (th && typeof th.setExtensionPrompt === "function") {
@@ -5388,38 +5976,10 @@ syncGroupRoomMessages();
     saveConfig(); syncAncientWorldToTavernPrompt();
   });
 
-  // ✅ 绑定底部中间横杆（一键回桌面）与右边小返回按钮（智能二级返回）
-  targetDoc.getElementById("twPhoneBottomHomeBar")?.addEventListener("click", (e) => {
-    if (e.target.closest("#twBottomBackBtn")) {
-      e.preventDefault();
-      e.stopPropagation();
-      // 1. 如果在鱼雁信匣的信件详情页或写信页，先退回信匣列表
-      if (state.currentApp === "mailbox" && (state.activeMailId || state.mailComposeOpen)) {
-        state.activeMailId = null;
-        state.mailComposeOpen = false;
-        renderMailboxSection();
-        return;
-      }
-      // 2. 如果在帝王起居的某个暗格详情页，先退回八事总览
-      if (state.currentApp === "emperor" && state.emperorActiveDetailKey) {
-        state.emperorActiveDetailKey = null;
-        renderEmperorSpySection();
-        return;
-      }
-      // 3. 其他情况直接返回手机桌面
-      openAppPage("home");
-      return;
-    }
-    // 点击底部其余位置或中间横条：直接回主页
-    openAppPage("home");
-  });
-
-
-
   function renderAll() {
     state.userName = detectCurrentUserName();
     const aff = Number(state.affection) || 0;
-syncAncientWorldToTavernPrompt();
+    syncAncientWorldToTavernPrompt();
 
     const topShichen = targetDoc.getElementById("twPhoneTopShichen");
     if (topShichen) topShichen.textContent = state.time !== "未同步" ? state.time : "大景延昭 · 太微宫";
@@ -5468,38 +6028,75 @@ syncAncientWorldToTavernPrompt();
     renderApiLogs();
   }
 
+  // ====== 渲染仿真古代朋友圈（每张卡片带固定 ID 供通知精准定位，点赞局部无闪更新） ======
   function renderForum(kw = "") {
+    renderMomentsNotifBox();
     const box = targetDoc.getElementById("twForumList");
-    if (!state.posts.length) { box.innerHTML = `<div class="tw-box"><div class="tw-empty-hint">${getEmptyHintText("forum")}</div></div>`; return; }
+    if (!box) return;
+    if (!state.posts.length) {
+      box.innerHTML = `<div class="tw-box"><div class="tw-empty-hint">${getEmptyHintText("forum")}</div></div>`;
+      return;
+    }
     const key = kw.trim().toLowerCase();
-    const list = state.posts.filter(p => `${p.author}${p.title}${p.content}`.toLowerCase().includes(key));
-    const curAuthor = getForumUserAuthor();
+    const list = state.posts.filter(p => `${p.author}${p.content}${p.imageDesc || ""}`.toLowerCase().includes(key));
+    const uName = state.userName || detectCurrentUserName();
+
     box.innerHTML = list.map((p, pIdx) => {
-      const postAuthor = p.isSelfUser ? curAuthor : pickForumNick(p, pIdx);
+      const postAuthor = p.isSelfUser ? uName : pickForumNick(p, pIdx);
+      const { role: authorRole } = parsePureNameAndRole(postAuthor);
+      const roleTagHtml = p.isSelfUser
+        ? (state.userIdentity && state.userIdentity !== "未同步" ? `<span class="tw-mom-role-tag">${enforceAddressingRules(state.userIdentity)}</span>` : "")
+        : (authorRole ? `<span class="tw-mom-role-tag">${enforceAddressingRules(authorRole)}</span>` : "");
+
+      const avatarHtml = buildMomentsAvatarHtml(postAuthor, p.isSelfUser, 38);
       const targetNpc = state.replyTargets[p.id] || "";
-      const delPostBtn = p.isSelfUser ? `<button type="button" class="tw-del-btn" data-act="del-post" data-id="${p.id}">删除帖子</button>` : "";
+      const delPostBtn = p.isSelfUser ? `<button type="button" class="tw-del-btn" data-act="del-post" data-id="${p.id}">删除</button>` : "";
+
+      const imgCardHtml = p.imageDesc
+        ? `<div class="tw-mom-img-card"><span class="tw-mom-img-badge">🖼️ 留影画境</span><div>${enforceAddressingRules(p.imageDesc)}</div></div>`
+        : "";
+
+      const likesNames = Array.isArray(p.likesUsers) && p.likesUsers.length
+        ? p.likesUsers.join("、")
+        : `已有 ${p.likes || 1} 人赞过`;
+
       return `
-        <div class="tw-box">
-          <div class="tw-post-meta"><span>发帖：<b>${postAuthor}</b></span><div style="display:flex;gap:6px;align-items:center;">${delPostBtn}<span>${p.time || "刚刚"}</span></div></div>
-          <div class="tw-post-tit">${enforceAddressingRules(p.title, true)}</div>
-          <p class="tw-post-txt">${enforceAddressingRules(p.content, true)}</p>
-          <div class="tw-post-foot">
-            <div>${(p.tags || []).map(t => `<span class="tw-badge">${enforceAddressingRules(t, true)}</span>`).join("")}</div>
-            <div><button type="button" class="tw-act-btn ${p.liked ? "liked" : ""}" data-act="like" data-id="${p.id}">赞 ${p.likes}</button><span>评论 ${p.comments.length}</span></div>
-          </div>
-          <div class="tw-cmt-box">
-            ${p.comments.map((c, cIdx) => {
-              const cNick = c.isSelfUser ? curAuthor : pickForumNick(c, pIdx * 5 + cIdx + 1);
-              const delCmtBtn = c.isSelfUser ? `<button type="button" class="tw-del-btn" data-act="del-cmt" data-id="${p.id}" data-cidx="${cIdx}">删除</button>` : "";
-              return `<div class="tw-cmt-line"><div><span class="tw-cmt-u">[${cIdx + 1}L] ${cNick}：</span><span>${pickForumText(c)}</span></div><div style="display:flex;gap:4px;align-items:center;">${delCmtBtn}<button type="button" class="tw-reply-npc-btn" data-act="set-target" data-id="${p.id}" data-npc="${cNick}">回复TA</button></div></div>`;
-            }).join("")}
-            <div class="tw-reply-target-bar ${targetNpc ? "active" : ""}">
-              <span>正在单独回复：<b>@${targetNpc}</b></span>
-              <button type="button" class="tw-act-btn" data-act="clear-target" data-id="${p.id}" style="color:var(--accent);font-weight:bold;">直接回主帖</button>
+        <div class="tw-mom-card" id="tw-mom-post-${p.id}">
+          ${avatarHtml}
+          <div class="tw-mom-right">
+            <div class="tw-mom-header">
+              <div class="tw-mom-author"><span>${postAuthor}</span>${roleTagHtml}</div>
+              <div style="display:flex;gap:6px;align-items:center;">${delPostBtn}</div>
             </div>
-            <div class="tw-cmt-send">
-              <input id="tw-cin-${p.id}" placeholder="${targetNpc ? `以 ${curAuthor} 回复 @${targetNpc}…` : `以 ${curAuthor} 直接评论主帖…`}">
-              <button type="button" data-act="reply" data-id="${p.id}">${targetNpc ? "回复TA" : "回帖"}</button>
+                        <div class="tw-mom-text">${enforceAddressingRules(p.content)}</div>
+            ${imgCardHtml}
+            <div class="tw-mom-meta-row" style="margin-top:4px;padding-bottom:2px;">
+              <span>${p.location ? `📍 ${enforceAddressingRules(p.location)} · ` : ""}${p.time || "刚刚"}</span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:2px 0 6px;">
+              <button type="button" class="tw-act-btn ${p.liked ? "liked" : ""}" id="tw-like-btn-${p.id}" data-act="like" data-id="${p.id}">♥ 赞(${p.likes || 0})</button>
+              <span style="font-size:11px;color:var(--text-sub);">💬 评论(${p.comments.length})</span>
+            </div>
+            <div class="tw-mom-like-bar" id="tw-like-bar-${p.id}">♥ ${likesNames}</div>
+
+            <div class="tw-cmt-box">
+              ${p.comments.map((c, cIdx) => {
+                const cNick = c.isSelfUser ? uName : pickForumNick(c, pIdx * 5 + cIdx + 1);
+                const cReplyTo = c.replyTo && String(c.replyTo).trim() ? normalizeMomentsRealName(c.replyTo) : "";
+                const headHtml = cReplyTo
+                  ? `<span class="tw-cmt-u" data-act="set-target" data-id="${p.id}" data-npc="${cNick}">${cNick}</span> 回复 <span class="tw-cmt-u">${cReplyTo}</span>：`
+                  : `<span class="tw-cmt-u" data-act="set-target" data-id="${p.id}" data-npc="${cNick}">${cNick}</span>：`;
+                const delCmtBtn = c.isSelfUser ? `<button type="button" class="tw-del-btn" data-act="del-cmt" data-id="${p.id}" data-cidx="${cIdx}">删除</button>` : "";
+                return `<div class="tw-cmt-line"><div>${headHtml}<span>${pickForumText(c)}</span></div><div style="display:flex;gap:4px;align-items:center;">${delCmtBtn}<button type="button" class="tw-reply-npc-btn" data-act="set-target" data-id="${p.id}" data-npc="${cNick}">回复</button></div></div>`;
+              }).join("")}
+              <div class="tw-reply-target-bar ${targetNpc ? "active" : ""}">
+                <span>正在回复：<b>${targetNpc}</b></span>
+                <button type="button" class="tw-act-btn" data-act="clear-target" data-id="${p.id}" style="color:var(--accent);font-weight:bold;">直接评主动态</button>
+              </div>
+              <div class="tw-cmt-send">
+                <input id="tw-cin-${p.id}" placeholder="${targetNpc ? `回复 ${targetNpc}…` : `评论 ${postAuthor} 的动态…`}">
+                <button type="button" data-act="reply" data-id="${p.id}">${targetNpc ? "回复TA" : "评论"}</button>
+              </div>
             </div>
           </div>
         </div>`;
@@ -5543,30 +6140,56 @@ syncAncientWorldToTavernPrompt();
     showModuleSuccessToast("本档已彻底清空");
   });
 
-  targetDoc.getElementById("twSaveForumNickBtn").addEventListener("click", () => {
-    const val = targetDoc.getElementById("twForumNickInput").value.trim();
-    config.forumNickname = val; saveConfig(); updateForumNicknameUI();
-    renderForum(targetDoc.getElementById("twSearch").value);
-    showModuleSuccessToast(val ? `已启用匿名马甲：${val}` : "已恢复默认本名");
+    targetDoc.getElementById("twClearAllMomentsBtn")?.addEventListener("click", () => {
+    state.posts = [];
+    state.momentsNotifications = [];
+    state.replyTargets = {};
+    saveCurrentChatSessionData(false);
+    renderForum();
+    showModuleSuccessToast("已清空所有朋友圈动态");
   });
-  targetDoc.getElementById("twResetForumNickBtn").addEventListener("click", () => {
-    config.forumNickname = ""; targetDoc.getElementById("twForumNickInput").value = "";
-    saveConfig(); updateForumNicknameUI(); renderForum(targetDoc.getElementById("twSearch").value);
-    showModuleSuccessToast("已恢复默认本名");
-  });
-  targetDoc.getElementById("twForumNickInput").addEventListener("input", (e) => { config.forumNickname = e.target.value.trim(); saveConfig(); updateForumNicknameUI(); });
-  targetDoc.getElementById("twForumStyleChips").addEventListener("click", (e) => {
-    const chip = e.target.closest(".tw-chip[data-fstyle]"); if (!chip) return;
-    config.forumSpeakStyle = chip.dataset.fstyle || "lively"; saveConfig(); updateForumNicknameUI();
-  });
-  targetDoc.getElementById("twForumCustomStyleInput").addEventListener("input", (e) => { config.forumCustomStyleText = e.target.value.trim(); saveConfig(); });
 
-    targetDoc.getElementById("twGroupThemeChips")?.addEventListener("click", (e) => {
+
+  // ====== 朋友圈顶部「🔔 消息」通知按钮与点击定位事件 ======
+  targetDoc.getElementById("twToggleMomentsNotifBtn")?.addEventListener("click", () => {
+    state.momentsNotifOpen = !state.momentsNotifOpen;
+    if (state.momentsNotifOpen && Array.isArray(state.momentsNotifications)) {
+      state.momentsNotifications.forEach(n => { n.unread = false; });
+      saveCurrentChatSessionData(false);
+    }
+    renderMomentsNotifBox();
+  });
+  targetDoc.getElementById("twCloseMomentsNotifBtn")?.addEventListener("click", () => {
+    state.momentsNotifOpen = false;
+    renderMomentsNotifBox();
+  });
+  targetDoc.getElementById("twClearMomentsNotifBtn")?.addEventListener("click", () => {
+    state.momentsNotifications = [];
+    saveCurrentChatSessionData(false);
+    renderMomentsNotifBox();
+    showModuleSuccessToast("已清空朋友圈消息通知");
+  });
+  targetDoc.getElementById("twMomentsNotifList")?.addEventListener("click", (e) => {
+    const item = e.target.closest(".tw-mom-notif-item[data-jump-post-id]");
+    if (!item) return;
+    const pid = item.dataset.jumpPostId;
+    const nid = item.dataset.notifId;
+    if (Array.isArray(state.momentsNotifications)) {
+      const found = state.momentsNotifications.find(x => String(x.id) === String(nid));
+      if (found) found.unread = false;
+      saveCurrentChatSessionData(false);
+    }
+    state.momentsNotifOpen = false;
+    renderMomentsNotifBox();
+    scrollToMomentPostById(pid);
+  });
+
+  targetDoc.getElementById("twGroupThemeChips")?.addEventListener("click", (e) => {
     const chip = e.target.closest(".tw-chip[data-gtheme]");
     if (!chip) return;
     config.groupChatTheme = chip.dataset.gtheme || "story_sync";
     state.chatQuoteTarget = null;
-    syncGroupRoomMessages(config.groupChatTheme); // 切换到该主题专属的聊天记录数组
+    syncGroupRoomMessages(config.groupChatTheme);
     saveConfig();
     saveCurrentChatSessionData(false);
     updateGroupThemeUI();
@@ -5624,12 +6247,25 @@ syncAncientWorldToTavernPrompt();
       }
       return;
     }
-    const rBtn = e.target.closest("button[data-dm-recall-idx]");
-    if (rBtn) {
-      const idx = Number(rBtn.dataset.dmRecallIdx), targetMsg = list[idx];
-      if (targetMsg && !targetMsg.type && targetMsg.self) {
-        list[idx] = { type: "recall", selfRecall: true, recallBy: state.userName, originalText: targetMsg.text, text: `${state.userName} 撤回了一条消息` };
-        saveCurrentChatSessionData(false); renderDmSection();
+    const delCatchBtn = e.target.closest("button[data-dm-del-catch-idx]");
+    if (delCatchBtn) {
+      const idx = Number(delCatchBtn.dataset.dmDelCatchIdx);
+      const targetMsg = list[idx];
+      if (targetMsg) {
+        if (targetMsg.catchGroupId) {
+          state.dmHistories[npcId] = list.filter(item => item.catchGroupId !== targetMsg.catchGroupId);
+        } else {
+          if (targetMsg.type === "system" && list[idx + 1] && !list[idx + 1].self) {
+            list.splice(idx, 2);
+          } else if (!targetMsg.type && idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")) {
+            list.splice(idx - 1, 2);
+          } else {
+            list.splice(idx, 1);
+          }
+        }
+        saveCurrentChatSessionData(false);
+        renderDmSection();
+        showModuleSuccessToast("已删除抓包记录，后续不再延续该话题");
       }
       return;
     }
@@ -5759,7 +6395,7 @@ syncAncientWorldToTavernPrompt();
     }
     const tip = targetDoc.getElementById("twApiTestResult"); tip.classList.add("show"); tip.textContent = "测试中…";
     try {
-      const r = await callAI("请用一句话以大景内侍口吻向陛下请安，自称奴婢。", "API连接测试");
+      const r = await callAI("请用一句话以大景内侍口吻向圣上请安，自称奴婢。", "API连接测试");
       tip.textContent = `连接成功：“${cleanPureText(r).slice(0, 35)}”`;
     } catch (e) { tip.textContent = `连接失败：${e.message}`; }
   });
@@ -5806,9 +6442,8 @@ syncAncientWorldToTavernPrompt();
   targetDoc.getElementById("twRebuildFullPlotBtn").addEventListener("click", () => rebuildFullLongTimeline(false));
   targetDoc.getElementById("twRefreshActionsBtn").addEventListener("click", generateStoryPlansOnly);
   targetDoc.getElementById("twRefreshWorldBtn").addEventListener("click", (e) => refreshWorldOnly(e, false));
-  targetDoc.getElementById("twRefreshForumBtn").addEventListener("click", (e) => refreshForumOnly(e, false));
+  targetDoc.getElementById("twRefreshForumBtn").addEventListener("click", (e) => refreshForumOnly(e, false, false));
 
-     // 1. 绑定剧情选择芯片点击（点预设填词，点“✍️ 自定义”清空输入框并聚焦光标，绝不出现 __CUSTOM__）
   rootEl.querySelectorAll("#twStoryPlanChips .tw-chip").forEach(c => {
     c.addEventListener("click", (e) => {
       e.preventDefault();
@@ -5826,21 +6461,6 @@ syncAncientWorldToTavernPrompt();
       }
     });
   });
-
-  // 2. 绑定剧情选择右上角「手动刷新」按钮
-  targetDoc.getElementById("twRefreshActionsBtn")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const btn = e.currentTarget;
-    if (btn) {
-      btn.disabled = false;
-      btn.classList.remove("disabled-gray");
-    }
-    if (state.refreshingModules) state.refreshingModules.actions = false;
-    generateStoryPlansOnly();
-  });
-
-
 
   renderCurrentMemorial();
   targetDoc.getElementById("twNextMemorialBtn").addEventListener("click", () => { curMemorialIdx = (curMemorialIdx + 1) % PRESET_MEMORIALS.length; renderCurrentMemorial(); });
@@ -5865,35 +6485,17 @@ syncAncientWorldToTavernPrompt();
     const val = targetDoc.getElementById("twMemorialCustomInput").value.trim(); if (!val) return;
     const btn = targetDoc.getElementById("twSubmitMemorialBtn");
     const box = targetDoc.getElementById("twMemorialReaction"), m = PRESET_MEMORIALS[curMemorialIdx % PRESET_MEMORIALS.length];
-    btn.disabled = true; btn.textContent = "批阅中…"; box.textContent = "圣人正在审阅你的朱批…";
+    btn.disabled = true; btn.textContent = "批阅中…"; box.textContent = "圣上正在审阅你的朱批…";
     try {
       const resp = await callAI(`甘露殿内，${state.userName} 在 ${m.author} 呈递的奏折 ${m.title} 上提笔写下朱批：“${val}”。请写一段 120 字左右萧承稷看到这行朱批后的反应、神态动作，以及他亲手在旁边添上的一句朱批与对 ${state.userName} 说的话（萧承稷必自称“朕”，严禁自称“孤”）。`, "奏折朱批点评");
       box.textContent = cleanPureText(resp);
-      showModuleSuccessToast("圣人已批阅你的朱批");
+      showModuleSuccessToast("圣上已批阅你的朱批");
     } catch (e) {
       box.textContent = `萧承稷垂眸扫过奏折尾端那行朱砂小字，修长手指停在墨玉扳指上，足足沉默了三息。他提笔在旁边添了一道朱批：“准，依此钦行。”随后随手将折子合上丢入准奏铜匣，冷淡开口道：“既已盖了朕的宝印，便按批的办。若是明日门下省闹起来，朕替你兜着。”`;
     } finally {
       btn.disabled = false; btn.textContent = "朱批用印";
     }
   });
-
-  initGomoku();
-  targetDoc.getElementById("twRestartGomokuBtn").addEventListener("click", initGomoku);
-  targetDoc.getElementById("twGomokuBoard").addEventListener("click", (e) => {
-    if (gomokuOver) return;
-    const cell = e.target.closest(".tw-gomoku-cell"); if (!cell) return;
-    const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
-    if (gomokuBoard[r][c]) return;
-    gomokuBoard[r][c] = 1; renderGomokuBoard();
-    if (checkGomokuWin(r, c, 1)) {
-      gomokuOver = true;
-      targetDoc.getElementById("twGomokuQuote").textContent = XIAO_LINES.lose;
-      targetDoc.getElementById("twGomokuStatus").textContent = `对局结束：${state.userName} 获胜！`;
-      return;
-    }
-    setTimeout(xiaoMoveGomoku, 200);
-  });
-
   targetDoc.getElementById("twChatroomBox").addEventListener("click", (e) => {
     const qBtn = e.target.closest("button[data-chat-quote-idx]");
     if (qBtn) {
@@ -5910,15 +6512,6 @@ syncAncientWorldToTavernPrompt();
       const idx = Number(pBtn.dataset.chatPeekIdx), targetMsg = state.groupMessages[idx];
       if (targetMsg && targetMsg.type === "recall") {
         targetMsg.showRecalled = !targetMsg.showRecalled;
-        saveCurrentChatSessionData(false); renderChatroom();
-      }
-      return;
-    }
-    const rBtn = e.target.closest("button[data-chat-recall-idx]");
-    if (rBtn) {
-      const idx = Number(rBtn.dataset.chatRecallIdx), targetMsg = state.groupMessages[idx];
-      if (targetMsg && !targetMsg.type && targetMsg.self) {
-        state.groupMessages[idx] = { type: "recall", selfRecall: true, recallBy: state.userName, originalText: targetMsg.text, text: `${state.userName} 撤回了一条消息` };
         saveCurrentChatSessionData(false); renderChatroom();
       }
       return;
@@ -5981,7 +6574,15 @@ syncAncientWorldToTavernPrompt();
 
       let targetDirective = "";
       if (hasRecentUserMsg && lastNonSys) {
-        const mentionedList = (lastNonSys.text.match(/@([\u4e00-\u9fa5A-Za-z0-9_·（）：:]+)/g) || []).map(s => s.slice(1));
+               const knownAtPool = [
+          "全体成员",
+          ...Object.keys(NPC_ROLE_LOOKUP || {}),
+          ...(Array.isArray(state.dmNpcOptions) ? state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName) : [])
+        ].filter(Boolean);
+        const sortedAtPool = [...new Set(knownAtPool)].sort((a, b) => b.length - a.length);
+        const atReg = new RegExp(`@(?:(${sortedAtPool.map(n => escapeRegExp(n)).join("|")})|([\\u4e00-\\u9fa5]{2,3})(?=\\s|$|[，。！？、：,:!?.]))`, "g");
+        const mentionedList = [...lastNonSys.text.matchAll(atReg)].map(m => m[1] || m[2]).filter(Boolean);
+
         if (lastNonSys.quote && lastNonSys.quote.sender) {
           targetDirective = `\n【🎯 重点回复指令】：${state.userName} 刚刚专门【引用回复】了「${lastNonSys.quote.sender}」说的“${lastNonSys.quote.text}”，并说：“${lastNonSys.text}”！请务必让「${lastNonSys.quote.sender}」第一个出来直接针对这句话作出回应（并在返回的 JSON 中带上 "quote": {"sender": "${state.userName}", "text": "${lastNonSys.text}"}），其他群友再顺着话头接话！`;
         } else if (mentionedList.length > 0) {
@@ -5998,12 +6599,48 @@ syncAncientWorldToTavernPrompt();
       const relCtx = getRelationshipAndFamiliarityContext();
       const themeInfo = getGroupThemePromptBlock(hasRecentUserMsg, state.groupLockedTheme, state.groupLockedCustomText);
 
-      const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${targetDirective}\n请模拟真实鲜活的太微宫微信群聊，让 4~6 位不同性格的 NPC 紧接上面的对话与当前主题【${themeInfo.name}】热聊起来！\n- 若刚刚 ${state.userName} 引用或 @了某人，被引用/被 @的人必须正面回应 ${state.userName}，同时群友之间也会互相 @对方 接话抬杠；若 ${state.userName} 没说话且非女主中心主题，大家就聊自己的事！\n- 中途穿插 1 条符合角色性格与动作的花样进群提示（{"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"}），以及 1 条 {"type": "narration", "text": "..."} 现场趣味动作神态旁白！\n- 如果某个NPC说了失言、害羞或嘴硬的话，可随机给其中 1 条消息设置 "recall": true。严禁代替 ${state.userName} 发言！\n输出 ${msgCount} 项 JSON 数组（普通发言格式为 {"sender": "姓名（后妃带位分）", "text": "简短口语化消息（可含@某人）", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}）：`;
-      const resp = await callAI(prompt, "太微群聊回复");
+      const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${targetDirective}\n请模拟真实鲜活的太微宫群聊，让 4~6 位不同性格的 NPC 紧接上面的对话与当前主题【${themeInfo.name}】热聊起来！\n- 中途穿插 1 条花样进群提示（{"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"}），以及 1 条 {"type": "narration", "text": "..."} 现场趣味动作神态旁白！\n- 可随机给其中 1 条消息设置 "recall": true。严禁代替 ${state.userName} 发言！\n输出 ${msgCount} 项 JSON 数组（普通发言格式为 {"sender": "姓名", "text": "简短口语化消息（可含@某人）", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}）：`;
+            const resp = await callAI(prompt, "太微群聊回复");
       state.chatroomTyping = false;
       renderChatroom();
-      const m = String(resp).match(/\[[\s\S]*\]/);
-      if (m) await appendChatMessagesWithDelay(JSON.parse(m[0]));
+
+      // 精准锁定 JSON 数组首尾 [ { ... } ]，避开外部无关方括号
+      const cleanJsonBlock = String(resp || "").replace(/```json|```/gi, "").trim();
+      const m = cleanJsonBlock.match(/\[\s*\{[\s\S]*\}\s*\]/);
+      if (m) {
+        let groupArr = [];
+        try {
+          groupArr = JSON.parse(m[0]);
+        } catch (err) {
+          try {
+            // 修复 AI 偶发在 JSON 内部夹带的未转义换行符后再解析
+            const fixedStr = m[0].replace(/\r?\n/g, " ");
+            groupArr = JSON.parse(fixedStr);
+          } catch (err2) {
+            // 终极安全逐条提取：严格在引号+逗号/花括号边界截断，绝不吞入 ", "quote": {
+            const objList = m[0].match(/\{(?:[^{}]|\{[^{}]*\})*\}/g) || [];
+            groupArr = objList.map(rawObj => {
+              const senderM = rawObj.match(/"sender"\s*:\s*"([^"]*)"/);
+              const typeM = rawObj.match(/"type"\s*:\s*"([^"]*)"/);
+              const textM = rawObj.match(/"text"\s*:\s*"(.*?)"(?=\s*,\s*"(?:quote|recall|sender|type)"|\s*\})/);
+              const recallM = rawObj.match(/"recall"\s*:\s*(true|false)/);
+              let quoteObj = null;
+              const quoteBlockM = rawObj.match(/"quote"\s*:\s*\{\s*"sender"\s*:\s*"([^"]*)"\s*,\s*"text"\s*:\s*"([^"]*)"\s*\}/);
+              if (quoteBlockM && quoteBlockM[1] && quoteBlockM[2]) {
+                quoteObj = { sender: quoteBlockM[1], text: quoteBlockM[2] };
+              }
+              return {
+                sender: senderM ? senderM[1] : "",
+                type: typeM ? typeM[1] : "",
+                text: textM ? textM[1] : "",
+                quote: quoteObj,
+                recall: recallM ? recallM[1] === "true" : false
+              };
+            }).filter(x => x.text);
+          }
+        }
+        if (groupArr.length) await appendChatMessagesWithDelay(groupArr);
+      }
     } catch (e) {}
     finally {
       state.chatroomTyping = false;
@@ -6012,9 +6649,10 @@ syncAncientWorldToTavernPrompt();
     }
   }
 
+
+
+
   async function executeGroupChatTopicRefresh() {
-    const topicBtn = targetDoc.getElementById("twRandomChatTopicBtn");
-    if (topicBtn) { topicBtn.disabled = true; topicBtn.textContent = "刷新中…"; }
     const targetThemeKey = config.groupChatTheme || "story_sync";
     const targetCustomTxt = (config.groupChatCustomThemeText || "").trim();
     state.groupLockedTheme = targetThemeKey;
@@ -6031,7 +6669,7 @@ syncAncientWorldToTavernPrompt();
       const msgCount = 8;
       const relCtx = getRelationshipAndFamiliarityContext();
       const allRosterNames = state.dmNpcOptions.map(x => x.name).join("、");
-      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}\n当前群成员池共有：${allRosterNames}。\n请根据当前主题【${themeInfo.name}】的氛围，从上述成员池中随机挑选 5~7 位最贴合该话题的不同人物，严格围绕当前主题开启新话题斗嘴、八卦或插科打诨！\n- 群友之间自然使用 @对方 互相吐槽或接话；\n- 中途穿插 1 条带角色特色动作神态的花样进群提示（{"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"}），以及 1~2 条 {"type": "narration", "text": "..."} 现场动作或环境小旁白；\n- 可随机给某 1 条失言或嘴硬的消息设置 "recall": true。严禁代替 ${state.userName} 发言！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名（后妃带位分）", "text": "简短口语化消息6至26字", "recall": false}）：`;
+      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}\n当前群成员池共有：${allRosterNames}。\n请根据当前主题【${themeInfo.name}】的氛围，从上述成员池中随机挑选 5~7 位最贴合该话题的不同人物，严格围绕当前主题开启新话题斗嘴、八卦或插科打诨！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名", "text": "简短口语化消息6至26字", "recall": false}）：`;
       const resp = await callAI(prompt, `太微群聊·${themeInfo.name}`);
       state.chatroomTyping = false;
       renderChatroom();
@@ -6041,15 +6679,8 @@ syncAncientWorldToTavernPrompt();
     finally {
       state.chatroomTyping = false;
       renderChatroom();
-      if (topicBtn) { topicBtn.disabled = false; topicBtn.textContent = "刷新群聊"; }
     }
   }
-
-    async function triggerAiNpcRandomTopic() {
-    syncGroupRoomMessages();
-    await executeGroupChatTopicRefresh();
-  }
-
 
   targetDoc.getElementById("twCancelThemeSwitchBtn")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -6079,11 +6710,10 @@ syncAncientWorldToTavernPrompt();
   targetDoc.getElementById("twChatroomInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); targetDoc.getElementById("twChatroomSendBtn").click(); }
   });
-    targetDoc.getElementById("twClearChatroomBtn").addEventListener("click", () => {
+  targetDoc.getElementById("twClearChatroomBtn").addEventListener("click", () => {
     const curKey = config.groupChatTheme || "story_sync";
     const curThemeName = getThemeDisplayNameByKey(curKey, config.groupChatCustomThemeText);
     if (!state.groupHistories || typeof state.groupHistories !== "object") state.groupHistories = {};
-    // ✅ 只清空当前所在主题房间的消息！其他主题房间的聊天记录完好保留！
     state.groupHistories[curKey] = [];
     state.groupMessages = state.groupHistories[curKey];
     state.chatQuoteTarget = null;
@@ -6092,12 +6722,15 @@ syncAncientWorldToTavernPrompt();
     showModuleSuccessToast(`已清空【${curThemeName}】对话框消息`);
   });
 
-
+  // ====== 朋友圈列表点击交互（点赞局部无感更新不闪烁、删除、点名回复某位 NPC、直接评论主动态） ======
   targetDoc.getElementById("twForumList").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-act]"); if (!btn) return;
+    const actEl = e.target.closest("[data-act]");
+    if (!actEl) return;
     e.stopPropagation();
-    const act = btn.dataset.act, id = Number(btn.dataset.id), post = state.posts.find(p => p.id === id);
+    const act = actEl.dataset.act, id = Number(actEl.dataset.id), post = state.posts.find(p => p.id === id);
     if (!post) return;
+    const uName = state.userName || detectCurrentUserName();
+
     if (act === "del-post") {
       state.posts = state.posts.filter(p => p.id !== id);
       delete state.replyTargets[id];
@@ -6106,7 +6739,7 @@ syncAncientWorldToTavernPrompt();
       return;
     }
     if (act === "del-cmt") {
-      const cidx = Number(btn.dataset.cidx);
+      const cidx = Number(actEl.dataset.cidx);
       if (Array.isArray(post.comments) && cidx >= 0 && cidx < post.comments.length) {
         post.comments.splice(cidx, 1);
         saveCurrentChatSessionData(false);
@@ -6114,11 +6747,31 @@ syncAncientWorldToTavernPrompt();
       }
       return;
     }
+    // ✅ 点赞零闪烁：仅局部修改按钮与点赞名单 DOM，绝不重绘整个列表！
     if (act === "like") {
-      post.liked = !post.liked; post.likes += post.liked ? 1 : -1;
-      saveCurrentChatSessionData(false); renderForum(targetDoc.getElementById("twSearch").value);
+      post.liked = !post.liked;
+      if (!Array.isArray(post.likesUsers)) post.likesUsers = [];
+      if (post.liked) {
+        if (!post.likesUsers.includes(uName)) post.likesUsers.unshift(uName);
+        post.likes = (post.likes || 0) + 1;
+      } else {
+        post.likesUsers = post.likesUsers.filter(x => x !== uName);
+        post.likes = Math.max(0, (post.likes || 1) - 1);
+      }
+      saveCurrentChatSessionData(false);
+      const likeBtnEl = targetDoc.getElementById(`tw-like-btn-${post.id}`);
+      const likeBarEl = targetDoc.getElementById(`tw-like-bar-${post.id}`);
+      if (likeBtnEl) {
+        likeBtnEl.classList.toggle("liked", post.liked);
+        likeBtnEl.textContent = `♥ 赞(${post.likes || 0})`;
+      }
+      if (likeBarEl) {
+        const likesNames = post.likesUsers.length ? post.likesUsers.join("、") : `已有 ${post.likes || 0} 人赞过`;
+        likeBarEl.textContent = `♥ ${likesNames}`;
+      }
+      return;
     } else if (act === "set-target") {
-      state.replyTargets[id] = btn.dataset.npc || "";
+      state.replyTargets[id] = actEl.dataset.npc || "";
       renderForum(targetDoc.getElementById("twSearch").value);
       targetDoc.getElementById(`tw-cin-${id}`)?.focus();
     } else if (act === "clear-target") {
@@ -6126,9 +6779,15 @@ syncAncientWorldToTavernPrompt();
       renderForum(targetDoc.getElementById("twSearch").value);
       targetDoc.getElementById(`tw-cin-${id}`)?.focus();
     } else if (act === "reply") {
-      const inp = targetDoc.getElementById(`tw-cin-${id}`), val = inp ? inp.value.trim() : ""; if (!val) return;
-      const tNpc = state.replyTargets[id] || "", authorName = getForumUserAuthor();
-      post.comments.push({ isSelfUser: true, nick: authorName, user: authorName, text: enforceAddressingRules(tNpc ? `回复 @${tNpc}：${val}` : val, true) });
+      const inp = targetDoc.getElementById(`tw-cin-${id}`), val = inp ? inp.value.trim() : "";
+      if (!val) return;
+      const tNpc = state.replyTargets[id] || "";
+      post.comments.push({
+        isSelfUser: true,
+        user: uName,
+        replyTo: tNpc,
+        text: enforceAddressingRules(val)
+      });
       delete state.replyTargets[id];
       saveCurrentChatSessionData(false);
       renderForum(targetDoc.getElementById("twSearch").value);
@@ -6136,27 +6795,138 @@ syncAncientWorldToTavernPrompt();
     }
   });
 
-  targetDoc.getElementById("twSendPost").addEventListener("click", (e) => {
+  // ====== User 发布新朋友圈动态（发布后自动唤起熟人点赞与回复，并推送通知） ======
+  // ====== 全局托管：1. 展开/收起发朋友圈面板(含状态灯同步) + 2. 收起键 + 3. 点击发布 ======
+  function syncMomentPubBtnState(isOpen) {
+    const pubBtns = rootEl.querySelectorAll("#twTogglePublishBtn, #twOpenPublishMomentBtn, #twBtnOpenMomentPub, [data-act='open-pub']");
+    pubBtns.forEach(b => {
+      b.classList.toggle("active", isOpen);
+      b.classList.toggle("on", isOpen);
+      if (!isOpen) b.blur();
+    });
+    rootEl.querySelectorAll("#tw-page-forum button").forEach(b => {
+      if (/发朋友圈|发留影|写留影/.test(b.textContent) && b.id !== "twSendPost") {
+        b.classList.toggle("active", isOpen);
+        b.classList.toggle("on", isOpen);
+        if (!isOpen) b.blur();
+      }
+    });
+  }
+
+  rootEl.addEventListener("click", (e) => {
+    const clickedBtn = e.target.closest("#tw-page-forum button");
+
+    // ① 点击面板内的「收起 / 取消 / ✕」按钮：立即关闭面板并熄灭顶部按钮高亮
+    const closePubBtn = e.target.closest("#twClosePublishBtn, #twClosePublishMomentBtn, #twCancelPublishBtn, [data-act='close-pub']");
+    if (closePubBtn || (clickedBtn && /收起|取消|关闭|✕/.test(clickedBtn.textContent) && clickedBtn.closest("#twPublishMomentBox"))) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pubBox = targetDoc.getElementById("twPublishMomentBox");
+      if (pubBox) pubBox.style.display = "none";
+      syncMomentPubBtnState(false);
+      return;
+    }
+
+    // ② 点击顶部「发朋友圈 / 留影」按钮：切换展开/收起，并同步点亮或熄灭按钮
+    const togglePubBtn = e.target.closest("#twTogglePublishBtn, #twOpenPublishMomentBtn, #twBtnOpenMomentPub, [data-act='open-pub']");
+    if (togglePubBtn || (clickedBtn && /发朋友圈|发留影|留影|发布动态/.test(clickedBtn.textContent) && clickedBtn.id !== "twSendPost" && !clickedBtn.closest("#twPublishMomentBox"))) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pubBox = targetDoc.getElementById("twPublishMomentBox");
+      if (pubBox) {
+        const isHidden = pubBox.style.display === "none" || getComputedStyle(pubBox).display === "none";
+        pubBox.style.display = isHidden ? "block" : "none";
+        syncMomentPubBtnState(isHidden);
+        if (isHidden) targetDoc.getElementById("twNewBody")?.focus();
+      }
+      return;
+    }
+
+      // ③ 点击面板内的「发布（#twSendPost）」按钮：提交朋友圈、收起面板并熄灭顶部按钮高亮
+    const sendBtn = e.target.closest("#twSendPost");
+    if (!sendBtn) return;
+    e.preventDefault();
     e.stopPropagation();
-    const tEl = targetDoc.getElementById("twNewTitle"), bEl = targetDoc.getElementById("twNewBody");
-    if (!tEl.value.trim() || !bEl.value.trim()) return;
-    const authorName = getForumUserAuthor();
-    const np = {
-      id: Date.now(), isSelfUser: true, author: authorName, nick: authorName, time: "刚刚",
-      title: enforceAddressingRules(tEl.value.trim(), true),
-      content: enforceAddressingRules(bEl.value.trim(), true),
-      tags: ["新帖"], likes: 1, liked: true, comments: []
+
+    const bEl = targetDoc.getElementById("twNewBody");
+    const imgEl = targetDoc.getElementById("twNewImgDesc");
+    const bodyVal = bEl ? bEl.value.trim() : "";
+    const imgVal = imgEl ? imgEl.value.trim() : "";
+    if (!bodyVal && !imgVal) {
+      showModuleSuccessToast("请写下朋友圈文字或留影画面描述");
+      return;
+    }
+
+    const uName = state.userName || detectCurrentUserName();
+
+    // 全自动推断女主自己当前所在的真实位置（无需手动填，不盲目绑定萧承稷位置）
+    const detectUserAutoLocation = () => {
+      const { latestRoundText, lastSceneEnding } = getFullStoryContext();
+      const uId = String(state.userIdentity || "");
+      const { isWifeRoute, isDancerRoute, isFolkGirlRoute } = detectActiveStoryBranchAndWorldbook();
+
+      // 1. 优先从最新一轮属于女主所在的段落里提取她当前真正在的场景地名
+      const placeReg = /(芳林殿|承香殿|玉照宫|淑景殿|凝华殿|听竹轩|流霞阁|揽月阁|翠微居|秋水居|甘露殿|延英殿|紫宸殿|宣政殿|蓬莱殿|清思殿|太液池|御花园|北苑|掖庭局|暴室|尚食局|尚衣局|尚药局|栖梧院|正心斋|裴府|听雨楼|平康坊|醉仙楼|胡月酒肆|百味斋|济世堂|兰亭书局|曲江池|大慈恩寺|西市|东市|忘机观)/g;
+      const roundSentences = String(latestRoundText || lastSceneEnding || "").split(/[。！？\n]/);
+      const userSentences = roundSentences.filter(s => s.includes(uName) || s.includes("你") || s.includes("她"));
+      const targetText = userSentences.length ? userSentences.join("。") : String(lastSceneEnding || "");
+      const matches = targetText.match(placeReg);
+
+      if (matches && matches.length) {
+        const p = matches[matches.length - 1];
+        if (/(栖梧院|正心斋|裴府)/.test(p)) return p === "裴府" ? "光德坊·裴府" : `裴府·${p}`;
+        if (p === "听雨楼") return "平康坊·听雨楼";
+        if (/(殿|宫|轩|阁|居|局|池|苑|暴室|御花园)/.test(p)) return `太微宫·${p}`;
+        return `长安·${p}`;
+      }
+
+      // 2. 若正剧段落没直接点出具体宫室名，则自动按女主身份/分线匹配专属居所
+      if (isWifeRoute) return "裴府·栖梧院";
+      if (isDancerRoute) return "平康坊·听雨楼";
+      if (isFolkGirlRoute) return "长安·自家小院";
+      if (uId.includes("掖庭") || uId.includes("罪奴") || uId.includes("粗使")) return "太微宫·掖庭局";
+      if (uId.includes("芳林") || /(妃|嫔|昭仪|修仪|婕妤|美人|才人|宝林|选侍)/.test(uId)) return "太微宫·芳林殿";
+      if (uId.includes("宫女")) return "太微宫·甘露殿";
+      return state.location !== "未同步" ? state.location : "太微宫";
     };
+
+    const np = {
+      id: Date.now(),
+      isSelfUser: true,
+      author: uName,
+      location: detectUserAutoLocation(),
+      time: state.time !== "未同步" ? state.time : "刚刚",
+      content: enforceAddressingRules(bodyVal || "分享了一幅留影画卷"),
+      imageDesc: imgVal ? enforceAddressingRules(imgVal) : "",
+      likesUsers: [uName],
+      likes: 1,
+      liked: true,
+      comments: []
+    };
+
+    if (!Array.isArray(state.posts)) state.posts = [];
     state.posts.unshift(np);
-    tEl.value = ""; bEl.value = "";
-    saveCurrentChatSessionData(false); renderForum();
-    triggerNpcCommentReply(np, np.content, "", true);
+    if (bEl) bEl.value = "";
+    if (imgEl) imgEl.value = "";
+
+    const pubBox = targetDoc.getElementById("twPublishMomentBox");
+    if (pubBox) pubBox.style.display = "none";
+    syncMomentPubBtnState(false);
+
+    saveCurrentChatSessionData(false);
+    const searchEl = targetDoc.getElementById("twSearch");
+    renderForum(searchEl ? searchEl.value : "");
+    showModuleSuccessToast("✨ 朋友圈已发布，正唤起众人围观…");
+    triggerNpcCommentReply(np, `${np.content}${np.imageDesc ? ` [附图：${np.imageDesc}]` : ""}`, "", true);
   });
+
+
 
   targetDoc.getElementById("twSearch").addEventListener("input", (e) => renderForum(e.target.value));
 
   targetDoc.getElementById("tw-page-actions").addEventListener("click", (e) => {
-    const card = e.target.closest(".tw-act-card"); if (!card) return;
+    const card = e.target.closest(".tw-act-card[data-plan-idx]");
+    if (!card) return;
     const idx = Number(card.dataset.planIdx), plan = state.storyPlans[idx];
     if (plan) fillUserChatInput(plan.prompt || plan.desc || plan.title);
   });
@@ -6169,7 +6939,7 @@ syncAncientWorldToTavernPrompt();
     try {
       const { lastSceneEnding } = getFullStoryContext();
       const userPersona = getUserPersonaContext();
-      const resp = await callAI(`为大景皇帝萧承稷与 ${state.userName} 写一篇 500 字左右、分 3~4 个自然段的古风番外小剧场。\n当前好感度：${state.affection}，阶段：${state.stage}。\n${state.userName}人设参考：${userPersona || "结合近期剧情"}\n当前剧情背景：${lastSceneEnding || "太微宫日常"}。\n主题：${st || "紧接当前剧情的私下互动与护短"}。\n要求：第一行可写一个简短四至八字古风剧场名（用《》包裹），随后分段写正文；直接自然称呼 ${state.userName}，萧承稷必自称“朕”或“我”（严禁自称“孤”）。`, "番外小剧场生成");
+      const resp = await callAI(`为大景圣上萧承稷与 ${state.userName} 写一篇 500 字左右、分 3~4 个自然段的古风番外小剧场。\n当前好感度：${state.affection}，阶段：${state.stage}。\n${state.userName}人设参考：${userPersona || "结合近期剧情"}\n当前剧情背景：${lastSceneEnding || "太微宫日常"}。\n主题：${st || "紧接当前剧情的私下互动与护短"}。\n要求：第一行可写一个简短四至八字古风剧场名（用《》包裹），随后分段写正文；直接自然称呼 ${state.userName}，萧承稷必自称“朕”或“我”（严禁自称“孤”）。`, "番外小剧场生成");
       let cleaned = cleanPureText(resp);
       let extractedTitle = st || "太微宫 · 浮生秘戏";
       const titleMatch = cleaned.match(/^《([^》]{2,18})》\s*\n+/);
@@ -6204,86 +6974,24 @@ syncAncientWorldToTavernPrompt();
     const tEvents = targetWin.tavern_events || window.tavern_events;
     if (typeof evOn === "function" && tEvents) {
       if (tEvents.MESSAGE_RECEIVED) evOn(tEvents.MESSAGE_RECEIVED, () => setTimeout(() => syncFromWorldbookAndChat(true), 900));
-           if (tEvents.CHAT_CHANGED) evOn(tEvents.CHAT_CHANGED, () => setTimeout(() => {
+            if (tEvents.CHAT_CHANGED) evOn(tEvents.CHAT_CHANGED, () => setTimeout(() => {
+        loadGlobalConfig();
+        syncSettingsUI();
         const curCid = getCurrentChatFileId();
         if (curCid !== "default_chat") {
           state.boundChatId = curCid;
           const nextKey = getActiveVaultKey();
           const nextData = readFromTavernBackend(nextKey);
-          explicitClearCurrentArchive(); // 切换聊天文件时先彻底洗净上一档内存
+          explicitClearCurrentArchive();
           if (nextData && hasSubstantialData(nextData)) {
             applyParsedPayloadToState(nextData);
           }
           syncFromWorldbookAndChat(false);
-  // ✅ 终极全局委托：同时接管【剧情选择·手动刷新按钮】、【剧情选择芯片】与【默契挑战芯片】
-  rootEl.addEventListener("click", (e) => {
-    // 0. 点击剧情选择右上角的「手动刷新」按钮（强制解锁并立即触发生成！）
-    const refreshActBtn = e.target.closest("#twRefreshActionsBtn");
-    if (refreshActBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      refreshActBtn.disabled = false;
-      refreshActBtn.classList.remove("disabled-gray");
-      if (state.refreshingModules) state.refreshingModules.actions = false;
-      generateStoryPlansOnly();
-      return;
-    }
-
-    // 1. 剧情选择页面的主题芯片点击（输入框常驻显示，点预设自动填词，点“✍️ 自定义”清空并聚焦光标）
-    const planChip = e.target.closest("#twStoryPlanChips .tw-chip");
-    if (planChip) {
-      e.preventDefault();
-      e.stopPropagation();
-      rootEl.querySelectorAll("#twStoryPlanChips .tw-chip").forEach(c => c.classList.remove("active"));
-      planChip.classList.add("active");
-      const inp = targetDoc.getElementById("twStoryCustomIdea");
-      if (inp) {
-        inp.style.display = "block"; // 永远保持显示，绝不消失！
-        const ideaVal = planChip.getAttribute("data-idea") || "";
-        if (ideaVal === "__CUSTOM__") {
-          inp.value = "";
-          inp.placeholder = "请在此输入你自定义的剧情走向，随后点右上角「手动刷新」……";
-          inp.focus();
-        } else {
-          inp.value = ideaVal;
-        }
-      }
-      return;
-    }
-
-    // 2. 默契挑战页面的主题芯片点击
-    const tacitChip = e.target.closest("#twTacitTopicChips .tw-chip");
-    if (tacitChip) {
-      e.preventDefault();
-      e.stopPropagation();
-      rootEl.querySelectorAll("#twTacitTopicChips .tw-chip").forEach(c => c.classList.remove("active"));
-      tacitChip.classList.add("active");
-      const wrap = targetDoc.getElementById("twTacitCustomTopicWrap");
-      const inp = targetDoc.getElementById("twTacitCustomTopic");
-      const topicVal = tacitChip.getAttribute("data-ttopic") || "";
-      if (topicVal === "__CUSTOM__") {
-        if (wrap) wrap.style.display = "block";
-        if (inp) {
-          inp.style.display = "block";
-          inp.value = "";
-          inp.focus();
-        }
-      } else {
-        state.tacitTopic = topicVal || "日常小习惯与起居怪癖";
-        if (wrap) wrap.style.display = "none";
-        if (inp) {
-          inp.style.display = "none";
-          inp.value = "";
-        }
-      }
-      return;
-    }
-  });
-
-
+          syncSettingsUI();
           renderAll();
         }
       }, 300));
+
 
       if (tEvents.MESSAGE_DELETED) evOn(tEvents.MESSAGE_DELETED, () => setTimeout(() => {
         pruneDeletedRoundsAndRestoreSnapshot();
@@ -6321,6 +7029,1027 @@ syncAncientWorldToTavernPrompt();
       if (loadChatSessionData(false)) renderAll();
     }
   }, 1200);
+// ============================================================================
+  // 【共听丝竹 · 与萧承稷一起听歌】v7 纯网易云 + 随存档持久化(防切出/重启重置)
+  // ============================================================================
+  (function initTaiweiMusicModule() {
+    const QJ_NCM = "https://163api.qijieya.cn";
+    const QJ_NEW = "https://musicapi.qijieya.cn/meting/";
+    const QJ_OLD = "https://api.qijieya.cn/meting/";
+    const INJA_M = "https://api.injahow.cn/meting/";
+    const LIII_M = "https://met.liiiu.cn/meting/api";
+    const TH_API = "https://music-dl.sayqz.com/api/";
+    const VK_V2 = "https://api.vkeys.cn/v2/music";
+    const LY_V2 = "https://luoyue-api-cf.vincentzyu233.cn/v2/music";
+    const LZ_WY = "https://www.hhlqilongzhu.cn/api/dg_wyymusic.php";
+    const GD_API = "https://music-api.gdstudio.xyz/api.php";
+    const LRC_API = "https://lrclib.net/api/search";
+
+    const ARCHIVE_KEY_PRE = "tw_palace_music_archive_v39_";
+    const PL_KEY = "tw_palace_music_playlist_v39";
+    const CHAT_PRE = "tw_palace_music_chat_v39_";
+    const DEF_COV = SPECIAL_NPC_AVATARS["萧承稷"] || DEFAULT_THEME_WALLPAPER_URL;
+
+    const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmt = (sec) => { const s = Math.max(0, Math.floor(+sec || 0)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+
+    async function fJson(u, ms = 5400) {
+      const c = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = c ? setTimeout(() => c.abort(), ms) : null;
+      try { const r = await fetch(u, c ? { signal: c.signal } : undefined); if (!r.ok) throw new Error(r.status); return await r.json(); }
+      finally { if (t) clearTimeout(t); }
+    }
+    async function fText(u, ms = 4800) {
+      const c = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = c ? setTimeout(() => c.abort(), ms) : null;
+      try { const r = await fetch(u, c ? { signal: c.signal } : undefined); if (!r.ok) throw new Error(r.status); return await r.text(); }
+      finally { if (t) clearTimeout(t); }
+    }
+
+    let saveMusicBeforeUnload = () => {};
+    function stopMusic() {
+      try {
+        saveMusicBeforeUnload();
+        if (targetWin.__twMusicTick) { clearInterval(targetWin.__twMusicTick); targetWin.__twMusicTick = null; }
+        if (targetWin.__twMusicAudio) { targetWin.__twMusicAudio.pause(); targetWin.__twMusicAudio.src = ""; targetWin.__twMusicAudio = null; }
+        const fb = targetDoc.getElementById("twFabBall");
+        fb?.classList.remove("tw-fab-playing");
+        fb?.querySelectorAll(".tw-fab-music-disc,.tw-fab-music-note,.tw-fab-music-pill").forEach(el => el.remove());
+      } catch (e) {}
+    }
+    stopMusic();
+    if (sandboxWin !== targetWin) {
+      sandboxWin.addEventListener("unload", stopMusic);
+      sandboxWin.addEventListener("pagehide", stopMusic);
+    }
+
+    // 1. 替换五子棋入口 -> 共听丝竹
+    const gIdx = PHONE_APPS_META.findIndex(a => a.id === "gomoku" || a.id === "music");
+    const mMeta = { id: "music", title: "共听丝竹", sub: "一起听歌", color: "linear-gradient(145deg,#2d5248,#162b25)", svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff6e0" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` };
+    if (gIdx >= 0) PHONE_APPS_META[gIdx] = mMeta; else PHONE_APPS_META.splice(PHONE_APPS_META.length - 1, 0, mMeta);
+
+    // 2. 注入样式
+    targetDoc.getElementById("tw-music-style")?.remove();
+    const mStyle = targetDoc.createElement("style");
+    mStyle.id = "tw-music-style";
+    mStyle.textContent = `
+      @keyframes twDiscSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+      @keyframes twWaveB{0%,100%{height:4px}50%{height:14px}}
+      .tw-fab-music-disc{display:none;position:absolute;inset:5px;border-radius:50%;z-index:4;padding:3px;background:radial-gradient(circle,#2e231a,#120e0b);border:1.5px solid #ffe8a3;box-shadow:0 0 14px rgba(245,214,123,.85);pointer-events:none;animation:twDiscSpin 6s linear infinite}
+      .tw-fab-music-disc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+      .tw-fab-music-disc::after{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:#1c1612;border:1.5px solid #ffe8a3}
+      .tw-fab-music-note{position:absolute;right:0;bottom:0;z-index:5;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#b33931,#7d221c);color:#fff2c6;border:1px solid #f5d67b;font-size:8px;line-height:1;display:none;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 8px rgba(179,57,49,.75)}
+      .tw-fab-ball.tw-fab-playing .tw-fab-music-disc{display:block}
+      .tw-fab-ball.tw-fab-playing .tw-fab-music-note{display:flex}
+      .tw-home-mini-player{display:none;align-items:center;gap:8px;padding:7px 10px;margin-bottom:10px;background:rgba(251,246,234,.88);backdrop-filter:blur(10px);border:1.5px solid var(--border-outer);border-radius:13px;box-shadow:0 4px 12px rgba(0,0,0,.14);cursor:pointer}
+      #tw-floating-root[data-theme="obsidian"] .tw-home-mini-player{background:rgba(40,35,30,.88)}
+      .tw-home-mini-player.active{display:flex}
+      .tw-mp-cover-sm{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0;animation:twDiscSpin 12s linear infinite;animation-play-state:paused}
+      .tw-mp-cover-sm.playing{animation-play-state:running}
+      .tw-mp-meta{flex:1;min-width:0}
+      .tw-mp-title{font-size:11.5px;font-weight:bold;color:var(--accent-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tw-mp-sub{font-size:10px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tw-mp-ctrl{height:24px;padding:0 8px;border-radius:12px;border:1px solid var(--border-outer);background:var(--accent);color:#fff8eb;font-size:10.5px;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+      .tw-music-together-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:linear-gradient(135deg,rgba(133,41,34,.12),rgba(184,138,62,.14));border:1px solid var(--border-outer);border-radius:10px;margin-bottom:8px}
+      .tw-music-avatars{display:flex;align-items:center;gap:6px}
+      .tw-music-wave{display:flex;align-items:center;gap:2px;height:16px;padding:0 3px}
+      .tw-music-wave i{display:block;width:2.5px;height:5px;border-radius:2px;background:var(--accent)}
+      .tw-music-wave.playing i:nth-child(1){animation:twWaveB .7s infinite ease-in-out}
+      .tw-music-wave.playing i:nth-child(2){animation:twWaveB .55s .15s infinite ease-in-out}
+      .tw-music-wave.playing i:nth-child(3){animation:twWaveB .8s .3s infinite ease-in-out}
+      .tw-music-player-card{background:var(--bg-card);border:1.5px solid var(--border-outer);border-radius:12px;padding:10px 11px;margin-bottom:8px}
+      .tw-music-top-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+      .tw-music-disc-wrap{position:relative;width:54px;height:54px;flex-shrink:0;border-radius:50%;padding:4px;background:radial-gradient(circle,#33271e,#17120e);border:1.5px solid var(--gold)}
+      .tw-music-disc-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;animation:twDiscSpin 14s linear infinite;animation-play-state:paused}
+      .tw-music-disc-img.playing{animation-play-state:running}
+      .tw-music-disc-hole{position:absolute;top:50%;left:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg-paper);border:1.5px solid var(--gold)}
+      .tw-music-info{flex:1;min-width:0}
+      .tw-music-song-name{font-size:13.5px;font-weight:bold;color:var(--accent-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tw-music-song-artist{font-size:11px;color:var(--text-sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tw-music-progress-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:10px;color:var(--text-sub);font-variant-numeric:tabular-nums}
+      .tw-music-progress-row input[type="range"]{flex:1;accent-color:var(--accent);height:4px;cursor:pointer}
+      .tw-music-ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+      .tw-music-btn{padding:4px 7px;border-radius:14px;border:1px solid var(--border-soft);background:var(--bg-sub);color:var(--text-main);font-size:10.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+      .tw-music-btn.primary{background:var(--accent);color:#fff8eb;border-color:var(--border-outer);font-weight:bold;padding:4px 12px}
+      .tw-music-btn.fav-on{color:#9e241e;border-color:#9e241e;background:rgba(158,36,30,.09);font-weight:bold}
+      .tw-music-lrc-box{margin-top:7px;padding:6px 8px;background:var(--bg-sub);border:1px dashed var(--border-soft);border-radius:8px;text-align:center;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+      .tw-lrc-line{font-size:10.5px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+      .tw-lrc-line.current{font-size:12px;font-weight:bold;color:var(--accent-strong);opacity:1}
+      .tw-music-subtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:7px}
+      .tw-music-pane{display:none}
+      .tw-music-pane.active{display:block}
+      .tw-music-chat-box{height:210px;overflow-y:auto;background:var(--bg-sub);border:1px solid var(--border-soft);border-radius:8px;padding:8px 9px;margin-bottom:6px;display:flex;flex-direction:column;gap:7px}
+      .tw-music-result-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+      .tw-music-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 9px;background:var(--bg-sub);border:1px solid var(--border-soft);border-radius:8px;cursor:pointer}
+      .tw-music-row:hover,.tw-music-row.playing-now{border-color:var(--accent)}
+      .tw-music-row.playing-now{background:rgba(133,41,34,.1)}
+      .tw-music-row-info{flex:1;min-width:0}
+      .tw-music-row-title{font-size:12px;font-weight:bold;color:var(--accent-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tw-music-row-sub{font-size:10.5px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    `;
+    targetDoc.head.appendChild(mStyle);
+
+    // 3. 悬浮球挂载旋转唱片与朱砂「乐」字角标
+    const fabEl = targetDoc.getElementById("twFabBall");
+    if (fabEl) {
+      const dL = targetDoc.createElement("span");
+      dL.className = "tw-fab-music-disc";
+      dL.innerHTML = `<img id="twFabMusicCover" src="${DEF_COV}" onerror="this.src='${DEF_COV}'">`;
+      const nL = targetDoc.createElement("span");
+      nL.className = "tw-fab-music-note"; nL.textContent = "乐";
+      fabEl.append(dL, nL);
+    }
+
+    // 4. 桌面迷你播放条（仅播放中显示，暂停立即隐藏）
+    const homePage = targetDoc.getElementById("tw-page-home"), appGrid = targetDoc.getElementById("twPhoneAppGrid");
+    if (homePage && appGrid && !targetDoc.getElementById("twHomeMiniPlayer")) {
+      const bar = targetDoc.createElement("div");
+      bar.id = "twHomeMiniPlayer"; bar.className = "tw-home-mini-player";
+      bar.innerHTML = `<img id="twHomeMiniCover" class="tw-mp-cover-sm" src="${DEF_COV}" onerror="this.src='${DEF_COV}'"><div class="tw-mp-meta"><div class="tw-mp-title" id="twHomeMiniTitle">共听丝竹</div><div class="tw-mp-sub" id="twHomeMiniSub">点击返回一起听歌</div></div><button type="button" class="tw-mp-ctrl" id="twHomeMiniPlayBtn">暂停</button><button type="button" class="tw-mp-ctrl" id="twHomeMiniNextBtn" style="background:var(--bg-sub);color:var(--accent-strong);">下曲</button>`;
+      homePage.insertBefore(bar, appGrid);
+    }
+
+    // 5. 替换五子棋页为「共听丝竹」页
+    const pageEl = targetDoc.getElementById("tw-page-gomoku") || targetDoc.getElementById("tw-page-music");
+    if (pageEl) {
+      pageEl.id = "tw-page-music";
+      pageEl.innerHTML = `
+        <div class="tw-music-together-bar">
+          <div class="tw-music-avatars"><div id="twMusicUserAva"></div><div class="tw-music-wave" id="twMusicWave"><i></i><i></i><i></i></div><div id="twMusicXiaoAva"></div></div>
+          <div style="flex:1;min-width:0;"><div style="font-size:11.5px;font-weight:bold;color:var(--accent-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="twMusicTogetherStatus">与萧承稷同频待曲</div><div style="font-size:10px;color:var(--text-sub);" id="twMusicListenTimeTxt">累计伴听 00:00 · 支持后台听歌</div></div>
+          <button type="button" class="tw-toggle-btn on" id="twMusicAutoReactBtn">切歌感言:开</button>
+        </div>
+        <div class="tw-music-player-card">
+          <div class="tw-music-top-row">
+            <div class="tw-music-disc-wrap"><img id="twMusicDiscCover" class="tw-music-disc-img" src="${DEF_COV}" onerror="this.src='${DEF_COV}'"><div class="tw-music-disc-hole"></div></div>
+            <div class="tw-music-info"><div class="tw-music-song-name" id="twMusicNowTitle">暂未播放曲目</div><div class="tw-music-song-artist" id="twMusicNowArtist">可到「搜歌点曲」搜网易云歌曲，或请圣上为你点一首</div></div>
+            <button type="button" class="tw-music-btn" id="twMusicFavBtn">收藏</button>
+          </div>
+          <div class="tw-music-progress-row"><span id="twMusicCurTime">00:00</span><input type="range" id="twMusicSeekBar" min="0" max="100" value="0"><span id="twMusicDurTime">00:00</span></div>
+          <div class="tw-music-ctrl-row">
+            <button type="button" class="tw-music-btn" id="twMusicModeBtn">列表</button>
+            <div style="display:flex;align-items:center;gap:5px;"><button type="button" class="tw-music-btn" id="twMusicPrevBtn">上曲</button><button type="button" class="tw-music-btn primary" id="twMusicPlayBtn">播放</button><button type="button" class="tw-music-btn" id="twMusicNextBtn">下曲</button></div>
+            <button type="button" class="tw-music-btn" id="twMusicSendLrcBtn">聊这句</button>
+          </div>
+          <div class="tw-music-lrc-box" id="twMusicLrcBox"><div class="tw-lrc-line">—— 琴瑟在御，莫不静好 ——</div><div class="tw-lrc-line current">选一首歌，与萧承稷并肩共听</div><div class="tw-lrc-line"></div></div>
+        </div>
+        <div class="tw-music-subtabs">
+          <button type="button" class="tw-game-tab-btn active" data-mtab="chat">边听边聊</button>
+          <button type="button" class="tw-game-tab-btn" data-mtab="search">搜歌点曲</button>
+          <button type="button" class="tw-game-tab-btn" data-mtab="list">共听歌单</button>
+        </div>
+        <div class="tw-music-pane active" id="tw-music-pane-chat">
+          <div class="tw-box" style="padding:8px 9px;margin-bottom:0;">
+            <div class="tw-sec-head" style="margin-bottom:5px;padding-bottom:4px;"><span style="font-size:11.5px;">与萧承稷同频耳语</span><div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="tw-reply-npc-btn" id="twMusicXiaoPickBtn" style="background:var(--accent);color:#fff;">请圣上点歌</button><button type="button" class="tw-reply-npc-btn" id="twMusicToStoryBtn">转线下</button><button type="button" class="tw-reply-npc-btn" id="twMusicClearChatBtn">清空</button></div></div>
+            <div class="tw-music-chat-box" id="twMusicChatBox"></div>
+            <div style="display:flex;gap:5px;align-items:stretch;"><input class="tw-input" id="twMusicChatInput" style="margin-bottom:0;flex:1;" placeholder="边听歌边和萧承稷聊几句，点右侧按钮让圣上回应……"><button type="button" class="tw-refresh-forum-btn" id="twMusicChatSendBtn">发送</button><button type="button" class="tw-ai-wait-btn" id="twMusicChatAiBtn" title="让萧承稷回应"></button></div>
+          </div>
+        </div>
+        <div class="tw-music-pane" id="tw-music-pane-search">
+          <div class="tw-box" style="padding:9px 10px;margin-bottom:7px;">
+            <div style="display:flex;gap:5px;margin-bottom:6px;">
+              <input class="tw-input" id="twMusicSearchInput" style="margin-bottom:0;flex:1;padding:4px 8px;" placeholder="搜索网易云歌名/歌手，或贴网易云单曲/歌单链接…">
+              <button type="button" class="tw-refresh-forum-btn" id="twMusicSearchBtn">搜网易云</button>
+            </div>
+            <div class="tw-chip-row tw-nowrap-scroll" id="twMusicQuickChips"><span class="tw-chip" data-mkw="牵丝戏">牵丝戏</span><span class="tw-chip" data-mkw="赤伶">赤伶</span><span class="tw-chip" data-mkw="大鱼">大鱼</span><span class="tw-chip" data-mkw="清明雨上">清明雨上</span><span class="tw-chip" data-mkw="庐州月">庐州月</span><span class="tw-chip" data-mkw="锦鲤抄">锦鲤抄</span><span class="tw-chip" data-mkw="广寒宫">广寒宫</span></div>
+            <div class="tw-music-result-list" id="twMusicSearchResults"><div class="tw-empty-hint" style="padding:14px 8px;">输入歌名/歌手搜索网易云曲库，或直接粘贴网易云单曲/歌单链接导入。</div></div>
+          </div>
+          <div class="tw-box" style="padding:8px 10px;margin-bottom:0;">
+            <div class="tw-sec-head" style="margin-bottom:5px;font-size:11.5px;"><span>本地音频导入</span></div>
+            <div style="display:flex;gap:5px;align-items:center;"><label class="tw-reply-npc-btn" style="padding:4px 10px;cursor:pointer;background:var(--accent);color:#fff;font-weight:bold;">选择本地歌曲<input type="file" id="twMusicLocalFileInput" accept="audio/*" style="display:none;"></label><span class="tw-label">支持 MP3 / M4A / WAV / FLAC</span></div>
+          </div>
+        </div>
+        <div class="tw-music-pane" id="tw-music-pane-list">
+          <div class="tw-box" style="padding:9px 10px;margin-bottom:0;"><div class="tw-sec-head" style="margin-bottom:6px;"><span>与萧承稷的共听歌单</span><button type="button" class="tw-reply-npc-btn" id="twMusicClearListBtn">清空歌单</button></div><div class="tw-music-result-list" id="twMusicPlaylistBox" style="max-height:290px;"></div></div>
+        </div>
+      `;
+    }
+
+    // 6. 状态与按存档持久化（酒馆 chat 变量 + localStorage 双重保存）
+    const music = {
+      audio: new Audio(), boundChatId: getCurrentChatFileId(),
+      playlist: [], searchResults: [], diag: "",
+      currentTrack: null, activeRoute: "", playToken: 0,
+      savedTime: 0, savedDuration: 0, wasPlaying: false,
+      lyrics: [], lrcLoading: false, curLrcIdx: -1,
+      chatList: [], isPlaying: false, isLoading: false, loadingMsg: "",
+      isTyping: false, autoReact: true, playMode: "list",
+      listenSec: 0, lastReactedKey: "", activeTab: "chat"
+    };
+    music.audio.preload = "auto";
+    targetWin.__twMusicAudio = music.audio;
+
+    function getArchiveKey(cidOverride = "") {
+      const slot = config.customSaveSlot || "chat_bind";
+      if (slot !== "chat_bind") return ARCHIVE_KEY_PRE + slot;
+      const cid = cidOverride || music.boundChatId || getCurrentChatFileId();
+      return ARCHIVE_KEY_PRE + cid;
+    }
+
+    function readArchiveRecord(cidOverride = "") {
+      const ak = getArchiveKey(cidOverride);
+      let best = null, bestAt = 0;
+      const tryUse = (obj) => {
+        if (!obj || typeof obj !== "object") return;
+        const t = Number(obj.savedAt) || 1;
+        if (t >= bestAt) { bestAt = t; best = obj; }
+      };
+      try {
+        const th = targetWin.TavernHelper || window.TavernHelper;
+        if (th && typeof th.getVariables === "function") {
+          const cv = th.getVariables({ type: "chat" });
+          if (cv && cv[ak]) tryUse(cv[ak]);
+        }
+      } catch (e) {}
+      try {
+        const st = targetWin.localStorage || localStorage;
+        const r1 = st.getItem(ak), r2 = localStorage.getItem(ak);
+        if (r1) tryUse(JSON.parse(r1));
+        if (r2) tryUse(JSON.parse(r2));
+      } catch (e) {}
+      return best;
+    }
+
+    function parseLrc(raw) {
+      if (!raw) return [];
+      const text = String(raw).replace(/\\r\\n|\\n|\\r/g, "\n").replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/<\d+:\d+(?:\.\d+)?>/g, "").replace(/\(\d+,\d+(?:,\d+)?\)/g, "");
+      const timed = [], plain = [];
+      for (const ln of text.split(/\r?\n/)) {
+        const tr = ln.trim(); if (!tr) continue;
+        const ms = [...tr.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+        const body = tr.replace(/\[[^\]]+\]/g, "").trim(); if (!body) continue;
+        if (ms.length) { for (const m of ms) timed.push({ time: (+m[1] || 0) * 60 + (+m[2] || 0) + (m[3] ? +m[3].padEnd(3, "0") / 1000 : 0), text: body }); }
+        else if (!/^\[(ti|ar|al|by|offset):/i.test(tr)) plain.push(body);
+      }
+      if (timed.length) return timed.sort((a, b) => a.time - b.time);
+      return plain.length >= 2 ? plain.map((p, i) => ({ time: i * 4.5, text: p })) : [];
+    }
+
+    function loadPersisted(cidOverride = "") {
+      try {
+        const cid = cidOverride || getCurrentChatFileId();
+        if (cid && cid !== "default_chat") music.boundChatId = cid;
+        const rec = readArchiveRecord(music.boundChatId);
+        if (rec) {
+          music.playlist = Array.isArray(rec.playlist) ? rec.playlist.filter(t => t && !t.isLocal && t.source === "netease") : [];
+          music.currentTrack = (rec.currentTrack && rec.currentTrack.id) ? { ...rec.currentTrack } : null;
+          music.activeRoute = rec.activeRoute || "";
+          music.savedTime = Number(rec.savedTime) || 0;
+          music.savedDuration = Number(rec.savedDuration) || 0;
+          music.wasPlaying = Boolean(rec.wasPlaying);
+          music.chatList = Array.isArray(rec.chatList) ? rec.chatList : [];
+          if (typeof rec.autoReact === "boolean") music.autoReact = rec.autoReact;
+          if (rec.playMode) music.playMode = rec.playMode;
+          music.listenSec = Number(rec.listenSec) || 0;
+          music.lastReactedKey = rec.lastReactedKey || "";
+          music.lyrics = music.currentTrack?.lrc ? parseLrc(music.currentTrack.lrc) : [];
+          music.curLrcIdx = -1;
+          if (music.lyrics.length) {
+            let ni = 0;
+            for (let i = 0; i < music.lyrics.length; i++) {
+              if (music.savedTime >= music.lyrics[i].time - 0.15) ni = i; else break;
+            }
+            music.curLrcIdx = ni;
+          }
+          return true;
+        }
+        // 兼容旧版数据迁移
+        const st = targetWin.localStorage || localStorage;
+        const rp = st.getItem(PL_KEY) || localStorage.getItem(PL_KEY);
+        const rc = st.getItem(CHAT_PRE + music.boundChatId) || localStorage.getItem(CHAT_PRE + music.boundChatId);
+        music.playlist = rp ? (JSON.parse(rp) || []).filter(t => t && !t.isLocal && t.source === "netease") : [];
+        music.currentTrack = null; music.activeRoute = ""; music.savedTime = 0; music.savedDuration = 0; music.wasPlaying = false;
+        music.lyrics = []; music.curLrcIdx = -1; music.lastReactedKey = "";
+        if (rc) {
+          const c = JSON.parse(rc);
+          music.chatList = Array.isArray(c.chatList) ? c.chatList : [];
+          if (typeof c.autoReact === "boolean") music.autoReact = c.autoReact;
+          if (c.playMode) music.playMode = c.playMode;
+          music.listenSec = +c.listenSec || 0;
+        } else { music.chatList = []; music.listenSec = 0; }
+      } catch (e) {}
+      return false;
+    }
+
+    function savePersisted(cidOverride = "") {
+      try {
+        const curCid = cidOverride || music.boundChatId || getCurrentChatFileId();
+        if (curCid === "default_chat" && music.boundChatId && music.boundChatId !== "default_chat") return;
+        const ak = getArchiveKey(curCid);
+        if (music.audio && music.audio.src && !isNaN(music.audio.currentTime) && music.audio.currentTime > 0) {
+          music.savedTime = Math.floor(music.audio.currentTime * 10) / 10;
+        }
+        if (music.audio && !isNaN(music.audio.duration) && music.audio.duration > 0) {
+          music.savedDuration = Math.floor(music.audio.duration * 10) / 10;
+        }
+        const payload = {
+          savedAt: Date.now(),
+          playlist: (music.playlist || []).filter(t => t && !t.isLocal && t.source === "netease").slice(0, 60),
+          currentTrack: (music.currentTrack && !music.currentTrack.isLocal) ? {
+            id: music.currentTrack.id, name: music.currentTrack.name, artist: music.currentTrack.artist,
+            album: music.currentTrack.album || "", source: music.currentTrack.source || "netease",
+            pic: music.currentTrack.pic || "", picId: music.currentTrack.picId || "",
+            lrc: music.currentTrack.lrc || ""
+          } : null,
+          activeRoute: music.activeRoute || "",
+          savedTime: Number(music.savedTime) || 0,
+          savedDuration: Number(music.savedDuration) || 0,
+          wasPlaying: Boolean(music.isPlaying),
+          chatList: (music.chatList || []).slice(-60),
+          autoReact: Boolean(music.autoReact),
+          playMode: music.playMode || "list",
+          listenSec: Number(music.listenSec) || 0,
+          lastReactedKey: music.lastReactedKey || ""
+        };
+        try {
+          const th = targetWin.TavernHelper || window.TavernHelper;
+          if (th && typeof th.insertOrAssignVariables === "function") {
+            th.insertOrAssignVariables({ [ak]: payload }, { type: "chat" });
+          }
+        } catch (e) {}
+        const s = JSON.stringify(payload);
+        const st = targetWin.localStorage || localStorage;
+        try { st.setItem(ak, s); } catch (e) {}
+        try { localStorage.setItem(ak, s); } catch (e) {}
+      } catch (e) {}
+    }
+
+    saveMusicBeforeUnload = () => savePersisted(music.boundChatId);
+
+    // 7. 纯网易云搜歌与链接/歌单导入
+    async function importNeteaseLink(raw) {
+      const s = String(raw || "").trim(), pl = s.match(/playlist(?:\?id=|\/)(\d+)/i), sg = s.match(/song(?:\?id=|\/)(\d+)/i) || (/^\d{6,12}$/.test(s) ? [s, s] : null);
+      if (!pl && !sg) return null;
+      const type = pl ? "playlist" : "song", id = pl ? pl[1] : sg[1];
+      for (const api of [QJ_NEW, QJ_OLD, INJA_M]) {
+        try {
+          const d = await fJson(`${api}?server=netease&type=${type}&id=${id}`, 6000), arr = Array.isArray(d) ? d : (d ? [d] : []);
+          if (arr.length) return arr.map((x, i) => { const sid = String(x.url || "").match(/id=(\d+)/)?.[1] || (type === "song" ? id : `${id}_${i}`); return { id: sid, name: x.title || x.name || `网易云单曲#${sid}`, artist: x.author || x.artist || "网易云", album: pl ? "歌单导入" : "", source: "netease", pic: x.pic || "", url: "" }; });
+        } catch (e) {}
+      }
+      return sg ? [{ id, name: `网易云单曲 #${id}`, artist: "网易云", album: "", source: "netease", pic: "", url: "" }] : [];
+    }
+
+    async function searchNetease(kw) {
+      music.diag = "";
+      const imp = await importNeteaseLink(kw);
+      if (imp && imp.length) return imp;
+
+      for (const u of [`${QJ_NCM}/cloudsearch?keywords=${encodeURIComponent(kw)}&limit=18&type=1`, `${QJ_NCM}/search?keywords=${encodeURIComponent(kw)}&limit=18&type=1`]) {
+        try {
+          const d = await fJson(u, 5200), arr = d?.result?.songs || d?.songs || [];
+          if (arr.length) return arr.map(s => ({ id: String(s.id), name: s.name || "未知曲目", artist: (s.ar || s.artists || []).map(a => a.name).filter(Boolean).join(" / ") || "未知歌手", album: s.al?.name || s.album?.name || "", source: "netease", pic: s.al?.picUrl || "", url: "" }));
+        } catch (e) {}
+      }
+      try {
+        const d = await fJson(`${TH_API}?source=netease&type=search&keyword=${encodeURIComponent(kw)}&limit=18`, 5200);
+        const list = d?.data?.results || (Array.isArray(d?.data) ? d.data : []);
+        if (Array.isArray(list) && list.length) {
+          return list.map(x => { const id = String(x.id || ""); return { id, name: x.name || x.title || "未知曲目", artist: Array.isArray(x.artist) ? x.artist.join(" / ") : (x.artist || x.author || "未知歌手"), album: x.album || "", source: "netease", pic: x.pic || `${TH_API}?source=netease&id=${encodeURIComponent(id)}&type=pic`, url: "" }; }).filter(x => x.id);
+        }
+      } catch (e) {}
+      try {
+        const arr = await fJson(`${LIII_M}?server=netease&type=search&id=${encodeURIComponent(kw)}`, 4800);
+        if (Array.isArray(arr) && arr.length) return arr.map((x, i) => ({ id: String(x.url || "").match(/id=(\d+)/)?.[1] || `m_${i}`, name: x.title || x.name || "未知曲目", artist: x.author || x.artist || "未知歌手", album: "", source: "netease", pic: x.pic || "", url: "" }));
+      } catch (e) {}
+      try {
+        const arr = await fJson(`${GD_API}?types=search&source=netease&name=${encodeURIComponent(kw)}&count=15&pages=1`, 5000);
+        if (Array.isArray(arr) && arr.length) return arr.map(x => ({ id: String(x.id), name: x.name || "未知曲目", artist: Array.isArray(x.artist) ? x.artist.join(" / ") : (x.artist || "未知歌手"), album: x.album || "", source: "netease", picId: x.pic_id || "", pic: "", url: "" }));
+      } catch (e) {}
+
+      music.diag = "网易云搜索节点暂时超时，请稍后重试或粘贴网易云单曲/歌单链接";
+      return [];
+    }
+
+    // 8. 网易云歌词抓取
+    async function fetchLyrics(track, token) {
+      if (!track) return;
+      music.lrcLoading = true; renderLyrics();
+      const apply = (raw) => {
+        if (token !== music.playToken) return true;
+        const p = parseLrc(raw);
+        if (p.length >= 2) {
+          music.lyrics = p;
+          if (music.currentTrack) music.currentTrack.lrc = raw;
+          music.lrcLoading = false;
+          const cur = (music.audio.src && music.audio.currentTime > 0) ? music.audio.currentTime : (music.savedTime || 0);
+          let ni = 0;
+          for (let i = 0; i < p.length; i++) { if (cur >= p[i].time - 0.15) ni = i; else break; }
+          music.curLrcIdx = ni;
+          savePersisted();
+          renderLyrics();
+          return true;
+        }
+        return false;
+      };
+      if (track.lrc && apply(track.lrc)) return;
+
+      if (track.source === "netease" && track.id) {
+        const id = encodeURIComponent(track.id);
+        for (const fn of [
+          () => fJson(`${QJ_NCM}/lyric?id=${id}`, 4200).then(d => d?.lrc?.lyric || d?.lyric || ""),
+          () => fText(`${TH_API}?source=netease&id=${id}&type=lrc`, 4000),
+          () => fText(`${QJ_NEW}?server=netease&type=lrc&id=${id}`, 4000),
+          () => fText(`${INJA_M}?server=netease&type=lrc&id=${id}`, 4000)
+        ]) { try { if (apply(await fn())) return; } catch (e) {} }
+      }
+      if (token !== music.playToken) return;
+      const cleanT = String(track.name || "").replace(/[（(][^）)]*[）)]/g, "").trim();
+      const cleanA = String(track.artist || "").split(/[\/,、&]/)[0].trim();
+      for (const u of [`${LRC_API}?q=${encodeURIComponent(`${cleanT} ${cleanA}`.trim())}`, `${LRC_API}?track_name=${encodeURIComponent(cleanT)}`]) {
+        try {
+          const a = await fJson(u, 4500);
+          const lrc = Array.isArray(a) ? ((a.find(x => x.syncedLyrics) || a[0])?.syncedLyrics || a[0]?.plainLyrics || "") : "";
+          if (apply(lrc)) return;
+        } catch (e) {}
+      }
+      if (token === music.playToken) { music.lrcLoading = false; renderLyrics(); }
+    }
+
+    // 9. 纯网易云多节点直链解析
+    function normUrl(u) {
+      if (!u || typeof u !== "string") return "";
+      let s = u.trim();
+      if (!/^https?:\/\//i.test(s) && !s.startsWith("blob:")) return "";
+      if (targetWin.location?.protocol === "https:" && s.startsWith("http://") && !/^http:\/\/(127\.|localhost)/i.test(s)) s = s.replace(/^http:\/\//i, "https://");
+      return s;
+    }
+
+    async function collectNeteaseUrls(track) {
+      const list = [], add = (u, l) => { const nu = normUrl(u); if (nu && !list.some(x => x.url === nu)) list.push({ url: nu, label: l }); };
+      let pic = track.pic || "";
+      if (track.isLocal) { add(track.url, "本地音频"); return { list, pic }; }
+
+      const id = encodeURIComponent(track.id);
+      const kw = `${track.name} ${String(track.artist || "").split(/[\/,、&]/)[0].trim()}`.trim();
+
+      await Promise.all([
+        fJson(`${VK_V2}/netease?id=${id}&quality=6`, 4000).then(d => { if (d?.data?.url) list.unshift({ url: normUrl(d.data.url), label: "网易云·高品" }); }).catch(() => {}),
+        fJson(`${LY_V2}/netease?id=${id}&quality=6`, 4000).then(d => { if (d?.data?.url) add(d.data.url, "网易云·镜像"); }).catch(() => {}),
+        fJson(`${QJ_NCM}/song/url/v1?id=${id}&level=exhigh`, 3800).then(d => { if (d?.data?.[0]?.url) add(d.data[0].url, "网易云·直连"); }).catch(() => {}),
+        fJson(`${LZ_WY}?gm=${encodeURIComponent(kw)}&n=1&type=json`, 4000).then(d => add(d?.music_url || d?.url || d?.data?.url, "网易云·聚合")).catch(() => {}),
+        fJson(`${GD_API}?types=url&source=netease&id=${id}&br=320`, 4000).then(d => add(d?.url, "网易云·备用")).catch(() => {}),
+        !pic && track.picId ? fJson(`${GD_API}?types=pic&source=netease&id=${encodeURIComponent(track.picId)}&size=300`, 3500).then(d => { if (d?.url) pic = d.url; }).catch(() => {}) : Promise.resolve()
+      ]);
+      add(`${TH_API}?source=netease&id=${id}&type=url&br=320k`, "网易云·聚源");
+      add(`${QJ_NEW}?server=netease&type=url&id=${id}`, "网易云·祈杰");
+      add(`${QJ_OLD}?server=netease&type=url&id=${id}`, "网易云·Meting");
+      add(`${INJA_M}?server=netease&type=url&id=${id}`, "网易云·Injahow");
+      add(`https://music.163.com/song/media/outer/url?id=${id}.mp3`, "网易云·官链");
+
+      return { list: list.filter(x => x.url), pic };
+    }
+
+    function silentTestUrl(url, ms = 4200) {
+      return new Promise((res) => {
+        const a = new Audio(); a.preload = "metadata"; a.muted = true; let done = false;
+        const fin = (ok) => { if (done) return; done = true; clearTimeout(t); try { a.pause(); a.src = ""; } catch (e) {} res(ok); };
+        const t = setTimeout(() => fin(false), ms);
+        a.addEventListener("loadedmetadata", () => fin(true), { once: true });
+        a.addEventListener("canplay", () => fin(true), { once: true });
+        a.addEventListener("error", () => fin(false), { once: true });
+        try { a.src = url; a.load(); } catch (e) { fin(false); }
+      });
+    }
+
+    function probeMainAudio(url, token) {
+      return new Promise((res) => {
+        if (token !== music.playToken) { res(false); return; }
+        const a = music.audio; let done = false;
+        const fin = (ok) => { if (done) return; done = true; clearTimeout(t); a.removeEventListener("canplay", okF); a.removeEventListener("playing", okF); a.removeEventListener("error", errF); res(ok && token === music.playToken); };
+        const okF = () => fin(true), errF = () => fin(false);
+        const t = setTimeout(() => fin(false), 6800);
+        a.addEventListener("canplay", okF, { once: true }); a.addEventListener("playing", okF, { once: true }); a.addEventListener("error", errF, { once: true });
+        try {
+          a.pause(); a.src = url; a.load();
+          const pr = a.play();
+          if (pr && typeof pr.then === "function") pr.then(() => fin(true)).catch(e => fin(Boolean(e && e.name === "NotAllowedError")));
+        } catch (e) { fin(false); }
+      });
+    }
+
+    async function playTrack(track, opts = { autoAdd: true, react: true, directUrl: "", directLabel: "", seekTo: 0, silent: false }) {
+      if (!track) return;
+      const myToken = ++music.playToken;
+      const seekSec = Number(opts.seekTo) || 0;
+      const isSilent = Boolean(opts.silent);
+      music.isLoading = true; music.loadingMsg = "正在解析网易云音源…"; music.isPlaying = false;
+      music.currentTrack = { ...track }; music.activeRoute = "";
+      if (!seekSec) { music.savedTime = 0; music.savedDuration = 0; }
+      if (!isSilent || !music.lyrics.length) { music.lyrics = []; music.curLrcIdx = -1; }
+      try { music.audio.pause(); } catch (e) {}
+      renderPlayer(); renderSearch(); renderPlaylist();
+      fetchLyrics(music.currentTrack, myToken);
+
+      if (opts.autoAdd && !music.playlist.some(x => x.id === track.id && x.source === track.source)) {
+        music.playlist.unshift({ ...music.currentTrack, url: track.isLocal ? track.url : "" });
+        if (music.playlist.length > 60) music.playlist.pop();
+        savePersisted();
+      }
+      renderPlaylist();
+
+      let ok = false;
+      if (opts.directUrl) {
+        music.loadingMsg = "正在起播…"; renderPlayer();
+        if (await probeMainAudio(opts.directUrl, myToken)) { ok = true; music.activeRoute = opts.directLabel || "网易云"; }
+      }
+      if (!ok && myToken === music.playToken) {
+        const { list: urls, pic } = await collectNeteaseUrls(track);
+        if (myToken !== music.playToken) return;
+        if (pic) music.currentTrack.pic = pic;
+        for (let i = 0; i < urls.length; i++) {
+          if (myToken !== music.playToken) return;
+          music.loadingMsg = `尝试网易云节点(${i + 1}/${urls.length})…`; renderPlayer();
+          if (await probeMainAudio(urls[i].url, myToken)) { ok = true; music.activeRoute = urls[i].label; break; }
+        }
+      }
+      if (myToken !== music.playToken) return;
+      music.isLoading = false; music.loadingMsg = "";
+      if (ok) {
+        if (seekSec > 0) {
+          const applySeek = () => {
+            try {
+              const dur = music.audio.duration || 0;
+              music.audio.currentTime = dur > 2 ? Math.min(seekSec, dur - 1) : seekSec;
+            } catch (e) {}
+          };
+          if (music.audio.readyState >= 1) applySeek();
+          else music.audio.addEventListener("loadedmetadata", applySeek, { once: true });
+        }
+        music.isPlaying = !music.audio.paused;
+        const tk = `${track.source}_${track.id}`;
+        if (!isSilent) music.chatList.push({ type: "system", text: `开始共听《${track.name}》 - ${track.artist}` });
+        savePersisted(); syncMedia(); renderPlayer(); renderChat();
+        if (!isSilent && opts.react !== false && music.autoReact && music.lastReactedKey !== tk) {
+          music.lastReactedKey = tk; setTimeout(() => triggerXiaoReact(music.currentTrack), 1100);
+        }
+      } else {
+        music.isPlaying = false; renderPlayer();
+        if (!isSilent) showModuleSuccessToast("该曲目在网易云版权受限，请换一首歌或导入本地音频");
+      }
+    }
+
+    function restoreSavedPlaybackState(allowAutoResume = false) {
+      if (!music.currentTrack) return;
+      if (!music.lyrics.length) fetchLyrics(music.currentTrack, music.playToken);
+      renderPlayer();
+      if (allowAutoResume && music.wasPlaying && !music.isPlaying && !music.isLoading) {
+        playTrack(music.currentTrack, { autoAdd: false, react: false, silent: true, seekTo: music.savedTime });
+      }
+    }
+
+    function syncMedia() {
+      try {
+        const ms = targetWin.navigator?.mediaSession || navigator?.mediaSession;
+        if (!ms || !music.currentTrack) return;
+        if (typeof MediaMetadata !== "undefined") ms.metadata = new MediaMetadata({ title: music.currentTrack.name, artist: `${music.currentTrack.artist} · 与萧承稷共听`, artwork: [{ src: music.currentTrack.pic || DEF_COV, sizes: "300x300", type: "image/png" }] });
+        ms.setActionHandler("play", () => music.audio.play().catch(() => {}));
+        ms.setActionHandler("pause", () => music.audio.pause());
+        ms.setActionHandler("previoustrack", () => playStep(-1));
+        ms.setActionHandler("nexttrack", () => playStep(1));
+      } catch (e) {}
+    }
+
+    function playStep(step = 1) {
+      const list = music.playlist.length ? music.playlist : music.searchResults;
+      if (!list.length) { showModuleSuccessToast("歌单为空，请先搜歌或请圣上点歌"); return; }
+      let idx = list.findIndex(x => music.currentTrack && x.id === music.currentTrack.id && x.source === music.currentTrack.source);
+      if (music.playMode === "random" && list.length > 1) { let n = idx; while (n === idx) n = Math.floor(Math.random() * list.length); idx = n; }
+      else idx = idx < 0 ? 0 : (idx + step + list.length) % list.length;
+      playTrack(list[idx], { autoAdd: false, react: true });
+    }
+
+    // 10. UI 渲染
+    function renderLyrics() {
+      const box = targetDoc.getElementById("twMusicLrcBox"); if (!box) return;
+      if (!music.currentTrack) { box.innerHTML = `<div class="tw-lrc-line">—— 琴瑟在御，莫不静好 ——</div><div class="tw-lrc-line current">选一首歌，与萧承稷并肩共听</div><div class="tw-lrc-line"></div>`; return; }
+      if (!music.lyrics.length) {
+        box.innerHTML = `<div class="tw-lrc-line">${esc(music.currentTrack.artist)}</div><div class="tw-lrc-line current">正在静听《${esc(music.currentTrack.name)}》</div><div class="tw-lrc-line">${music.lrcLoading ? "正在寻觅词谱，请稍候……" : "（本曲暂无收录词谱，可直接与圣上聊歌）"}</div>`;
+        return;
+      }
+      const i = Math.max(0, music.curLrcIdx);
+      box.innerHTML = `<div class="tw-lrc-line">${esc(i > 0 ? music.lyrics[i - 1].text : "")}</div><div class="tw-lrc-line current">${esc(music.lyrics[i]?.text || "间奏中")}</div><div class="tw-lrc-line">${esc(i + 1 < music.lyrics.length ? music.lyrics[i + 1].text : "")}</div>`;
+    }
+
+    function syncFabVisual() {
+      const fb = targetDoc.getElementById("twFabBall"); if (!fb) return;
+      const t = music.currentTrack, playing = Boolean(music.isPlaying && t);
+      fb.classList.toggle("tw-fab-playing", playing);
+      const cov = targetDoc.getElementById("twFabMusicCover");
+      if (cov && t) { const s = t.pic || DEF_COV; if (cov.getAttribute("src") !== s) cov.src = s; }
+      fb.title = playing ? `与萧承稷共听《${t.name}》（点击展开）` : "点击展开太微玉简小手机（可上下拖动）";
+    }
+
+    function renderPlayer() {
+      const uName = state.userName || detectCurrentUserName();
+      const uB = targetDoc.getElementById("twMusicUserAva"), xB = targetDoc.getElementById("twMusicXiaoAva");
+      if (uB) uB.innerHTML = buildMomentsAvatarHtml(uName, true, 32);
+      if (xB) xB.innerHTML = buildMomentsAvatarHtml("萧承稷", false, 32);
+
+      const t = music.currentTrack, playing = music.isPlaying, cov = (t && t.pic) ? t.pic : DEF_COV;
+      const disc = targetDoc.getElementById("twMusicDiscCover");
+      if (disc) { if (disc.getAttribute("src") !== cov) disc.src = cov; disc.classList.toggle("playing", playing); }
+      targetDoc.getElementById("twMusicWave")?.classList.toggle("playing", playing);
+
+      const tEl = targetDoc.getElementById("twMusicNowTitle"), aEl = targetDoc.getElementById("twMusicNowArtist");
+      if (tEl) tEl.textContent = t ? t.name : "暂未播放曲目";
+      if (aEl) aEl.textContent = t ? `${t.artist} · [${t.isLocal ? "本地音频" : (music.activeRoute || "网易云")}]` : "可到「搜歌点曲」搜网易云歌曲，或请圣上为你点一首";
+
+      const stEl = targetDoc.getElementById("twMusicTogetherStatus");
+      if (stEl) stEl.textContent = music.isLoading ? (music.loadingMsg || "正在解析网易云…") : (t ? (playing ? `与萧承稷共听《${t.name.slice(0, 10)}》` : `已暂停 · 《${t.name.slice(0, 10)}》`) : "与萧承稷同频待曲");
+      const tmEl = targetDoc.getElementById("twMusicListenTimeTxt");
+      if (tmEl) tmEl.textContent = `累计伴听 ${fmt(music.listenSec)} `;
+
+      const pBtn = targetDoc.getElementById("twMusicPlayBtn");
+      if (pBtn) pBtn.textContent = music.isLoading ? "加载中" : (playing ? "暂停" : "播放");
+      const favBtn = targetDoc.getElementById("twMusicFavBtn");
+      if (favBtn) { const inPl = Boolean(t && music.playlist.some(x => x.id === t.id && x.source === t.source)); favBtn.classList.toggle("fav-on", inPl); favBtn.textContent = inPl ? "已藏" : "收藏"; }
+      const mBtn = targetDoc.getElementById("twMusicModeBtn");
+      if (mBtn) mBtn.textContent = music.playMode === "single" ? "单曲" : (music.playMode === "random" ? "随机" : "列表");
+      const arBtn = targetDoc.getElementById("twMusicAutoReactBtn");
+      if (arBtn) { arBtn.classList.toggle("on", music.autoReact); arBtn.textContent = music.autoReact ? "切歌感言:开" : "切歌感言:关"; }
+
+      const mini = targetDoc.getElementById("twHomeMiniPlayer");
+      if (mini) {
+        const showMini = Boolean(t && playing);
+        mini.classList.toggle("active", showMini);
+        if (showMini) {
+          const mc = targetDoc.getElementById("twHomeMiniCover");
+          if (mc) { if (mc.getAttribute("src") !== cov) mc.src = cov; mc.classList.add("playing"); }
+          const mt = targetDoc.getElementById("twHomeMiniTitle"), ms = targetDoc.getElementById("twHomeMiniSub"), mp = targetDoc.getElementById("twHomeMiniPlayBtn");
+          if (mt) mt.textContent = `${t.name} - ${t.artist}`;
+          if (ms) ms.textContent = music.lyrics[music.curLrcIdx]?.text || `与萧承稷伴听中 ${fmt(music.listenSec)}`;
+          if (mp) mp.textContent = "暂停";
+        }
+      }
+
+      const curShow = (music.audio.src && music.audio.currentTime > 0) ? music.audio.currentTime : (music.savedTime || 0);
+      const durShow = (music.audio.duration > 0) ? music.audio.duration : (music.savedDuration || 0);
+      const cEl = targetDoc.getElementById("twMusicCurTime"), dEl = targetDoc.getElementById("twMusicDurTime"), skEl = targetDoc.getElementById("twMusicSeekBar");
+      if (cEl) cEl.textContent = fmt(curShow);
+      if (dEl) dEl.textContent = durShow > 0 ? fmt(durShow) : "00:00";
+      if (skEl && durShow > 0 && !skEl.dataset.dragging) skEl.value = Math.round((curShow / durShow) * 100);
+      else if (skEl && !t) skEl.value = 0;
+
+      syncFabVisual();
+      renderLyrics();
+    }
+
+    function renderChat() {
+      const box = targetDoc.getElementById("twMusicChatBox"); if (!box) return;
+      const uName = state.userName || detectCurrentUserName();
+      if (!music.chatList.length && !music.isTyping) { box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;padding:12px;">挑一首网易云曲子，或点上方「请圣上点歌」，<br>便可与萧承稷边听边聊、细品词意。</div>`; return; }
+      const rows = music.chatList.map((m, i) => {
+        if (m.type === "system") return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${esc(enforceAddressingRules(m.text))} —</span></div></div>`;
+        const lq = m.lyricQuote ? `<div class="tw-chat-quoted-block">「${esc(m.lyricQuote)}」</div>` : "";
+        const del = m.self ? `<button type="button" class="tw-del-btn" data-mchat-del="${i}">删除</button>` : "";
+        return `<div class="tw-chat-msg ${m.self ? "self" : ""}"><div class="tw-chat-head-row"><span class="tw-chat-sender">${esc(m.self ? uName : "萧承稷")}</span>${del}</div><div class="tw-chat-bubble">${lq}<div>${esc(enforceAddressingRules(m.text))}</div></div></div>`;
+      });
+      if (music.isTyping) rows.push(`<div class="tw-typing-row">萧承稷正听着曲子斟酌回话……</div>`);
+      box.innerHTML = rows.join(""); box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSearch() {
+      const box = targetDoc.getElementById("twMusicSearchResults"); if (!box) return;
+      if (!music.searchResults.length) {
+        box.innerHTML = `<div class="tw-empty-hint" style="padding:12px 8px;">暂无搜索结果，可换个关键词、贴网易云链接或导入本地歌曲。${music.diag ? `<div style="font-size:10px;opacity:.75;margin-top:4px;">${esc(music.diag)}</div>` : ""}</div>`;
+        return;
+      }
+      box.innerHTML = music.searchResults.map((t, i) => {
+        const now = music.currentTrack && music.currentTrack.id === t.id && music.currentTrack.source === t.source;
+        return `<div class="tw-music-row ${now ? "playing-now" : ""}" data-msearch-play="${i}"><div class="tw-music-row-info"><div class="tw-music-row-title">${now ? "[正播] " : ""}${esc(t.name)}</div><div class="tw-music-row-sub">${esc(t.artist)}${t.album ? ` · 《${esc(t.album)}》` : ""}</div></div><button type="button" class="tw-reply-npc-btn" data-msearch-add="${i}">+歌单</button></div>`;
+      }).join("");
+    }
+
+    function renderPlaylist() {
+      const box = targetDoc.getElementById("twMusicPlaylistBox"); if (!box) return;
+      if (!music.playlist.length) { box.innerHTML = `<div class="tw-empty-hint" style="padding:16px 8px;">共听歌单暂无收藏曲目，搜网易云播放或点「+歌单」即可收录。</div>`; return; }
+      box.innerHTML = music.playlist.map((t, i) => {
+        const now = music.currentTrack && music.currentTrack.id === t.id && music.currentTrack.source === t.source;
+        return `<div class="tw-music-row ${now ? "playing-now" : ""}" data-mplist-play="${i}"><div class="tw-music-row-info"><div class="tw-music-row-title">${now ? "[正播] " : ""}${i + 1}. ${esc(t.name)}</div><div class="tw-music-row-sub">${esc(t.artist)}</div></div><button type="button" class="tw-del-btn" data-mplist-del="${i}">移除</button></div>`;
+      }).join("");
+    }
+
+    music.audio.addEventListener("play", () => { music.isPlaying = true; music.wasPlaying = true; music.isLoading = false; savePersisted(); renderPlayer(); });
+    music.audio.addEventListener("pause", () => { music.isPlaying = false; music.wasPlaying = false; savePersisted(); renderPlayer(); });
+    music.audio.addEventListener("seeked", () => { savePersisted(); });
+    music.audio.addEventListener("ended", () => {
+      music.savedTime = 0;
+      if (music.playMode === "single") { music.audio.currentTime = 0; music.audio.play().catch(() => {}); }
+      else playStep(1);
+    });
+    music.audio.addEventListener("timeupdate", () => {
+      const cur = music.audio.currentTime || 0, dur = music.audio.duration || 0;
+      if (cur > 0) music.savedTime = Math.floor(cur * 10) / 10;
+      if (dur > 0) music.savedDuration = Math.floor(dur * 10) / 10;
+      const cEl = targetDoc.getElementById("twMusicCurTime"), dEl = targetDoc.getElementById("twMusicDurTime"), sk = targetDoc.getElementById("twMusicSeekBar");
+      if (cEl) cEl.textContent = fmt(cur); if (dEl) dEl.textContent = dur ? fmt(dur) : "00:00";
+      if (sk && dur > 0 && !sk.dataset.dragging) sk.value = Math.round((cur / dur) * 100);
+      if (music.lyrics.length) {
+        let ni = 0; for (let i = 0; i < music.lyrics.length; i++) { if (cur >= music.lyrics[i].time - 0.15) ni = i; else break; }
+        if (ni !== music.curLrcIdx) {
+          music.curLrcIdx = ni; renderLyrics();
+          const ms = targetDoc.getElementById("twHomeMiniSub");
+          if (ms && music.isPlaying && music.lyrics[ni]?.text) ms.textContent = music.lyrics[ni].text;
+        }
+      }
+    });
+
+    targetWin.__twMusicTick = setInterval(() => {
+      if (!rootEl.isConnected) { stopMusic(); return; }
+      if (music.isPlaying && music.currentTrack) {
+        music.listenSec++;
+        const el = targetDoc.getElementById("twMusicListenTimeTxt");
+        if (el) el.textContent = `累计伴听 ${fmt(music.listenSec)} · 关手机后台继续播`;
+        if (music.listenSec % 5 === 0) savePersisted();
+      }
+    }, 1000);
+
+    // 11. 萧承稷 AI 互动
+    function getLrcCtx() {
+      if (!music.currentTrack) return "当前尚未播放歌曲。";
+      const cur = music.lyrics[music.curLrcIdx]?.text || "";
+      const near = music.lyrics.length ? music.lyrics.slice(Math.max(0, music.curLrcIdx - 2), Math.min(music.lyrics.length, music.curLrcIdx + 5)).map(l => l.text).join(" / ") : "";
+      return `当前共听：《${music.currentTrack.name}》 - ${music.currentTrack.artist}。` + (cur ? `\n此刻唱到：“${cur}”。` : "") + (near ? `\n歌词节选：${near.slice(0, 200)}` : "");
+    }
+
+        async function triggerXiaoReact(track) {
+      if (!track || music.isTyping) return;
+      music.isTyping = true; renderChat();
+      try {
+        await syncFromWorldbookAndChat(false);
+        const uName = state.userName || detectCurrentUserName();
+        const { lastFullTurn, lastSceneEnding } = getFullStoryContext();
+        const reply = cleanPureText(await callAI(`${uName} 刚刚点了一首《${track.name}》（${track.artist}）与萧承稷一起听。\n${getLrcCtx()}\n【当前最新正剧剧情】：\n${lastFullTurn}\n${lastSceneEnding}\n${getRelationshipAndFamiliarityContext()}\n请让萧承稷紧扣上方最新剧情处境与两人当前真实关系（宫廷线自称“朕”，民间线或私下可称“我”，禁称“孤”），结合曲名与歌词说一句听后感（1~2句，20~55字，不要写动作括号，不要emoji）。直接输出纯文本。`, `共听感言·《${track.name}》`));
+
+        if (reply) {
+          music.chatList.push({ sender: "萧承稷", text: reply, self: false });
+          savePersisted(); addAppBadgeCount("music", 1);
+          if (state.currentApp !== "music" || overlay.classList.contains("tw-hidden")) showWechatNotification(`萧承稷（共听《${track.name}》）`, reply, { app: "music" });
+        }
+      } catch (e) {} finally { music.isTyping = false; renderChat(); }
+    }
+
+        async function triggerChatAi() {
+      const inp = targetDoc.getElementById("twMusicChatInput");
+      if (inp && inp.value.trim()) { music.chatList.push({ sender: state.userName, text: enforceAddressingRules(inp.value.trim()), self: true }); inp.value = ""; savePersisted(); }
+      if (music.isTyping) return;
+      const btn = targetDoc.getElementById("twMusicChatAiBtn"); if (btn) btn.disabled = true;
+      music.isTyping = true; renderChat();
+      try {
+        await syncFromWorldbookAndChat(false);
+        const uName = state.userName || detectCurrentUserName();
+        const { lastFullTurn, lastSceneEnding } = getFullStoryContext();
+        const hist = music.chatList.slice(-16).map(m => m.type === "system" ? `[${m.text}]` : `${m.self ? uName : "萧承稷"}${m.lyricQuote ? `（引词“${m.lyricQuote}”）` : ""}：${m.text}`).join("\n");
+        const resp = await callAI(`这里是 ${uName} 与萧承稷「一起听歌 · 边听边聊」空间。\n${getLrcCtx()}\n【当前最新正剧剧情（严格以此为准）】：\n${lastFullTurn}\n${lastSceneEnding}\n${getRelationshipAndFamiliarityContext()}\n${getNpcCrossAppMemoryBlock("萧承稷")}\n最近聊天：\n${hist || "（刚开启共听，请主动聊起这首歌）"}\n请让萧承稷紧扣当前正剧处境与关系阶段（宫廷线自称“朕”，民间线或私下称“我”，禁称“孤”，严禁替 ${uName} 发言，不要emoji）回复 1~2 条对话。输出纯 JSON 数组：[{"text":"回复1"},{"text":"回复2（可选）"}]`, "共听丝竹·边听边聊");
+
+        music.isTyping = false; renderChat();
+        const m = String(resp).match(/\[[\s\S]*\]/); let arr = [];
+        if (m) { try { arr = JSON.parse(m[0]); } catch (e) { arr = [{ text: cleanPureText(resp) }]; } } else arr = [{ text: cleanPureText(resp) }];
+        let added = 0;
+        for (let i = 0; i < Math.min(2, arr.length); i++) {
+          const txt = cleanPureText(arr[i]?.text || arr[i]); if (!txt) continue;
+          if (i > 0) await new Promise(r => setTimeout(r, 420));
+          music.chatList.push({ sender: "萧承稷", text: txt, self: false }); added++; savePersisted(); renderChat();
+        }
+        if (added) addAppBadgeCount("music", 1);
+      } catch (e) {} finally { music.isTyping = false; renderChat(); if (btn) btn.disabled = false; }
+    }
+
+        async function letXiaoPickSong() {
+      const btn = targetDoc.getElementById("twMusicXiaoPickBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "萧承稷点歌中…"; }
+      music.isTyping = true; renderChat();
+      try {
+        await syncFromWorldbookAndChat(false);
+        const uName = state.userName || detectCurrentUserName();
+        const { lastFullTurn, lastSceneEnding } = getFullStoryContext();
+        const relCtx = getRelationshipAndFamiliarityContext();
+        const played = music.playlist.slice(0, 10).map(t => t.name).join("、");
+        const prompt = `结合萧承稷当前对 ${uName} 的好感度与下方最新正剧剧情，请一次性挑选 5 首契合当前两人关系氛围的【网易云音乐有正版版权且极易播放的中文歌曲（优先古风/独立音乐/网易云热门华语，如银临、河图、许嵩、周深、毛不易、HITA、双笙、陈粒等，避开网易云无版权歌手，勿重复：${played || "无"}）】。\n【当前最新正剧剧情（以此为准，严禁编造未发生之事）】：\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n萧承稷必自称“朕”或“我”（禁称孤，无emoji）。请直接输出纯 JSON 数组（5项）：\n[{"song":"歌名","artist":"歌手","reason":"萧承稷结合当前剧情点这首歌时对 ${uName} 说的一句话30~55字"}]`;
+        const resp = await callAI(prompt, "请萧承稷点歌(网易云筛源)");
+        const m = String(resp).match(/\[[\s\S]*\]/) || String(resp).match(/{[\s\S]*}/);
+        let picks = [];
+        if (m) { const parsed = JSON.parse(m[0]); picks = Array.isArray(parsed) ? parsed : [parsed]; }
+
+        let chosen = null;
+        for (let i = 0; i < picks.length; i++) {
+          const p = picks[i]; if (!p?.song) continue;
+          const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
+          if (btn) btn.textContent = `萧承稷筛选中(${i + 1}/${picks.length})…`;
+          const found = await searchNetease(`${song} ${art}`.trim());
+          if (!found.length) continue;
+
+          for (const cand of found.slice(0, 2)) {
+            const { list: urls, pic } = await collectNeteaseUrls(cand);
+            for (const uObj of urls.slice(0, 4)) {
+              if (await silentTestUrl(uObj.url, 4000)) {
+                chosen = { track: { ...cand, pic: pic || cand.pic }, url: uObj.url, label: uObj.label, reason: cleanPureText(p.reason || `朕挑了这首《${song}》，陪朕听完。`) };
+                break;
+              }
+            }
+            if (chosen) break;
+          }
+          if (chosen) break;
+        }
+
+        music.isTyping = false;
+        if (chosen) {
+          music.chatList.push({ type: "system", text: `萧承稷为你点播了《${chosen.track.name}》 - ${chosen.track.artist}` });
+          music.chatList.push({ sender: "萧承稷", text: chosen.reason, self: false });
+          savePersisted(); renderChat();
+          music.lastReactedKey = `${chosen.track.source}_${chosen.track.id}`;
+          await playTrack(chosen.track, { autoAdd: true, react: false, directUrl: chosen.url, directLabel: chosen.label });
+        } else {
+          renderChat();
+          showModuleSuccessToast("这批网易云备选曲暂未检出可播直链，请再点一次重试");
+        }
+      } catch (e) {}
+      finally { music.isTyping = false; renderChat(); if (btn) { btn.disabled = false; btn.textContent = "请圣上点歌"; } }
+    }
+
+    async function exportToStory() {
+      const btn = targetDoc.getElementById("twMusicToStoryBtn");
+      if (!music.currentTrack && !music.chatList.length) { showModuleSuccessToast("先一起听首歌聊几句吧"); return; }
+      if (btn) { btn.disabled = true; btn.textContent = "转化中…"; }
+      try {
+        const uName = state.userName || detectCurrentUserName(), { lastSceneEnding } = getFullStoryContext();
+        const chatTxt = music.chatList.filter(m => !m.type).slice(-10).map(m => `${m.self ? uName : "萧承稷"}：“${m.text}”`).join("\n");
+        const songDesc = music.currentTrack ? `曲目：《${music.currentTrack.name}》（${music.currentTrack.artist}）` : "共赏丝竹";
+        const scene = cleanPureText(await callAI(`将下方 ${uName} 与萧承稷一起听歌聊天的互动转化为约 130 字【大景王朝古风线下听曲闲谈】第三人称剧情描写，衔接当前场景（${lastSceneEnding || state.location}），严禁出现手机、APP、耳机等现代词与emoji。\n${songDesc}\n对话：\n${chatTxt || "两人并肩听曲。"}`, "共听丝竹转线下"));
+        if (scene) { fillUserChatInput(scene); showModuleSuccessToast("已转化为古风听曲场景并填入酒馆"); }
+      } catch (e) {} finally { if (btn) { btn.disabled = false; btn.textContent = "转线下"; } }
+    }
+
+    // 12. 交互绑定
+    function switchTab(k) {
+      music.activeTab = k || "chat";
+      rootEl.querySelectorAll("button[data-mtab]").forEach(b => b.classList.toggle("active", b.dataset.mtab === music.activeTab));
+      ["chat", "search", "list"].forEach(id => targetDoc.getElementById(`tw-music-pane-${id}`)?.classList.toggle("active", id === music.activeTab));
+      if (k === "list") renderPlaylist(); if (k === "chat") renderChat();
+    }
+    rootEl.querySelectorAll("button[data-mtab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.mtab)));
+
+    function togglePlay() {
+      if (!music.currentTrack) {
+        if (music.playlist.length) playTrack(music.playlist[0], { autoAdd: false, react: true });
+        else { switchTab("search"); showModuleSuccessToast("请先搜一首网易云歌曲"); }
+        return;
+      }
+      if (music.isPlaying) {
+        music.audio.pause();
+      } else if (!music.audio.src) {
+        playTrack(music.currentTrack, { autoAdd: false, react: false, silent: true, seekTo: music.savedTime });
+      } else {
+        music.audio.play().catch(() => playTrack(music.currentTrack, { autoAdd: false, react: false, silent: true, seekTo: music.savedTime }));
+      }
+    }
+
+    targetDoc.getElementById("twMusicPlayBtn")?.addEventListener("click", togglePlay);
+    targetDoc.getElementById("twHomeMiniPlayBtn")?.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
+    targetDoc.getElementById("twMusicPrevBtn")?.addEventListener("click", () => playStep(-1));
+    targetDoc.getElementById("twMusicNextBtn")?.addEventListener("click", () => playStep(1));
+    targetDoc.getElementById("twHomeMiniNextBtn")?.addEventListener("click", (e) => { e.stopPropagation(); playStep(1); });
+    targetDoc.getElementById("twHomeMiniPlayer")?.addEventListener("click", (e) => { if (!e.target.closest("button")) openAppPage("music"); });
+    targetDoc.getElementById("twMusicModeBtn")?.addEventListener("click", () => { const o = ["list", "single", "random"]; music.playMode = o[(o.indexOf(music.playMode) + 1) % o.length]; savePersisted(); renderPlayer(); });
+    targetDoc.getElementById("twMusicAutoReactBtn")?.addEventListener("click", () => { music.autoReact = !music.autoReact; savePersisted(); renderPlayer(); });
+    targetDoc.getElementById("twMusicFavBtn")?.addEventListener("click", () => {
+      const t = music.currentTrack; if (!t) return;
+      const i = music.playlist.findIndex(x => x.id === t.id && x.source === t.source);
+      if (i >= 0) { music.playlist.splice(i, 1); showModuleSuccessToast("已移出共听歌单"); }
+      else { music.playlist.unshift({ ...t, url: t.isLocal ? t.url : "" }); showModuleSuccessToast("已收藏到共听歌单"); }
+      savePersisted(); renderPlayer(); renderPlaylist();
+    });
+
+    const sk = targetDoc.getElementById("twMusicSeekBar");
+    if (sk) {
+      sk.addEventListener("pointerdown", () => { sk.dataset.dragging = "1"; });
+      sk.addEventListener("pointerup", () => { delete sk.dataset.dragging; });
+      sk.addEventListener("change", () => {
+        delete sk.dataset.dragging;
+        if (music.audio.duration > 0) {
+          music.audio.currentTime = (+sk.value / 100) * music.audio.duration;
+          savePersisted();
+        } else if (music.savedDuration > 0) {
+          music.savedTime = (+sk.value / 100) * music.savedDuration;
+          savePersisted();
+          renderPlayer();
+        }
+      });
+    }
+
+    targetDoc.getElementById("twMusicSendLrcBtn")?.addEventListener("click", () => {
+      if (!music.currentTrack) { showModuleSuccessToast("请先播放一首歌曲"); return; }
+      switchTab("chat");
+      const lrc = music.lyrics[music.curLrcIdx]?.text || `正在听《${music.currentTrack.name}》`;
+      music.chatList.push({ sender: state.userName, lyricQuote: lrc, text: "圣上听听这句词，可还入耳？", self: true });
+      savePersisted(); renderChat(); triggerChatAi();
+    });
+    targetDoc.getElementById("twMusicChatSendBtn")?.addEventListener("click", () => {
+      const inp = targetDoc.getElementById("twMusicChatInput"), v = inp ? inp.value.trim() : ""; if (!v) return;
+      inp.value = ""; music.chatList.push({ sender: state.userName, text: enforceAddressingRules(v), self: true }); savePersisted(); renderChat();
+    });
+    targetDoc.getElementById("twMusicChatInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); targetDoc.getElementById("twMusicChatSendBtn")?.click(); } });
+    targetDoc.getElementById("twMusicChatAiBtn")?.addEventListener("click", triggerChatAi);
+    targetDoc.getElementById("twMusicXiaoPickBtn")?.addEventListener("click", letXiaoPickSong);
+    targetDoc.getElementById("twMusicToStoryBtn")?.addEventListener("click", exportToStory);
+    targetDoc.getElementById("twMusicClearChatBtn")?.addEventListener("click", () => { music.chatList = []; music.lastReactedKey = ""; savePersisted(); renderChat(); showModuleSuccessToast("已清空听歌聊天记录"); });
+    targetDoc.getElementById("twMusicChatBox")?.addEventListener("click", (e) => { const d = e.target.closest("button[data-mchat-del]"); if (!d) return; const i = +d.dataset.mchatDel; if (i >= 0 && i < music.chatList.length) { music.chatList.splice(i, 1); savePersisted(); renderChat(); } });
+
+    async function doSearch(ov = "") {
+      const inp = targetDoc.getElementById("twMusicSearchInput"); if (ov && inp) inp.value = ov;
+      const kw = (inp?.value || "").trim(); if (!kw) { showModuleSuccessToast("请输入网易云歌名、歌手或链接"); return; }
+      const btn = targetDoc.getElementById("twMusicSearchBtn"), box = targetDoc.getElementById("twMusicSearchResults");
+      if (btn) { btn.disabled = true; btn.textContent = "搜歌中…"; }
+      if (box) box.innerHTML = `<div class="tw-empty-hint">正在网易云曲库搜寻「${esc(kw)}」…</div>`;
+      try { music.searchResults = await searchNetease(kw); renderSearch(); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "搜网易云"; } }
+    }
+    targetDoc.getElementById("twMusicSearchBtn")?.addEventListener("click", () => doSearch());
+    targetDoc.getElementById("twMusicSearchInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+    targetDoc.getElementById("twMusicQuickChips")?.addEventListener("click", (e) => { const c = e.target.closest(".tw-chip[data-mkw]"); if (c) doSearch(c.dataset.mkw); });
+    targetDoc.getElementById("twMusicSearchResults")?.addEventListener("click", (e) => {
+      const add = e.target.closest("button[data-msearch-add]");
+      if (add) { e.stopPropagation(); const t = music.searchResults[+add.dataset.msearchAdd]; if (t && !music.playlist.some(x => x.id === t.id && x.source === t.source)) { music.playlist.unshift({ ...t }); savePersisted(); renderPlaylist(); renderPlayer(); showModuleSuccessToast(`已收藏《${t.name}》`); } else if (t) showModuleSuccessToast("该曲目已在歌单中"); return; }
+      const row = e.target.closest("[data-msearch-play]");
+      if (row) { const t = music.searchResults[+row.dataset.msearchPlay]; if (t) { playTrack(t, { autoAdd: true, react: true }); switchTab("chat"); } }
+    });
+
+    targetDoc.getElementById("twMusicLocalFileInput")?.addEventListener("change", (ev) => {
+      const f = ev.target.files?.[0]; if (!f) return;
+      playTrack({ id: "local_" + Date.now(), name: f.name.replace(/\.[^.]+$/, ""), artist: "本地藏曲", source: "local", isLocal: true, url: URL.createObjectURL(f), pic: DEF_COV }, { autoAdd: true, react: true });
+      switchTab("chat"); ev.target.value = "";
+    });
+
+    targetDoc.getElementById("twMusicPlaylistBox")?.addEventListener("click", (e) => {
+      const d = e.target.closest("button[data-mplist-del]");
+      if (d) { e.stopPropagation(); const i = +d.dataset.mplistDel; if (i >= 0 && i < music.playlist.length) { music.playlist.splice(i, 1); savePersisted(); renderPlaylist(); renderPlayer(); } return; }
+      const r = e.target.closest("[data-mplist-play]");
+      if (r) { const t = music.playlist[+r.dataset.mplistPlay]; if (t) { playTrack(t, { autoAdd: false, react: true }); switchTab("chat"); } }
+    });
+    targetDoc.getElementById("twMusicClearListBtn")?.addEventListener("click", () => { music.playlist = []; savePersisted(); renderPlaylist(); renderPlayer(); showModuleSuccessToast("已清空共听歌单"); });
+    targetDoc.getElementById("twConfirmClearArchiveBtn")?.addEventListener("click", () => {
+      try { music.audio.pause(); music.audio.src = ""; } catch (e) {}
+      music.isPlaying = false; music.wasPlaying = false;
+      music.currentTrack = null; music.playlist = []; music.lyrics = [];
+      music.savedTime = 0; music.savedDuration = 0;
+      music.chatList = []; music.listenSec = 0; music.lastReactedKey = "";
+      savePersisted(); renderChat(); renderPlaylist(); renderPlayer();
+    });
+
+    // 页面隐藏/离开前立刻保存播放进度
+    targetDoc.addEventListener("visibilitychange", () => {
+      if (!rootEl.isConnected) return;
+      if (targetDoc.hidden) savePersisted(music.boundChatId);
+    });
+    targetWin.addEventListener("beforeunload", () => {
+      if (!rootEl.isConnected) return;
+      savePersisted(music.boundChatId);
+    });
+
+    // 切出/切换存档监听：同存档不重置，不同存档自动隔离并恢复各自听歌记录
+    try {
+      const evOn = typeof eventOn === "function" ? eventOn : (targetWin.eventOn || window.TavernHelper?.eventOn);
+      const tEvents = targetWin.tavern_events || window.tavern_events;
+      if (typeof evOn === "function" && tEvents?.CHAT_CHANGED) {
+        evOn(tEvents.CHAT_CHANGED, () => {
+          if (!rootEl.isConnected) return;
+          savePersisted(music.boundChatId);
+          setTimeout(() => {
+            if (!rootEl.isConnected) return;
+            const newCid = getCurrentChatFileId();
+            if (!newCid || newCid === "default_chat") return;
+            if (newCid === music.boundChatId) {
+              renderPlayer(); renderChat(); renderPlaylist();
+              return;
+            }
+            try { music.audio.pause(); music.audio.src = ""; } catch (e) {}
+            music.isPlaying = false;
+            music.boundChatId = newCid;
+            loadPersisted(newCid);
+            renderPlayer(); renderChat(); renderPlaylist();
+            restoreSavedPlaybackState(false);
+          }, 350);
+        });
+      }
+    } catch (e) {}
+
+    loadPersisted();
+    renderPhoneHomeGrid();
+    renderPlayer();
+    renderChat();
+    renderPlaylist();
+    restoreSavedPlaybackState(true);
+    setTimeout(() => {
+      if (!rootEl.isConnected) return;
+      if (!music.currentTrack && !music.playlist.length && !music.chatList.length) {
+        if (loadPersisted()) {
+          renderPlayer(); renderChat(); renderPlaylist();
+          restoreSavedPlaybackState(true);
+        }
+      }
+    }, 800);
+    if (state.currentApp === "gomoku" || config.lastOpenApp === "gomoku") openAppPage("music");
+  })();
 })();
 
- 
