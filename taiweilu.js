@@ -6016,7 +6016,7 @@ ${styleBlock}
       return;
     }
 
-   const htmlItems = list.map((m, idx) => {
+    const htmlItems = list.map((m, idx) => {
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
         const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
@@ -8493,7 +8493,6 @@ ${styleBlock}
       const row = e.target.closest("[data-msearch-play]");
       if (row) { const t = music.searchResults[+row.dataset.msearchPlay]; if (t) { playTrack(t, { autoAdd: true, react: true }); switchTab("chat"); } }
     });
-
     targetDoc.getElementById("twMusicLocalFileInput")?.addEventListener("change", (ev) => {
       const f = ev.target.files?.[0]; if (!f) return;
       playTrack({ id: "local_" + Date.now(), name: f.name.replace(/\.[^.]+$/, ""), artist: "本地藏曲", source: "local", isLocal: true, url: URL.createObjectURL(f), pic: DEF_COV }, { autoAdd: true, react: true });
