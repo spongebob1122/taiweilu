@@ -1174,15 +1174,44 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
   }
 
-  let wechatBannerTimer = null;
+    let wechatBannerTimer = null;
   function showWechatNotification(senderName, previewText, jumpTarget = { app: "chat", chatTab: "dm", npc: "", mailId: "" }) {
     triggerFabGlowReminder();
     const banner = targetDoc.getElementById("twWechatBanner"), avatarEl = targetDoc.getElementById("twWechatAvatar");
     const senderEl = targetDoc.getElementById("twWechatSender"), msgEl = targetDoc.getElementById("twWechatPreview");
     if (!banner || !senderEl || !msgEl) return;
-    const isMail = jumpTarget.app === "mailbox";
-    if (avatarEl) avatarEl.textContent = isMail ? "信" : String(senderName || "宫").charAt(0);
-    senderEl.textContent = senderName || "太微宫传信";
+
+    if (avatarEl) {
+      // 清除外层默认背景与内边距，用来放真实头像
+      avatarEl.style.background = "transparent";
+      avatarEl.style.padding = "0";
+      avatarEl.style.overflow = "hidden";
+
+      const isGroup = jumpTarget.app === "chat" && jumpTarget.chatTab === "chatroom";
+      if (isGroup) {
+        // 群聊弹窗：显示古风朱砂金框「群」字印章头像（绝不再切出❓乱码）
+        avatarEl.innerHTML = `<div class="tw-mom-avatar-box" style="width:36px;height:36px;background:linear-gradient(135deg,#8f2922 0%,#4a120e 100%);border:1.5px solid #ffe8a3;color:#fff8eb;font-size:15px;"><span>群</span></div>`;
+      } else {
+        // 单聊 / 信匣 / 朋友圈 / 听歌弹窗：提取出对应的 NPC 名字，直接渲染他的专属头像！
+        let npcRaw = jumpTarget.npc || "";
+        if (!npcRaw) {
+          const bracketMatch = String(senderName || "").match(/【(.*?)】/);
+          if (bracketMatch) {
+            npcRaw = bracketMatch[1];
+          } else {
+            npcRaw = String(senderName || "")
+              .replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "")
+              .replace(/（.*?）|\(.*?\)/g, "")
+              .split(/[·：:\s]/)[0]
+              .trim();
+          }
+        }
+        const { pureName } = parsePureNameAndRole(npcRaw || "萧承稷");
+        avatarEl.innerHTML = buildMomentsAvatarHtml(pureName || "萧承稷", false, 36);
+      }
+    }
+
+    senderEl.textContent = String(senderName || "太微宫传信").replace(/^[\uD800-\uDBFF][\uDC00-\uDFFF]\s*/, "");
     msgEl.textContent = cleanPureText(previewText).slice(0, 44);
     banner.dataset.jumpApp = jumpTarget.app || "chat";
     banner.dataset.jumpChatTab = jumpTarget.chatTab || "dm";
@@ -1192,6 +1221,7 @@
     if (wechatBannerTimer) clearTimeout(wechatBannerTimer);
     wechatBannerTimer = setTimeout(() => banner.classList.remove("show"), 5200);
   }
+
 
   function addApiLog(entry) {
     const now = new Date(), pad = (n) => String(n).padStart(2, "0");
@@ -6173,37 +6203,15 @@ ${styleBlock}
   }
 
 
-    async function appendChatMessagesWithDelay(msgList) {
+      async function appendChatMessagesWithDelay(msgList) {
     let lastSender = "", lastText = "", realMsgCount = 0;
-    const rawFiltered = (msgList || []).filter(r => !r || !r.sender || !isNpcMatchingUser(r.sender));
-    // 若 AI 某条普通群聊消息还是写成了超过 24 字且带句号/叹号/问号的长句，自动帮它拆成同一个人的 2 条连发短句！
-    const filteredList = [];
-    rawFiltered.forEach(item => {
-      if (!item || item.type || !item.text || item.recall || String(item.text).length <= 24) {
-        filteredList.push(item);
-        return;
-      }
-      const chunks = String(item.text).split(/(?<=[。！？!?\n])\s*/).map(s => s.trim()).filter(Boolean);
-      if (chunks.length >= 2 && chunks.length <= 3) {
-        chunks.forEach((ck, cIdx) => {
-          filteredList.push({
-            ...item,
-            text: ck.replace(/[。]+$/, ""),
-            quote: cIdx === 0 ? item.quote : null,
-            recall: false
-          });
-        });
-      } else {
-        filteredList.push(item);
-      }
-    });
-
+    const filteredList = (msgList || []).filter(r => !r || !r.sender || !isNpcMatchingUser(r.sender));
     for (let i = 0; i < filteredList.length; i++) {
       const r = filteredList[i];
       if (!r) continue;
       const isSys = r.type === "join" || r.type === "system" || r.type === "narration" || r.sender === "系统" || r.sender === "system" || r.sender === "旁白";
-      const prevSender = i > 0 ? filteredList[i - 1]?.sender : "";
-      await new Promise(res => setTimeout(res, i === 0 ? 240 : (r.sender && r.sender === prevSender ? 280 : 420)));
+      await new Promise(res => setTimeout(res, i === 0 ? 300 : 480));
+
 
       if (isSys) {
         const sysTxt = (r.type === "narration" || r.sender === "旁白")
@@ -7233,7 +7241,8 @@ ${styleBlock}
       const themeInfo = getGroupThemePromptBlock(hasRecentUserMsg, state.groupLockedTheme, state.groupLockedCustomText);
       const castDirective = buildDiverseGroupCastDirective(state.groupLockedTheme, mentionedList);
 
-      const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}${targetDirective}\n请模拟真实鲜活的微信群聊节奏，紧接上面的对话与当前主题【${themeInfo.name}】聊起来！\n【核心要求】：\n1. 总共输出 ${msgCount} 条消息（仅限上方指定的核心登场人物发言！必须出现【同一个人连续发 2~3 条短句】、以及【某人话说到一半被别人插嘴打断，他又接着发下一条把话说完】的真实微信群聊感）！\n2. 每条消息必须极简短（2~15字以内口语短句），严禁任何人发一整段长句！\n3. 艾特人时必须在名字后打空格（如 "@${state.userName} 过来"）。\n4. 中途可穿插 1 条 {"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"} 进群提示，可随机给 1 条消息设 "recall": true。严禁代替 ${state.userName} 发言！\n请直接输出纯 JSON 数组：\n[{"sender": "姓名", "text": "微信短句（2~15字）", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}]`;
+            const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${typeof castDirective !== "undefined" ? castDirective : ""}${targetDirective}\n请紧接上面的对话与当前主题【${themeInfo.name}】自然热聊起来！\n- 每条消息语句完整自然、长短适中（约 10~35 字，不要写死板长篇大论，也绝不要写话说到一半被打断的半截话；某人话多时可自然分段连发两三条）；\n- 艾特人时在名字后加空格（如 "@${state.userName} "）；\n- 中途可穿插 1 条 {"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"} 进群提示与 1 条 {"type": "narration", "text": "..."} 现场旁白，可随机给 1 条消息设 "recall": true。严禁代替 ${state.userName} 发言！\n输出 ${msgCount} 项 JSON 数组（普通发言格式为 {"sender": "姓名", "text": "完整自然的群聊消息", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}）：`;
+
 
       const resp = await callAI(prompt, "太微群聊回复");
       state.chatroomTyping = false;
@@ -8365,7 +8374,7 @@ ${styleBlock}
     music.audio.addEventListener("pause", () => { music.isPlaying = false; music.wasPlaying = false; savePersisted(); renderPlayer(); });
     music.audio.addEventListener("seeked", () => { savePersisted(); });
     music.audio.addEventListener("ended", () => {
-      music.savedTime = 0;
+           music.savedTime = 0;
       if (music.playMode === "single") { music.audio.currentTime = 0; music.audio.play().catch(() => {}); }
       else playStep(1);
     });
@@ -8466,7 +8475,7 @@ ${styleBlock}
         let chosen = null;
         for (let i = 0; i < picks.length; i++) {
           const p = picks[i]; if (!p?.song) continue;
-                    const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
+          const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
           if (btn) btn.textContent = `萧承稷筛选中(${i + 1}/${picks.length})…`;
           const found = await searchNetease(`${song} ${art}`.trim());
           if (!found.length) continue;
@@ -8681,4 +8690,4 @@ ${styleBlock}
     }, 800);
     if (state.currentApp === "gomoku" || config.lastOpenApp === "gomoku") openAppPage("music");
   })();
-})();
+})(); 
