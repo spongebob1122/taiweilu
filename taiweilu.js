@@ -5173,7 +5173,7 @@ ${styleBlock}
       roomView.style.display = inRoom ? "block" : "none";
     }
 
-    // 1. 渲染微信式联系人列表（带未读红点与最新消息置顶）
+    // 1. 渲染微信式联系人列表
     if (contactBox) {
       if (state.dmViewMode === "room" && state.dmActiveNpc && typeof clearDmUnreadCount === "function") {
         clearDmUnreadCount(state.dmActiveNpc);
@@ -5196,7 +5196,7 @@ ${styleBlock}
       });
 
       const sortedNpcs = [...state.dmNpcOptions].sort((a, b) => {
-        const aPure = parsePureNameAndRole(a.name || a.id).pureName;
+        const aPure = parsePureNameAndRole(a.name || n.id).pureName;
         const bPure = parsePureNameAndRole(b.name || b.id).pureName;
         const aHist = state.dmHistories[a.id] || state.dmHistories[aPure] || [];
         const bHist = state.dmHistories[b.id] || state.dmHistories[bPure] || [];
@@ -5264,7 +5264,7 @@ ${styleBlock}
       }).join("") || `<div class="tw-empty-hint">未找到匹配的联系人</div>`;
     }
 
-    // 2. 渲染点进去后的 1v1 聊天窗口（每条消息都带「引用 / 删除」按钮）
+    // 2. 渲染点进去后的 1v1 聊天窗口
     const box = targetDoc.getElementById("twDmBox");
     if (!box) return;
     const npcId = state.dmActiveNpc || "萧承稷";
@@ -5280,63 +5280,70 @@ ${styleBlock}
     }
     const list = state.dmHistories[npcId];
 
-    // 直接在 box.onclick 上绑定高优先级点击接管（彻底杜绝点不动的问题！）
-    box.onclick = function (e) {
-      const curNpcId = state.dmActiveNpc || "萧承稷";
-      const curPure = parsePureNameAndRole(curNpcId).pureName;
-      const curList = state.dmHistories[curNpcId] || state.dmHistories[curPure] || [];
+    // 使用 capture 捕获阶段 + stopImmediatePropagation() 彻底阻断底下旧监听器二次翻转！
+    if (!box._hasBoundRecallFix) {
+      box._hasBoundRecallFix = true;
+      box.addEventListener("click", function (e) {
+        const curNpcId = state.dmActiveNpc || "萧承稷";
+        const curPure = parsePureNameAndRole(curNpcId).pureName;
+        const curList = state.dmHistories[curNpcId] || state.dmHistories[curPure] || [];
 
-      const qBtn = e.target.closest("button[data-dm-quote-idx]");
-      if (qBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const targetMsg = curList[Number(qBtn.getAttribute("data-dm-quote-idx"))];
-        if (targetMsg && !targetMsg.type) {
-          state.dmQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
-          updateDmQuoteBar();
-          targetDoc.getElementById("twDmInput")?.focus();
-        }
-        return;
-      }
-      const pBtn = e.target.closest("button[data-dm-peek-idx]");
-      if (pBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(pBtn.getAttribute("data-dm-peek-idx"));
-        const targetMsg = curList[idx];
-        if (targetMsg && targetMsg.type === "recall") {
-          targetMsg.showRecalled = !targetMsg.showRecalled;
-          saveCurrentChatSessionData(false);
-          renderDmSection();
-        }
-        return;
-      }
-      const delCatchBtn = e.target.closest("button[data-dm-del-catch-idx]");
-      if (delCatchBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(delCatchBtn.getAttribute("data-dm-del-catch-idx"));
-        const targetMsg = curList[idx];
-        if (targetMsg) {
-          if (targetMsg.catchGroupId) {
-            state.dmHistories[curNpcId] = curList.filter(item => item.catchGroupId !== targetMsg.catchGroupId);
-          } else {
-            curList.splice(idx, 1);
+        const qBtn = e.target.closest("button[data-dm-quote-idx]");
+        if (qBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const targetMsg = curList[Number(qBtn.getAttribute("data-dm-quote-idx"))];
+          if (targetMsg && !targetMsg.type) {
+            state.dmQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
+            updateDmQuoteBar();
+            targetDoc.getElementById("twDmInput")?.focus();
           }
-          saveCurrentChatSessionData(false);
-          renderDmSection();
+          return;
         }
-        return;
-      }
-      const dBtn = e.target.closest("button[data-dm-del-idx]");
-      if (dBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(dBtn.getAttribute("data-dm-del-idx"));
-        if (idx >= 0 && idx < curList.length) {
-          curList.splice(idx, 1);
-          saveCurrentChatSessionData(false);
-          renderDmSection();
+        const pBtn = e.target.closest("button[data-dm-peek-idx]");
+        if (pBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(pBtn.getAttribute("data-dm-peek-idx"));
+          const targetMsg = curList[idx];
+          if (targetMsg && targetMsg.type === "recall") {
+            const prevScroll = box.scrollTop;
+            targetMsg.showRecalled = !Boolean(targetMsg.showRecalled);
+            saveCurrentChatSessionData(false);
+            renderDmSection();
+            box.scrollTop = prevScroll;
+          }
+          return;
         }
-        return;
-      }
-    };
+        const delCatchBtn = e.target.closest("button[data-dm-del-catch-idx]");
+        if (delCatchBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(delCatchBtn.getAttribute("data-dm-del-catch-idx"));
+          const targetMsg = curList[idx];
+          if (targetMsg) {
+            if (targetMsg.catchGroupId) {
+              state.dmHistories[curNpcId] = curList.filter(item => item.catchGroupId !== targetMsg.catchGroupId);
+            } else {
+              curList.splice(idx, 1);
+            }
+            saveCurrentChatSessionData(false);
+            renderDmSection();
+          }
+          return;
+        }
+        const dBtn = e.target.closest("button[data-dm-del-idx]");
+        if (dBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(dBtn.getAttribute("data-dm-del-idx"));
+          if (idx >= 0 && idx < curList.length) {
+            const prevScroll = box.scrollTop;
+            curList.splice(idx, 1);
+            saveCurrentChatSessionData(false);
+            renderDmSection();
+            box.scrollTop = prevScroll;
+          }
+          return;
+        }
+      }, true);
+    }
 
     if (!list.length && !state.dmTyping) {
       box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;">当前与【${activeFullLabel}】的传音记录为空白。<br>点「发送」可先发出消息，点右侧 ✦ 按钮让对方回复，或点右上角「同步开聊」。</div>`;
@@ -5348,11 +5355,12 @@ ${styleBlock}
       const delBtnHtml = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删除</button>`;
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const peekBtn = (!isSelfRecall && m.originalText)
+        const recallSecretText = m.originalText || m.recalledText || m.rawText || "（对方手快撤回了半句话，字迹已模糊）";
+        const peekBtn = !isSelfRecall
           ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}" style="pointer-events:auto;cursor:pointer;">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
-        const revealBox = (!isSelfRecall && m.originalText && m.showRecalled)
-          ? `<div class="tw-recalled-reveal-box">${enforceAddressingRules(m.originalText)}</div>`
+        const revealBox = (!isSelfRecall && m.showRecalled)
+          ? `<div class="tw-recalled-reveal-box" style="display:block !important;margin-top:6px;">${enforceAddressingRules(recallSecretText)}</div>`
           : "";
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtnHtml}</div>${revealBox}</div>`;
       }
@@ -6037,44 +6045,51 @@ ${styleBlock}
     const box = targetDoc.getElementById("twChatroomBox");
     if (!box) return;
 
-    // 直接在群聊容器 box.onclick 上挂载高优先级点击接管（确保引用、查看撤回、删除 100% 能点！）
-    box.onclick = function (e) {
-      const qBtn = e.target.closest("button[data-chat-quote-idx]");
-      if (qBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(qBtn.getAttribute("data-chat-quote-idx"));
-        const targetMsg = state.groupMessages[idx];
-        if (targetMsg && !targetMsg.type) {
-          state.chatQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
-          updateChatQuoteBar();
-          targetDoc.getElementById("twChatroomInput")?.focus();
+    // 使用 capture 捕获阶段 + stopImmediatePropagation() 彻底阻断底下旧监听器二次翻转！
+    if (!box._hasBoundChatRecallFix) {
+      box._hasBoundChatRecallFix = true;
+      box.addEventListener("click", function (e) {
+        const qBtn = e.target.closest("button[data-chat-quote-idx]");
+        if (qBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(qBtn.getAttribute("data-chat-quote-idx"));
+          const targetMsg = state.groupMessages[idx];
+          if (targetMsg && !targetMsg.type) {
+            state.chatQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
+            updateChatQuoteBar();
+            targetDoc.getElementById("twChatroomInput")?.focus();
+          }
+          return;
         }
-        return;
-      }
-      const pBtn = e.target.closest("button[data-chat-peek-idx]");
-      if (pBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(pBtn.getAttribute("data-chat-peek-idx"));
-        const targetMsg = state.groupMessages[idx];
-        if (targetMsg && targetMsg.type === "recall") {
-          targetMsg.showRecalled = !targetMsg.showRecalled;
-          saveCurrentChatSessionData(false);
-          renderChatroom();
+        const pBtn = e.target.closest("button[data-chat-peek-idx]");
+        if (pBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(pBtn.getAttribute("data-chat-peek-idx"));
+          const targetMsg = state.groupMessages[idx];
+          if (targetMsg && targetMsg.type === "recall") {
+            const prevScroll = box.scrollTop;
+            targetMsg.showRecalled = !Boolean(targetMsg.showRecalled);
+            saveCurrentChatSessionData(false);
+            renderChatroom();
+            box.scrollTop = prevScroll;
+          }
+          return;
         }
-        return;
-      }
-      const dBtn = e.target.closest("button[data-chat-del-idx]");
-      if (dBtn) {
-        e.preventDefault(); e.stopPropagation();
-        const idx = Number(dBtn.getAttribute("data-chat-del-idx"));
-        if (idx >= 0 && idx < state.groupMessages.length) {
-          state.groupMessages.splice(idx, 1);
-          saveCurrentChatSessionData(false);
-          renderChatroom();
+        const dBtn = e.target.closest("button[data-chat-del-idx]");
+        if (dBtn) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const idx = Number(dBtn.getAttribute("data-chat-del-idx"));
+          if (idx >= 0 && idx < state.groupMessages.length) {
+            const prevScroll = box.scrollTop;
+            state.groupMessages.splice(idx, 1);
+            saveCurrentChatSessionData(false);
+            renderChatroom();
+            box.scrollTop = prevScroll;
+          }
+          return;
         }
-        return;
-      }
-    };
+      }, true);
+    }
 
     const list = Array.isArray(state.groupMessages) ? state.groupMessages : [];
     const hasChatHistory = list.length > 0;
@@ -6119,11 +6134,12 @@ ${styleBlock}
       const delBtnHtml = `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删除</button>`;
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const peekBtn = (!isSelfRecall && m.originalText)
+        const recallSecretText = m.originalText || m.recalledText || m.rawText || "（对方手快撤回了半句话，字迹已模糊）";
+        const peekBtn = !isSelfRecall
           ? `<button type="button" class="tw-peek-recall-btn" data-chat-peek-idx="${idx}" style="pointer-events:auto;cursor:pointer;">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
-        const revealBox = (!isSelfRecall && m.originalText && m.showRecalled)
-          ? `<div class="tw-recalled-reveal-box">${stripInlineRoleBrackets(m.originalText)}</div>`
+        const revealBox = (!isSelfRecall && m.showRecalled)
+          ? `<div class="tw-recalled-reveal-box" style="display:block !important;margin-top:6px;">${stripInlineRoleBrackets(recallSecretText)}</div>`
           : "";
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span>${peekBtn}${delBtnHtml}</div>${revealBox}</div>`;
       }
@@ -8449,7 +8465,7 @@ ${styleBlock}
         if (m) { const parsed = JSON.parse(m[0]); picks = Array.isArray(parsed) ? parsed : [parsed]; }
 
         let chosen = null;
-        for (let i = 0; i < picks.length; i++) {
+                for (let i = 0; i < picks.length; i++) {
           const p = picks[i]; if (!p?.song) continue;
           const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
           if (btn) btn.textContent = `萧承稷筛选中(${i + 1}/${picks.length})…`;
@@ -8562,8 +8578,7 @@ ${styleBlock}
       savePersisted(); renderChat(); triggerChatAi();
     });
     targetDoc.getElementById("twMusicChatSendBtn")?.addEventListener("click", () => {
-      const inp = targetDoc.getElementById("twMusicChatInput"), v = inp ? 
-        inp.value.trim() : ""; if (!v) return;
+      const inp = targetDoc.getElementById("twMusicChatInput"), v = inp ? inp.value.trim() : ""; if (!v) return;
       inp.value = ""; music.chatList.push({ sender: state.userName, text: enforceAddressingRules(v), self: true }); savePersisted(); renderChat();
     });
     targetDoc.getElementById("twMusicChatInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); targetDoc.getElementById("twMusicChatSendBtn")?.click(); } });
