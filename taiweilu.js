@@ -5290,7 +5290,7 @@ ${styleBlock}
     const htmlItems = list.map((m, idx) => {
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = isSelfRecall ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>` : "";
+        const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         const peekBtn = (!isSelfRecall && m.originalText)
           ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
@@ -5301,7 +5301,9 @@ ${styleBlock}
       }
       if (m.type === "system" || m.type === "join") {
         const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
-        const delCatchBtn = isCatchTip ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>` : "";
+        const delCatchBtn = isCatchTip
+          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>`
+          : `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
       }
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
@@ -5310,7 +5312,7 @@ ${styleBlock}
       const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
         ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
       return `
         <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
           ${msgAvatarHtml}
@@ -5320,6 +5322,7 @@ ${styleBlock}
           </div>
         </div>`;
     });
+
     if (state.dmTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 ${activePureName} 正在输入中……</div>`);
     }
