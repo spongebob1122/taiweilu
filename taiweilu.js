@@ -38,15 +38,19 @@
     "萧承稷": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
     "萧四郎": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
     "萧四爷": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
+    "赫连铮": "https://i.imgs.ovh/2026/12/02/2d94afb5acd1a225e0ddcf80e633c89f.png",
+    "洛铮": "https://i.imgs.ovh/2026/12/02/2d94afb5acd1a225e0ddcf80e633c89f.png",
     "温言酌": "https://i.imgs.ovh/2026/11/26/36db2727e7a63a54aacdb02aa80739f8.png",
     "赵怀安": "https://i.imgs.ovh/2026/11/26/d50f46be498a0ead13cadb6e18a82aaf.png",
     "裴玄度": "https://i.imgs.ovh/2026/11/26/dbf02be72363a2c230f2ad77f66737e7.png",
     "陆敬": "https://i.imgs.ovh/2026/11/26/48feff0e6727c1dbf9f86e22554da814.jpg",
+    "陆靖": "https://i.imgs.ovh/2026/11/26/48feff0e6727c1dbf9f86e22554da814.jpg",
     "沈砚": "https://i.imgs.ovh/2026/11/26/aa06a5932bcac9f2becb676c9bedb5bb.png",
     "谢无咎": "https://i.imgs.ovh/2026/11/26/7a1c6bd61c601d230d96c18ff9c808d5.png",
     "霍惊弦": "https://i.imgs.ovh/2026/11/26/58dbf08ccb32a79bf842610dd02d9b99.png",
     "卫凛": "https://i.imgs.ovh/2026/11/26/ee6903af5f6a5bd10bf1436ccfd3fa3d.png"
   };
+
 
 
   // 古风默认方块头像配色池（朱砂、黛青、胭脂、檀金、藏蓝、紫棠、竹青、赭石）
@@ -126,20 +130,20 @@
 
   const GROUP_CHAT_THEMES = {
     story_sync: { name: "同步当前剧情", userCentric: false, isIf: false, desc: "紧扣当前酒馆最新时间节点的太微宫日常、前朝政事与六宫动向展开群聊。大家各自聊手头的差事、宫内见闻或互相斗嘴，像真实微信群一样自然鲜活，不要全员围着女主转。" },
-    user_empress_harem: { name: "我是女帝", userCentric: true, isIf: true, desc: "【女皇独尊后宫IF线·女主中心】女主是至高无上的大景女皇陛下！萧承稷、沈砚、陆敬、谢无咎、霍惊弦、温言酌、裴玄度、卫凛及后宫诸妃全都是女皇陛下的后宫成员，全员围绕女皇陛下争风吃醋、邀宠修罗场拉满！萧承稷在此IF线自称为“我”，禁止自称为“朕”" },
+    user_empress_harem: { name: "我是女帝", userCentric: true, isIf: true, desc: "【女皇独尊后宫IF线·女主中心】女主是至高无上的大景女皇陛下！萧承稷、沈砚、陆靖、谢无咎、霍惊弦、温言酌、裴玄度、卫凛及后宫诸妃全都是女皇陛下的后宫成员，全员围绕女皇陛下争风吃醋、邀宠修罗场拉满！萧承稷在此IF线自称为“我”，禁止自称为“朕”" },
     palace_gossip: { name: "深宫八卦吃瓜", userCentric: false, isIf: false, desc: "围绕东西六宫争宠笑话、尚食局抢菜、内务府克扣、哪家宫人闹乌龙等深宫八卦热烈吃瓜吐槽。大家聊各自的宫中见闻与死对头八卦，不要全员围着女主转。" },
     street_fun: { name: "长安市井趣闻", userCentric: false, isIf: false, desc: "围绕长安东西两市奇珍、醉仙楼新酒、平康坊名曲、西市胡商宝马与民间奇闻畅聊。大家聊吃喝玩乐、跑马听曲与坊市新鲜事，不要全员围着女主转。" },
-    if_modern: { name: "现代豪门集团", userCentric: false, isIf: true, desc: "【现代职场豪门AU】太微集团总裁萧承稷、首席特助沈砚、安保总监陆敬、投资大鳄谢无咎、富二代小少爷霍惊弦与各位高管女明星在公司大群的爆笑日常。" },
-    if_campus: { name: "皇家重点高中", userCentric: false, isIf: true, desc: "【现代校园AU】太微一中学生会长萧承稷、学神沈砚、校霸陆敬、逃课打球的霍惊弦、小卖部老板谢无咎、校医温言酌在校园群的热闹斗嘴。" },
-    if_scifi: { name: "星际帝国舰队", userCentric: false, isIf: true, desc: "【星际科幻AU】最高统帅萧承稷、首席参谋官沈砚、机甲司令陆敬、星际走私商谢无咎、首席医官温言酌在星舰公共频道的跨星系吐槽。" },
-    if_genderbend: { name: "全员性转女尊", userCentric: false, isIf: true, desc: "【全员性转女尊大景AU】冷艳女帝萧承稷与后宫男宠贤夫们（端庄崔清漪公子、桀骜将门郎秦昭华、散漫江南富少苏枕月、女相沈砚、女将军陆敬）的反转群聊。" },
+    if_modern: { name: "现代豪门集团", userCentric: false, isIf: true, desc: "【现代职场豪门AU】太微集团总裁萧承稷、首席特助沈砚、安保总监陆靖、投资大鳄谢无咎、富二代小少爷霍惊弦与各位高管女明星在公司大群的爆笑日常。" },
+    if_campus: { name: "皇家重点高中", userCentric: false, isIf: true, desc: "【现代校园AU】太微一中学生会长萧承稷、学神沈砚、校霸陆靖、逃课打球的霍惊弦、小卖部老板谢无咎、校医温言酌在校园群的热闹斗嘴。" },
+    if_scifi: { name: "星际帝国舰队", userCentric: false, isIf: true, desc: "【星际科幻AU】最高统帅萧承稷、首席参谋官沈砚、机甲司令陆靖、星际走私商谢无咎、首席医官温言酌在星舰公共频道的跨星系吐槽。" },
+    if_genderbend: { name: "全员性转女尊", userCentric: false, isIf: true, desc: "【全员性转女尊大景AU】冷艳女帝萧承稷与后宫男宠贤夫们（端庄崔清漪公子、桀骜将门郎秦昭华、散漫江南富少苏枕月、女相沈砚、女将军陆靖）的反转群聊。" },
     custom: { name: "自定义群聊主题", userCentric: false, isIf: true, desc: "" }
   };
 
   const BASE_DM_NPC_CATALOG = [
     { id: "萧承稷", name: "萧承稷", display: "萧承稷（圣上）", title: "甘露殿 · 圣上", seal: "御笔亲敕", keywords: ["萧承稷", "陛下", "圣人", "圣上"], personality: "大景圣上，必自称“朕”或私下对熟人称“我”（禁称“孤”）。冷峻威严、城府极深、掌控欲强，说话简短直接，私下对女主护短细腻、占有欲深重。" },
     { id: "沈砚", name: "沈砚", display: "沈砚（中书侍郎）", title: "政事堂 · 中书侍郎", seal: "清臣私印", keywords: ["沈砚", "沈清臣", "沈侍郎"], personality: "字清臣，寒门辅政重臣。温润守礼、理智冷静、考虑周全，面对感情克制隐忍，动心后占有欲极强。" },
-    { id: "陆敬", name: "陆敬", display: "陆敬（镇国大将军）", title: "北衙禁军 · 大统领", seal: "怀远兵符", keywords: ["陆敬", "陆怀远", "陆大将军", "陆统领"], personality: "字怀远，禁军统帅。爽朗直率、重情护短、武将风范，说话痛快直接。" },
+    { id: "陆靖", name: "陆靖", display: "陆靖（镇国大将军）", title: "北衙禁军 · 大统领", seal: "怀远兵符", keywords: ["陆靖", "陆怀远", "陆大将军", "陆统领"], personality: "字怀远，禁军统帅。爽朗直率、重情护短、武将风范，说话痛快直接。" },
     { id: "谢无咎", name: "谢无咎", display: "谢无咎（四海商行老板）", title: "醉仙楼 · 长安首富", seal: "四海商印", keywords: ["谢无咎", "谢老板"], personality: "表面风流随性、算账精明、爱开玩笑，实则重情讲义气、考虑周密。" },
     { id: "霍惊弦", name: "霍惊弦", display: "霍惊弦（定远侯世子）", title: "飞龙厩 · 小侯爷", seal: "惊弦私记", keywords: ["霍惊弦", "小侯爷"], personality: "19岁少年心性，活泼开朗、爱笑爱闹、直接热烈，喜欢搜罗西市好玩物品送人。" },
     { id: "温言酌", name: "温言酌", display: "温言酌（太医署院判）", title: "尚药局 · 御前侍医", seal: "太医署印", keywords: ["温言酌", "温太医", "温院判"], personality: "表面温和，实则极有主见，说话直接不留情面，唯一敢逼萧承稷喝苦药的人。" },
@@ -162,32 +166,42 @@
     { id: "小禄子", name: "小禄子", display: "小禄子（御前小内侍）", title: "甘露殿 · 奉茶内侍", seal: "甘露内记", keywords: ["小禄子", "陈禄"], personality: "自称“奴婢”，机灵乖巧、口风极严。" }
   ];
 
-  const NPC_FANCY_JOIN_MAP = {
+      const NPC_FANCY_JOIN_MAP = {
     "萧承稷": ["萧承稷 转动着墨玉扳指冷着脸进入了聊天室", "萧承稷 刚批完一摞奏章、带着一身低气压进入了聊天室"],
     "沈砚": ["沈砚 搁下紫毫笔、端着雨前龙井温雅地进入了聊天室", "沈砚 从政事堂卷宗堆里抬起头进入了聊天室"],
-    "陆敬": ["陆敬 按着腰间横刀大步流星闯进了聊天室", "陆敬 刚从北苑校场练完剑、擦着汗进入了聊天室"],
+    "陆靖": ["陆靖 按着腰间横刀大步流星闯进了聊天室", "陆靖 刚从北苑校场练完剑、擦着汗进入了聊天室"],
+    "陆靖": ["陆靖 按着腰间横刀大步流星闯进了聊天室", "陆靖 刚从北苑校场练完剑、擦着汗进入了聊天室"],
     "谢无咎": ["谢无咎 摇着描金折扇、拨着算盘笑眯眯进入了聊天室", "谢无咎 拎着两坛醉仙楼新酿的梨花白溜达进了聊天室"],
     "霍惊弦": ["霍惊弦 牵着西域细犬翻墙溜进了聊天室", "霍惊弦 拎着马球杆风风火火地冲进了聊天室"],
     "温言酌": ["温言酌 端着一碗冒热气的苦药慢条斯理进入了聊天室", "温言酌 一边翻看《千金方》一边踱步进入了聊天室"],
     "裴玄度": ["裴玄度 手持《大景律疏》面无表情地进入了聊天室", "裴玄度 刚从大理寺审完案、衣摆带风进入了聊天室"],
     "卫凛": ["卫凛 抱剑守在廊下、沉默地加入了聊天室", "卫凛 巡视完甘露殿宫道后安静进入了聊天室"],
+    "赫连铮": ["赫连铮 晃着左耳赤金狼牙耳坠、漫不经心地闯进了聊天室", "赫连铮 披着玄金窄袖胡袍、带着一身塞外风雪气进入了聊天室"],
+    "洛铮": ["洛铮 把玩着西域玉杯、似笑非笑地踱步进了聊天室"],
     "赵怀安": ["赵怀安 躬着身子、拂尘一甩悄无声息进入了聊天室", "赵怀安 揣着皇城司密报低头进入了聊天室"],
+    "小禄子": ["小禄子 捧着刚沏好的雨前龙井小跑进了聊天室", "小禄子 踮着脚尖在甘露殿廊下探头进了聊天室"],
+    "岁寒": ["岁寒 刚替甘露殿换好银丝炭笼、规规矩矩进了聊天室"],
+    "惊蛰": ["惊蛰 捧着茶盘小心翼翼地跟进了聊天室"],
+    "苏云娘": ["苏云娘 刚从尚食局小厨房端出新做的点心进了聊天室"],
+    "沈碧螺": ["沈碧螺 拿着软尺与江南云锦料子轻声细语进了聊天室"],
+    "宋姑姑": ["宋姑姑 捧着秘阁古籍舆图、沉静端庄地进了聊天室"],
     "苏枕月": ["苏枕月 嗑着奶油瓜子、斜倚软榻进入了聊天室", "苏枕月 刚听完一出折子戏、懒洋洋进入了聊天室"],
     "秦昭华": ["秦昭华 拎着镶金马鞭、明艳张扬地跨进了聊天室", "秦昭华 刚同人比完投壶、气势汹汹进入了聊天室"],
-    "崔清漪": ["崔清漪 端着青花茶盏、仪态万方地步入了聊天室", "崔清漪 由宫女扶着、冷淡矜持地进入了聊天室"],
+    "崔清漪": ["崔清漪 端着青花茶盏、仪态万方地步入了聊天室", "崔清漪 端着淑景殿主位的架子、冷淡矜持地进入了聊天室"],
     "柳如絮": ["柳如絮 拢了拢素色披风、携着竹叶清香进入了聊天室", "柳如絮 合上手中诗卷安静进入了聊天室"],
     "卢婉兮": ["卢婉兮 帕子掩唇、眼波流转地走入了聊天室", "卢婉兮 带着满身名贵熏香进入了聊天室"],
     "萧承泽": ["萧承泽 抱着刚满月的小猎犬偷偷摸摸溜进了聊天室", "萧承泽 趁太傅不注意逃课钻进了聊天室"],
     "周妙音": ["周妙音 涂着新买的胭脂、左顾右盼地进了聊天室"],
-    "郑芷兰": ["郑芷兰 垂着眼眸、捏着佛珠轻步走入了聊天室"],
+    "郑芷兰": ["郑芷兰 垂着眼眸、捏着帕子轻步走入了聊天室"],
     "韩怜儿": ["韩怜儿 眼眶微红、扶着门框怯生生进入了聊天室"],
-    "沈青禾": ["沈青禾 怀里抱着刚晒干的甘草片、贴着墙根溜进了聊天室"]
+    "沈青禾": ["沈青禾 怀里抱着刚晒干的甘草片、贴着墙根溜进了聊天室"],
+    "柳三娘": ["柳三娘 拎着百味斋刚出炉的酥山点心匣子爽朗进了聊天室"],
+    "顾清商": ["顾清商 拨弄着琵琶弦、眼波流转地从听雨楼进了聊天室"],
+    "洛青衣": ["洛青衣 拍开一坛高昌葡萄酒、豪爽地跨进了聊天室"],
+    "白芷": ["白芷 背着济世堂的小药箱、闻着草药香蹦跳进了聊天室"],
+    "钟离弦": ["钟离弦 抱琴立于曲江画舫船头、冷淡地加入了聊天室"]
   };
 
-  const FALLBACK_MOMENTS_AUTHORS = [
-    "苏枕月", "秦昭华", "霍惊弦", "谢无咎", "温言酌", "小禄子",
-    "柳如絮", "陆敬", "苏云娘", "崔清漪", "洛青衣", "沈砚"
-  ];
 
   const SPY_CARD_META = [
     { key: "visitors", icon: "👥", title: "今日见客", sub: "宣政延英 · 召对往来" },
@@ -229,7 +243,8 @@
 
   let config = {
     theme: "xuanpaper", autoMasterAll: true,
-    autoModules: { status: true, plot: true, world: true, mailbox: true, forum: true },
+    autoModules: { status: true, plot: true, world: true, mailbox: true, forum: true, dm: true },
+
     plotWordLimit: DEFAULT_PLOT_WORD_LIMIT, plotCustomPrompt: DEFAULT_PLOT_CUSTOM_PROMPT,
     chatMemoryCount: 20,
     groupChatTheme: "story_sync", groupChatCustomThemeText: "", lastKnownUserName: "",
@@ -434,6 +449,8 @@
     if (typeof config.autoModules.world !== "boolean") config.autoModules.world = true;
     if (typeof config.autoModules.mailbox !== "boolean") config.autoModules.mailbox = true;
     if (typeof config.autoModules.forum !== "boolean") config.autoModules.forum = true;
+    if (typeof config.autoModules.dm !== "boolean") config.autoModules.dm = true;
+
 
     // 保护后台注入开关跨档不变
     if (!config.bgInjectMailMode) config.bgInjectMailMode = "auto";
@@ -593,7 +610,8 @@
     chatQuoteTarget: null, dmQuoteTarget: null, showAtPicker: false, atFilterKeyword: "",
     groupMessages: [], groupHistories: {}, groupLockedTheme: "story_sync", groupLockedCustomText: "", pendingGroupThemeSwitch: null,
     dmNpcOptions: [...BASE_DM_NPC_CATALOG],
-    dmActiveNpc: "萧承稷", dmHistories: {}, dmTyping: false, chatroomTyping: false,
+    dmActiveNpc: "萧承稷", dmViewMode: "list", dmUnreadCounts: {}, dmHistories: {}, dmTyping: false, chatroomTyping: false,
+
     tacitMode: "guess_xiao", tacitTopic: "日常小习惯与怪癖", tacitData: null, tacitUserChoices: {},
     emperorSpyData: null, emperorSpyRevealed: {},
     emperorActiveDetailKey: null, emperorCardClickCount: 0, emperorPeekAccumulatedSec: 0,
@@ -614,11 +632,30 @@
   }
 
 
-  function clearAppBadgeCount(appId) {
+    function clearAppBadgeCount(appId) {
     if (!appId || !state.appUnreadBadges) return;
     delete state.appUnreadBadges[appId];
     renderPhoneHomeGrid();
   }
+
+  function addDmUnreadCount(npcIdOrName, delta = 1, forceAdd = false) {
+    if (!npcIdOrName) return;
+    const { pureName } = parsePureNameAndRole(npcIdOrName);
+    const key = pureName || npcIdOrName;
+    const isModalOpen = !targetDoc.getElementById("twModalOverlay")?.classList.contains("tw-hidden");
+    const isViewingThisRoom = isModalOpen && state.currentApp === "chat" && state.activeChatTab === "dm" && state.dmViewMode === "room" && (state.dmActiveNpc === npcIdOrName || parsePureNameAndRole(state.dmActiveNpc).pureName === key);
+    if (!forceAdd && isViewingThisRoom) return;
+    if (!state.dmUnreadCounts || typeof state.dmUnreadCounts !== "object") state.dmUnreadCounts = {};
+    state.dmUnreadCounts[key] = (Number(state.dmUnreadCounts[key]) || 0) + Math.max(1, Number(delta) || 1);
+  }
+
+  function clearDmUnreadCount(npcIdOrName) {
+    if (!npcIdOrName || !state.dmUnreadCounts) return;
+    const { pureName } = parsePureNameAndRole(npcIdOrName);
+    delete state.dmUnreadCounts[npcIdOrName];
+    if (pureName) delete state.dmUnreadCounts[pureName];
+  }
+
 
     function explicitClearCurrentArchive() {
     state.savedAt = 0;
@@ -639,7 +676,8 @@
     state.groupLockedTheme = config.groupChatTheme || "story_sync";
     state.groupLockedCustomText = config.groupChatCustomThemeText || "";
     state.pendingGroupThemeSwitch = null;
-    state.dmActiveNpc = "萧承稷"; state.dmHistories = {};
+    state.dmActiveNpc = "萧承稷"; state.dmViewMode = "list"; state.dmUnreadCounts = {}; state.dmHistories = {};
+
     state.tacitData = null; state.tacitUserChoices = {};
     state.dmTyping = false; state.chatroomTyping = false;
     state.emperorSpyData = null; state.emperorSpyRevealed = {}; state.emperorActiveDetailKey = null;
@@ -703,8 +741,10 @@
     }
     if (parsed.tacitData !== undefined) state.tacitData = parsed.tacitData;
     if (parsed.tacitUserChoices && typeof parsed.tacitUserChoices === "object") state.tacitUserChoices = parsed.tacitUserChoices;
-    if (parsed.dmActiveNpc) state.dmActiveNpc = parsed.dmActiveNpc;
+        if (parsed.dmActiveNpc) state.dmActiveNpc = parsed.dmActiveNpc;
+    if (parsed.dmUnreadCounts && typeof parsed.dmUnreadCounts === "object") state.dmUnreadCounts = parsed.dmUnreadCounts;
     if (parsed.dmHistories && typeof parsed.dmHistories === "object") state.dmHistories = parsed.dmHistories;
+
     if (Array.isArray(parsed.dmCustomNpcs) && parsed.dmCustomNpcs.length) {
       const merged = [...BASE_DM_NPC_CATALOG];
       parsed.dmCustomNpcs.forEach(c => { if (c && c.id && !merged.some(m => m.id === c.id)) merged.push(c); });
@@ -827,7 +867,8 @@
       groupMessages: state.groupMessages, groupHistories: state.groupHistories,
       groupLockedTheme: state.groupLockedTheme, groupLockedCustomText: state.groupLockedCustomText,
       tacitData: state.tacitData, tacitUserChoices: state.tacitUserChoices,
-      dmActiveNpc: state.dmActiveNpc, dmHistories: state.dmHistories,
+      dmActiveNpc: state.dmActiveNpc, dmUnreadCounts: state.dmUnreadCounts, dmHistories: state.dmHistories,
+
       dmCustomNpcs: state.dmNpcOptions.filter(x => x.isDynamic),
       emperorSpyData: state.emperorSpyData, emperorSpyRevealed: state.emperorSpyRevealed,
       emperorCardClickCount: state.emperorCardClickCount,
@@ -912,7 +953,7 @@
     "萧承稷": "圣上", "萧四郎": "外乡客", "萧四爷": "京城豪客", "萧承泽": "端王", "萧承瑞": "恭亲王", "萧承礼": "废庶人",
     "崔清漪": "淑妃", "秦昭华": "德妃", "卢婉兮": "修仪", "苏枕月": "丽嫔",
     "柳如絮": "婕妤", "郑芷兰": "美人", "周妙音": "才人", "韩怜儿": "宝林", "沈青禾": "选侍",
-    "沈砚": "中书侍郎", "陆敬": "镇国大将军", "温言酌": "太医署院判", "霍惊弦": "定远侯世子",
+    "沈砚": "中书侍郎", "陆靖": "镇国大将军", "温言酌": "太医署院判", "霍惊弦": "定远侯世子",
     "谢无咎": "皇商", "裴玄度": "大理寺卿", "卫凛": "羽林中郎将", "崔玄礼": "门下侍中",
     "卢承宗": "吏部尚书", "赵度": "户部尚书", "柳宗元": "刑部尚书", "温庭筠": "翰林学士",
     "魏征": "御史大夫", "秦武": "左金吾卫大将军", "顾长风": "朔方节度使", "侯君集": "幽州节度使",
@@ -926,9 +967,10 @@
     "顾清商": "听雨楼花魁", "洛青衣": "酒肆老板娘", "白芷": "坐堂女医", "柳三娘": "商行掌柜",
     "崔明远": "校书郎", "沈星河": "太学生", "燕十三": "漕帮总舵主", "钟离弦": "第一琴师",
     "秦老四": "黑市头目", "阿古拉": "铁勒质子", "穆罕": "波斯胡商", "慧觉大师": "佛寺主持",
-    "裴昭": "裴府长姐", "秦妈妈": "裴府管事", "墨竹": "裴府护院", "晚晴": "陪嫁丫鬟",
-    "裴卢氏": "裴氏二夫人", "裴二夫人": "裴氏伯母", "裴婉儿": "裴氏表妹"
+    "赫连铮": "铁勒少汗", "洛铮": "北境互市使", "赫连勃": "铁勒老可汗", "赫连枭": "铁勒大王子",
+    "拓跋燕": "铁勒副使", "苍狼": "贴身护卫", "阿史那·苍": "贴身护卫", "晚晴": "陪嫁丫鬟", "胡老六": "山庄大管家"
   };
+
 
   function parsePureNameAndRole(rawNameStr, fallbackTitle = "") {
     let s = String(rawNameStr || "").replace(/\[.*?\]/g, "").trim();
@@ -1055,20 +1097,27 @@
     return s;
   }
 
-    function highlightMentionsHtml(rawText) {
-    const safe = stripInlineRoleBrackets(rawText || "");
+      function highlightMentionsHtml(rawText) {
+    const uName = state.userName || detectCurrentUserName();
+    let safe = stripInlineRoleBrackets(rawText || "");
     const knownNames = [
       "全体成员",
+      uName,
       ...Object.keys(NPC_ROLE_LOOKUP || {}),
       ...(Array.isArray(state.dmNpcOptions) ? state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName) : [])
     ].filter(Boolean);
     const uniqueNames = [...new Set(knownNames)].sort((a, b) => b.length - a.length);
     const namePattern = uniqueNames.map(n => escapeRegExp(n)).join("|");
-    const reg = namePattern
-      ? new RegExp(`(@(?:${namePattern}|[\\u4e00-\\u9fa5]{2,3}(?=\\s|$|[，。！？、：,:!?.])))`, "g")
-      : /(@[\u4e00-\u9fa5]{2,3}(?=\s|$|[，。！？、：,:!?.]))/g;
-    return safe.replace(reg, '<b class="tw-at-highlight">$1</b>');
+    if (!namePattern) return safe;
+
+    // 精准锁死已知人名边界，哪怕AI没打空格也绝不把后面的正文吞进@高亮里，并自动补上1个空格与正文隔开
+    const reg = new RegExp(`(@(?:${namePattern}))([\\s，。！？、：,:!?.]*)`, "g");
+    return safe.replace(reg, (match, atPart, tailSep) => {
+      const sep = tailSep || " ";
+      return `<b class="tw-at-highlight">${atPart}</b>${sep}`;
+    });
   }
+
 
 
   function normalizeMomentsRealName(rawName, fallbackIdx = 0) {
@@ -1215,13 +1264,14 @@
       { id: "崔明远", name: "崔明远", display: "崔明远（校书郎）", title: "校书郎", seal: "清河明远", keywords: ["崔明远", "探花"], personality: "23岁清河崔氏嫡长孙、新科探花、秘书省校书郎，表面温和有礼，实则极重世家门第。" }
     ],
     wife: [
-      { id: "裴昭", name: "裴昭", display: "裴昭（裴府长姐）", title: "裴府长姐", seal: "裴氏阿姊", keywords: ["裴昭", "阿姊", "长姐"], personality: "裴玄度亲长姐，温和宽厚、通透豁达，极疼爱弟媳，常帮弟弟递台阶或替弟媳挡驾。" },
-      { id: "晚晴", name: "晚晴", display: "晚晴（陪嫁丫鬟）", title: "陪嫁丫鬟", seal: "晚晴私记", keywords: ["晚晴"], personality: "女主贴身陪嫁丫鬟，活泼机灵、护主心切，最先察觉圣上看夫人的眼神不对劲。" },
-      { id: "墨竹", name: "墨竹", display: "墨竹（裴府护院）", title: "裴府护院", seal: "墨竹随行", keywords: ["墨竹"], personality: "裴玄度贴身随从兼护院统领，机警沉稳、武艺高强，负责护送夫人与传递密信。" },
-      { id: "秦妈妈", name: "秦妈妈", display: "秦妈妈（裴府管事）", title: "裴府管事", seal: "裴府内院", keywords: ["秦妈妈"], personality: "裴府内院管事妈妈，忠心护短、厨艺极好，全心向着夫人。" },
-      { id: "裴卢氏", name: "裴卢氏", display: "裴卢氏（裴氏二夫人）", title: "裴氏二夫人", seal: "河东裴氏", keywords: ["裴卢氏", "裴二夫人", "伯母"], personality: "河东裴氏掌事伯母，势利刻薄，常拿宗族规矩与子嗣压人，企图塞人进裴府。" },
-      { id: "裴婉儿", name: "裴婉儿", display: "裴婉儿（裴氏表妹）", title: "裴氏表妹", seal: "婉儿花笺", keywords: ["裴婉儿", "表妹"], personality: "河东裴氏旁支表妹，娇纵虚荣，仰慕裴玄度权势容貌，妄图上位。" }
+      { id: "赫连铮", name: "赫连铮", display: "赫连铮（铁勒少汗/洛铮）", title: "北境互市使·少汗", seal: "玄金狼印", keywords: ["赫连铮", "洛铮", "少汗", "狼主", "夫君"], personality: "北境铁勒汗国少汗（狼主），入长安化名北境互市使/豪商少东家“洛铮”。散漫不羁、玩世不恭、城府极深，与女主协议成婚后先婚后爱，与萧承稷是宿命死对头，察觉萧承稷觊觎自己夫人后会明里暗里强势反击较劲。" },
+      { id: "苍狼", name: "苍狼", display: "苍狼（贴身护卫）", title: "浮玉山庄·护卫统领", seal: "王帐苍狼", keywords: ["苍狼", "阿史那·苍", "阿史那苍"], personality: "本名阿史那·苍，铁勒王帐第一勇士，日常扮作浮玉山庄哑巴马夫，沉默寡言、武艺高强，对少汗赫连铮与夫人死心塌地。" },
+      { id: "晚晴", name: "晚晴", display: "晚晴（陪嫁丫鬟）", title: "浮玉山庄·陪嫁丫鬟", seal: "晚晴私记", keywords: ["晚晴"], personality: "女主贴身陪嫁丫鬟，活泼机灵、心直口快、唯女主是从，日常陪女主料理浮玉山庄内院并帮忙打掩护。" },
+      { id: "胡老六", name: "胡老六", display: "胡老六（山庄大管家）", title: "浮玉山庄·大管家", seal: "浮玉商印", keywords: ["胡老六"], personality: "浮玉山庄大管家，实为铁勒驻长安二十年老暗桩，精明圆滑、八面玲珑，熟知京城权贵规矩与城外密道，对主母极为恭敬周到。" },
+      { id: "拓跋燕", name: "拓跋燕", display: "拓跋燕（互市副使）", title: "铁勒使团·副使", seal: "拓跋鞭印", keywords: ["拓跋燕"], personality: "铁勒右贤王之女、北境互市使团副使，明艳泼辣、骄横善妒，自幼痴恋赫连铮并以未来可汗妃自居，常在山庄或宫宴上找女主麻烦。" },
+      { id: "赫连枭", name: "赫连枭", display: "赫连枭（铁勒大王子）", title: "铁勒汗国·大王子", seal: "北境主战", keywords: ["赫连枭", "大王子"], personality: "赫连铮异母长兄，暴戾贪婪、有勇无谋，嫉恨赫连铮掌权，暗中勾结大景旧党企图抓捕女主或刺杀赫连铮。" }
     ]
+
   };
 
     function detectActiveStoryBranchAndWorldbook() {
@@ -1229,8 +1279,9 @@
     const chatText = recentMsgs.map(m => m.raw || "").join("\n") + "\n" + (state.location || "") + "\n" + (state.userIdentity || "");
     const uId = String(state.userIdentity || "");
 
-    // 1. 臣妻线（大理寺卿裴玄度之妻·光德坊裴府栖梧院）
-    const isWifeRoute = /(裴府|光德坊|栖梧院|正心斋|外命妇|裴昭|晚晴|墨竹|秦妈妈|裴卢氏|裴婉儿|夫君.*裴玄度|裴玄度.*夫君)/.test(chatText) || /外臣妇|臣妻|裴夫人|命妇/.test(uId);
+      // 1. 敌妻线（北境铁勒少汗赫连铮/化名北境互市使洛铮之协议妻子·居延寿坊浮玉山庄）
+    const isWifeRoute = /(赫连铮|洛铮|浮玉山庄|铁勒少汗|狼主|拓跋燕|苍狼|阿史那|胡老六|赫连枭|赫连勃|互市使.*妻|洛夫人|少汗夫人)/.test(chatText) || /敌妻|外使之妻|洛夫人|少汗夫人|互市使夫人|外妇/.test(uId);
+
 
     // 2. 民间线/舞姬（平康坊听雨楼清倌舞姬·萧四爷包场点舞）
     const isDancerRoute = !isWifeRoute && (/(清倌|听雨楼.*舞|平康坊.*舞姬|萧四爷|包场点舞|脱籍文书|乐籍)/.test(chatText) || /舞姬|清倌|乐籍/.test(uId));
@@ -1238,7 +1289,7 @@
     // 3. 破镜重圆线（昔日设局背叛萧四郎潜逃多年，今被抓回关押大理寺北狱诏狱/提调太微宫罪奴）
     const isReunionRoute = !isWifeRoute && !isDancerRoute && (/(大理寺北狱|诏狱|重犯牢房|前朝旧案余孽|潜逃多年|政敌指使|设局构陷|铁链加身|罪奴.*伺候|提调入太微宫)/.test(chatText) || /罪奴|阶下囚|死囚|重犯|破镜重圆/.test(uId));
 
-    // 4. 民间线/民女（长安独门小院·救下遇刺重伤的萧四郎、沈砚、陆敬暂住西厢房）
+    // 4. 民间线/民女（长安独门小院·救下遇刺重伤的萧四郎、沈砚、陆靖暂住西厢房）
     const isFolkGirlRoute = !isWifeRoute && !isDancerRoute && !isReunionRoute && (/(西厢房|落魄兄弟|独门小院|叩门求助|养伤.*烧火|养伤.*劈柴|化名.*萧四郎)/.test(chatText) || /民女/.test(uId));
 
     // 5. 后宫线（居西六宫芳林殿·配掌事宫女书筠、陪嫁宫女阿禾）
@@ -1313,7 +1364,7 @@
 【五、全员NPC名录与显示格式最高铁律】：
 ⚠️ 显示格式死命令：仅在【选人列表、群聊/朋友圈头衔栏、信件寄件人栏】显示职位（萧承稷的职位一律为「圣上」）；而在【小剧场正文、奏折朱批反应、书信正文、聊天台词、故事摘要】等一切文章叙述中，提及任何人物【只准写纯姓名（如萧承稷、沈砚、霍惊弦）】，严禁在文章人名后加（圣上）、（中书侍郎）等职业括号！方括号 [...] 仅供后台参考，严禁写出！
 1. 【帝王皇室】：萧承稷（圣上）[男·居甘露殿，民间线化名萧四郎/萧四爷]、萧承泽（端王）[男·七弟]、萧承瑞（恭亲王）[男·长兄]、萧承礼（废庶人）[男·囚宗正寺]。
-2. 【萧承稷生死挚友与前朝重臣（均为男，宫内与民间线皆为核心群像）】：沈砚（中书侍郎）、陆敬（镇国大将军）、谢无咎（皇商）、霍惊弦（定远侯世子）、温言酌（太医署院判）、卫凛（羽林中郎将）、裴玄度（大理寺卿）、崔玄礼（门下侍中）、卢承宗（吏部尚书）、赵度（户部尚书）、柳宗元（刑部尚书）、温庭筠（翰林学士）、魏征（御史大夫）、秦武（左金吾卫大将军）、顾长风（朔方节度使）、侯君集（幽州节度使）。
+2. 【萧承稷生死挚友与前朝重臣（均为男，宫内与民间线皆为核心群像）】：沈砚（中书侍郎）、陆靖（镇国大将军）、谢无咎（皇商）、霍惊弦（定远侯世子）、温言酌（太医署院判）、卫凛（羽林中郎将）、裴玄度（大理寺卿）、崔玄礼（门下侍中）、卢承宗（吏部尚书）、赵度（户部尚书）、柳宗元（刑部尚书）、温庭筠（翰林学士）、魏征（御史大夫）、秦武（左金吾卫大将军）、顾长风（朔方节度使）、侯君集（幽州节度使）。
 3. 【宫外长安民间NPC（民间民女线与舞姬线核心人物）】：顾清商（听雨楼花魁）[女·平康坊老板娘兼皇城司暗探]、柳三娘（商行掌柜）[女·东市锦绣阁与百味斋大掌柜]、洛青衣（酒肆老板娘）[女·西市胡月酒肆老板娘]、白芷（坐堂女医）[女·延寿坊济世堂女医，温言酌弟子]、沈星河（太学生）[男·崇仁坊兰亭书局少东家，沈砚堂弟]、钟离弦（第一琴师）[男·曲江春水舫乐师]、崔明远（校书郎）[男·清河崔氏探花郎]、燕十三（漕帮总舵主）[男·广运潭码头大当家]、秦老四（黑市头目）[男·西市地下鬼市负责人]、阿古拉（铁勒质子）[男·鸿胪寺三王子]、穆罕（波斯胡商）[男·西市宝玉行大老板]、慧觉大师（佛寺主持）[男·大慈恩寺高僧]。
 4. 【后宫妃嫔（自称妾/妾身）】：崔清漪（淑妃）[女·居淑景殿]、秦昭华（德妃）[女·居承香殿]、卢婉兮（修仪）[女·居凝华殿]、苏枕月（丽嫔）[女·居玉照宫]、柳如絮（婕妤）[女·居听竹轩]、郑芷兰（美人）[女·居流霞阁]、周妙音（才人）[女·居揽月阁]、韩怜儿（宝林）[女·居秋水居]、沈青禾（选侍）[女·居翠微居]。
 5. 【内廷宫人（均自称奴婢）】：赵怀安（内侍总管）[男·太监]、小禄子（御前内侍）[男·太监]、小顺子（传事太监）[男]、福全（掌灯太监）[男]、岁寒（掌事宫女）[女·甘露殿]、惊蛰（奉茶宫女）[女·甘露殿]、宋姑姑（掌书女官）[女·秘阁]、苏云娘（尚食女官）[女·尚食局]、沈碧螺（司衣女官）[女·尚衣局]、林清河（御前太医）[男·尚药局]、魏长顺（造办管事）[男·太监]、冯保（守库太监）[男·大盈库]、韩烈（御马监副使）[男·飞龙厩]、莫姑姑（掌罚女官）[女·暴室]、锦书（掌事宫女）[女]、钱三禄（首领太监）[男]、翡翠（贴身宫女）[女]、素心（贴身宫女）[女]、红袖（贴身宫女）[女]、丹橘（掌事宫女）[女]、王大宝（首领太监）[男]、迎春（贴身宫女）[女]、听雪（贴身宫女）[女]、杏儿（粗使宫女）[女]、小桂子（洒扫太监）[男]。（⚠️书筠、阿禾仅在女主为后妃身份时可用）。${branchRosterBlock}${dynamicWbNpcsText}`;
@@ -1369,16 +1420,19 @@
     return s;
   }
 
-  const cleanPureText = (raw) => stripProseRoleBrackets(enforceAddressingRules(
+    const cleanPureText = (raw) => stripProseRoleBrackets(enforceAddressingRules(
     String(raw || "")
       .replace(/<[^>]+>/g, "")
       .replace(/[`*#~|]/g, "")
-      // 注意：这里用 [ \t]+ 只清除水平空格，绝不吞掉 \n 换行符，保护小剧场分段！
+      // 先用占位符保护 @名字 后面的空格不被吞掉
+      .replace(/(@[\u4e00-\u9fa5]{1,5})[ \t]+/g, "$1\u00A0")
       .replace(/([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])[ \t]+([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])/g, "$1$2")
       .replace(/([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])[ \t]+([\u4e00-\u9fa5，。！？；：、“”‘’（）《》【】…—])/g, "$1$2")
+      .replace(/\u00A0/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim()
   ));
+
 
 
 
@@ -1393,7 +1447,8 @@
   const styleEl = targetDoc.createElement("style");
   styleEl.id = "tw-floating-style";
   styleEl.textContent = `
-    #tw-floating-root { --bg-paper:#f3ead8; --bg-card:rgba(251,246,234,0.92); --bg-nav:#e5d6bc; --bg-sub:rgba(226,211,183,0.62); --border-outer:#8c6239; --border-inner:#c4a472; --border-soft:#cbb58d; --head-grad:linear-gradient(135deg,#5e1d18 0%,#7d2922 55%,#511814 100%); --fab-grad:linear-gradient(145deg,#7a241d 0%,#4a120e 100%); --text-main:#2b2018; --text-sub:#6e5a49; --accent:#852922; --accent-strong:#591611; --gold:#b88a3e; --head-text:#f7ead0; --paper-vignette:inset 0 0 48px rgba(110,78,40,0.2); font-family:"STKaiti","Kaiti SC","Noto Serif SC","Songti SC","Microsoft YaHei",serif; color:var(--text-main); z-index:2147483647; }
+    @import url("https://fontsapi.zeoseven.com/72/main/result.css");
+    #tw-floating-root { --bg-paper:#f3ead8;--bg-card:rgba(251,246,234,0.92); --bg-nav:#e5d6bc; --bg-sub:rgba(226,211,183,0.62); --border-outer:#8c6239; --border-inner:#c4a472; --border-soft:#cbb58d; --head-grad:linear-gradient(135deg,#5e1d18 0%,#7d2922 55%,#511814 100%); --fab-grad:linear-gradient(145deg,#7a241d 0%,#4a120e 100%); --text-main:#2b2018; --text-sub:#6e5a49; --accent:#852922; --accent-strong:#591611; --gold:#b88a3e; --head-text:#f7ead0; --paper-vignette:inset 0 0 48px rgba(110,78,40,0.2); font-family:"STKaiti","Kaiti SC","Noto Serif SC","Songti SC","Microsoft YaHei",serif; color:var(--text-main); z-index:2147483647; }
     #tw-floating-root[data-theme="white"] { --bg-paper:#ffffff; --bg-card:rgba(250,250,252,0.92); --bg-nav:#f2f3f6; --bg-sub:rgba(242,244,248,0.75); --border-outer:#646c78; --border-inner:#c2c7d0; --border-soft:#dcdfe6; --head-grad:linear-gradient(135deg,#2c323b 0%,#404854 55%,#232830 100%); --fab-grad:linear-gradient(145deg,#3c4452 0%,#1e232b 100%); --text-main:#1d2129; --text-sub:#606875; --accent:#39424e; --accent-strong:#14181f; --gold:#9c8050; --head-text:#ffffff; --paper-vignette:inset 0 0 36px rgba(0,0,0,0.04); }
     #tw-floating-root[data-theme="celadon"] { --bg-paper:#e6efe9; --bg-card:rgba(244,250,247,0.92); --bg-nav:#cfdfd8; --bg-sub:rgba(205,223,215,0.68); --border-outer:#466e62; --border-inner:#86aba0; --border-soft:#a9c4bc; --head-grad:linear-gradient(135deg,#22423a 0%,#355e53 55%,#1d3831 100%); --fab-grad:linear-gradient(145deg,#355e53 0%,#1b362f 100%); --text-main:#1b2b27; --text-sub:#526e66; --accent:#2c594e; --accent-strong:#173830; --gold:#527d70; --head-text:#ebf5f1; --paper-vignette:inset 0 0 48px rgba(45,85,73,0.16); }
     #tw-floating-root[data-theme="obsidian"] { --bg-paper:#1e1b18; --bg-card:rgba(40,35,30,0.92); --bg-nav:#27221d; --bg-sub:rgba(53,46,39,0.75); --border-outer:#b88d44; --border-inner:#6e552b; --border-soft:#4d4134; --head-grad:linear-gradient(135deg,#120f0d 0%,#2b221a 55%,#14110e 100%); --fab-grad:linear-gradient(145deg,#382c20 0%,#14110e 100%); --text-main:#e6dac6; --text-sub:#a3927b; --accent:#d4a857; --accent-strong:#f0c97d; --gold:#c79a4b; --head-text:#f5dfb3; --paper-vignette:inset 0 0 55px rgba(0,0,0,0.55); }
@@ -1401,6 +1456,7 @@
     #tw-floating-root[data-theme="palace"] { --bg-paper:rgba(255, 250, 243, 0.85); --bg-card:rgba(255, 255, 255, 0.78); --bg-nav:rgba(250, 239, 222, 0.75); --bg-sub:rgba(247, 236, 218, 0.65); --border-outer:rgba(205, 162, 90, 0.85); --border-inner:rgba(255, 255, 255, 0.88); --border-soft:rgba(212, 175, 112, 0.42); --head-grad:linear-gradient(135deg, rgba(168, 52, 46, 0.88) 0%, rgba(201, 134, 68, 0.82) 52%, rgba(148, 42, 38, 0.88) 100%); --fab-grad:linear-gradient(145deg, rgba(182, 58, 50, 0.9) 0%, rgba(138, 38, 32, 0.92) 100%); --text-main:#332018; --text-sub:#785c49; --accent:#9e2f28; --accent-strong:#6e1813; --gold:#c99846; --head-text:#fffaf0; --paper-vignette:inset 0 0 38px rgba(255, 255, 255, 0.65); }
     #tw-floating-root[data-theme="newspaper"] { --bg-paper:#ece5d5; --bg-card:rgba(244,239,228,0.92); --bg-nav:#dfd6c3; --bg-sub:rgba(228,220,203,0.75); --border-outer:#221e1a; --border-inner:#524a40; --border-soft:#8c8273; --head-grad:linear-gradient(180deg, #1f1b18 0%, #2e2924 100%); --fab-grad:linear-gradient(145deg, #2b2622 0%, #14110f 100%); --text-main:#1a1715; --text-sub:#575047; --accent:#8f241e; --accent-strong:#14110f; --gold:#7a6a53; --head-text:#f4efe4; --paper-vignette:inset 0 0 40px rgba(40, 32, 22, 0.14); font-family:"Songti SC","Noto Serif SC","SimSun","STSong",serif; }
     #tw-floating-root * { box-sizing:border-box; }
+    #tw-floating-root .tw-fab-calligraphy { font-family:"Zhi Mang Xing",cursive,serif !important; font-weight:normal !important; }
     #tw-floating-root.tw-chat-inactive { display:none !important; }
     @keyframes twPulseTyping { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
     @keyframes twBubblePop { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
@@ -1696,15 +1752,28 @@
     .tw-log-tag.ok { background:rgba(70, 120, 80, 0.16); color:#265934; }
     .tw-log-tag.err { background:rgba(168, 36, 30, 0.18); color:#9e1e18; }
     .tw-log-detail { color:var(--text-sub); word-break:break-all; }
-    .tw-wp-preview { width:100%; height:92px; border-radius:8px; border:1.5px dashed var(--border-outer); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-sub); margin-bottom:8px; overflow:hidden; position:relative; }
+     .tw-wp-preview { width:100%; height:92px; border-radius:8px; border:1.5px dashed var(--border-outer); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-sub); margin-bottom:8px; overflow:hidden; position:relative; }
+    .tw-wx-contact-list { height:435px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:2px; }
+    .tw-wx-contact-item { display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--bg-sub); border:1px solid var(--border-soft); border-radius:10px; cursor:pointer; transition:all .15s ease; position:relative; }
+    .tw-wx-contact-item:hover { background:var(--bg-card); border-color:var(--accent); transform:translateX(2px); }
+    .tw-wx-contact-item.has-chat { background:var(--bg-card); border-left:3.5px solid var(--accent); }
+    .tw-wx-avatar-wrap { position:relative; flex-shrink:0; display:flex; }
+    .tw-wx-unread-dot { position:absolute; top:-4px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#e6392e; color:#fff; font-size:9.5px; font-weight:bold; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff8eb; box-shadow:0 2px 5px rgba(0,0,0,0.35); z-index:3; font-family:sans-serif; }
+    .tw-wx-contact-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .tw-wx-contact-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .tw-wx-contact-name { font-size:13px; font-weight:bold; color:var(--accent-strong); display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tw-wx-contact-preview { font-size:11.5px; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tw-wx-msg-row { display:flex; align-items:flex-start; gap:8px; width:100%; animation:twBubblePop .22s ease-out; }
+    .tw-wx-msg-row.self { flex-direction:row-reverse; }
   `;
+
   targetDoc.head.appendChild(styleEl);
 
   const rootEl = targetDoc.createElement("div");
   rootEl.id = "tw-floating-root";
   rootEl.setAttribute("data-theme", config.theme || "xuanpaper");
   rootEl.innerHTML = `
-    <div class="tw-fab-ball" id="twFabBall" title="点击展开太微玉简小手机（可上下拖动）">
+      <div class="tw-fab-ball" id="twFabBall" title="点击展开太微玉简小手机（可上下拖动）">
       <span class="tw-fab-dot"></span>
       <span style="position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(232,193,98,.45) 0%,rgba(167,124,50,.15) 52%,transparent 72%);animation:twPulseGlow 3s ease-in-out infinite;pointer-events:none;"></span>
       <span style="position:absolute;inset:6px;border:1px solid rgba(245,214,123,.48);border-radius:5px;transform:rotate(45deg);box-shadow:0 0 10px rgba(217,185,106,.28);pointer-events:none;"></span>
@@ -1713,8 +1782,8 @@
         <span style="position:absolute;bottom:-2.5px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:#fff6d1;box-shadow:0 0 8px #fff0b8,0 0 14px #e5b95c;"></span>
       </span>
       <span style="position:absolute;inset:5px;border:1px dashed rgba(247,223,148,.88);border-radius:50%;animation:twSpinCcw 22s linear infinite;pointer-events:none;"></span>
-      <span style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(72,48,20,.72) 0%,rgba(42,28,12,.45) 88%);border:1px solid rgba(247,223,148,.75);box-shadow:inset 0 0 10px rgba(247,223,148,.42);color:#fff3c4;font-size:17px;font-weight:700;letter-spacing:.06em;text-indent:.06em;animation:twPulseGlow 3s ease-in-out infinite;">萧</span>
-      <span style="position:absolute;right:0px;bottom:0px;z-index:3;width:13px;height:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#b33931,#7d221c);color:#fff2c6;border:1px solid #f5d67b;border-radius:3px;font-size:7.5px;line-height:1;box-shadow:0 0 8px rgba(179,57,49,.6);">御</span>
+      <span class="tw-fab-calligraphy" style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(72,48,20,.72) 0%,rgba(42,28,12,.45) 88%);border:1px solid rgba(247,223,148,.75);box-shadow:inset 0 0 10px rgba(247,223,148,.42);color:#fff3c4;font-family:'Zhi Mang Xing',cursive,serif !important;font-size:20px;font-weight:normal !important;letter-spacing:.06em;text-indent:.06em;animation:twPulseGlow 3s ease-in-out infinite;">萧</span>
+      <span class="tw-fab-calligraphy" style="position:absolute;right:0px;bottom:0px;z-index:3;width:14px;height:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#b33931,#7d221c);color:#fff2c6;border:1px solid #f5d67b;border-radius:3px;font-family:'Zhi Mang Xing',cursive,serif !important;font-size:9px;font-weight:normal !important;line-height:1;box-shadow:0 0 8px rgba(179,57,49,.6);">御</span>
     </div>
     <div class="tw-wechat-banner" id="twWechatBanner" title="点击直接打开查看">
       <div class="tw-wechat-avatar" id="twWechatAvatar">萧</div>
@@ -1856,27 +1925,46 @@
               <button type="button" class="tw-game-tab-btn active" data-chattab="dm">💬 单人私密传音</button>
               <button type="button" class="tw-game-tab-btn" data-chattab="chatroom">🏮 太微宫茶话群聊</button>
             </div>
-            <div class="tw-subgame-pane active" id="tw-chat-pane-dm">
+                        <div class="tw-subgame-pane active" id="tw-chat-pane-dm">
               <div class="tw-box" style="padding:8px 10px;margin-bottom:0;">
-                <div class="tw-sec-head" style="margin-bottom:5px;">
-                  <span>单人私密传音</span>
-                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    <button type="button" class="tw-reply-npc-btn" id="twDmRefreshRosterBtn">🔄 刷新人物</button>
-                    <button type="button" class="tw-reply-npc-btn" id="twDmSyncStoryBtn" style="background:var(--accent);color:#fff;">同步剧情开聊</button>
-                    <button type="button" class="tw-reply-npc-btn" id="twDmExportOfflineBtn">转线下填入酒馆</button>
-                    <button type="button" class="tw-reply-npc-btn" id="twDmClearBtn">清空</button>
+                <select id="twDmNpcSelect" style="display:none;"></select>
+
+                <!-- 第一层：微信式联系人列表界面 -->
+                <div id="twDmContactListView">
+                  <div class="tw-sec-head" style="margin-bottom:6px;">
+                    <span>📇 灵犀传音 · 联系人列表</span>
+                    <div style="display:flex;gap:5px;align-items:center;">
+                      <button type="button" class="tw-reply-npc-btn" id="twDmRefreshRosterBtn">🔄 刷新人物</button>
+                    </div>
                   </div>
+                  <input class="tw-input" id="twDmContactSearchInput" style="margin-bottom:7px;padding:4px 8px;" placeholder="🔍 搜索联系人姓名或职位……">
+                  <div class="tw-wx-contact-list" id="twDmContactListBox"></div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;"><span class="tw-label" style="white-space:nowrap;">传音对象：</span><select class="tw-select" id="twDmNpcSelect" style="margin-bottom:0;flex:1;padding:4px 8px;"></select></div>
-                <div class="tw-chatroom-messages" id="twDmBox"></div>
-                <div class="tw-chat-quote-bar" id="twDmQuoteBar"><span id="twDmQuoteText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:82%;"></span><button type="button" class="tw-act-btn" id="twCancelDmQuoteBtn" style="color:var(--accent);font-weight:bold;">取消引用</button></div>
-                <div style="display:flex;gap:5px;align-items:stretch;">
-                  <input class="tw-input" id="twDmInput" style="margin-bottom:0;flex:1;" placeholder="点「发送」仅发消息，点右侧按钮让对方回复……">
-                  <button type="button" class="tw-refresh-forum-btn" id="twDmSendBtn">发送</button>
-                  <button type="button" class="tw-ai-wait-btn" id="twDmWaitAiBtn" title="等待对方回复"></button>
+
+                <!-- 第二层：点击联系人后进入的 1v1 聊天窗口 -->
+                <div id="twDmChatRoomView" style="display:none;">
+                  <div class="tw-sec-head" style="margin-bottom:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                      <button type="button" class="tw-spy-back-btn" id="twDmBackToListBtn" style="padding:2px 8px;font-size:11px;">← 列表</button>
+                      <span id="twDmChatHeaderTitle" style="font-size:13px;font-weight:bold;color:var(--accent-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">萧承稷（圣上）</span>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      <button type="button" class="tw-reply-npc-btn" id="twDmSyncStoryBtn" style="background:var(--accent);color:#fff;">同步开聊</button>
+                      <button type="button" class="tw-reply-npc-btn" id="twDmExportOfflineBtn">转线下</button>
+                      <button type="button" class="tw-reply-npc-btn" id="twDmClearBtn">清空</button>
+                    </div>
+                  </div>
+                  <div class="tw-chatroom-messages" id="twDmBox"></div>
+                  <div class="tw-chat-quote-bar" id="twDmQuoteBar"><span id="twDmQuoteText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:82%;"></span><button type="button" class="tw-act-btn" id="twCancelDmQuoteBtn" style="color:var(--accent);font-weight:bold;">取消引用</button></div>
+                  <div style="display:flex;gap:5px;align-items:stretch;">
+                    <input class="tw-input" id="twDmInput" style="margin-bottom:0;flex:1;" placeholder="点「发送」仅发消息，点右侧按钮让对方回复……">
+                    <button type="button" class="tw-refresh-forum-btn" id="twDmSendBtn">发送</button>
+                    <button type="button" class="tw-ai-wait-btn" id="twDmWaitAiBtn" title="等待对方回复"></button>
+                  </div>
                 </div>
               </div>
             </div>
+
             <div class="tw-subgame-pane" id="tw-chat-pane-chatroom">
               <div class="tw-box" style="padding:8px 10px;margin-bottom:0;">
                 <div class="tw-sec-head" style="margin-bottom:4px;padding-bottom:3px;">
@@ -2147,8 +2235,10 @@
                 <div class="tw-sub-switch-row" data-sub-row="world"><span>③ 宫闱动态（宫内/宫外/NPC）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="world">已开启</button></div>
                 <div class="tw-sub-switch-row" data-sub-row="mailbox"><span>④ 鱼雁信匣（随剧情收信弹窗）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="mailbox">已开启</button></div>
                 <div class="tw-sub-switch-row" data-sub-row="forum"><span>⑤ 玉简留影</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="forum">已开启</button></div>
+                <div class="tw-sub-switch-row" data-sub-row="dm"><span>⑥ 灵犀传音（NPC随机主动发消息）</span><button type="button" class="tw-toggle-btn tw-sub-auto-btn" data-mod="dm">已开启</button></div>
               </div>
             </div>
+
 
             <div class="tw-box">
               <div class="tw-sec-head">
@@ -2278,8 +2368,15 @@
     });
   }
 
-  function handleSmartBackNavigation() {
+    function handleSmartBackNavigation() {
+    if (state.currentApp === "chat" && state.activeChatTab === "dm" && state.dmViewMode === "room") {
+      state.dmViewMode = "list";
+      state.dmQuoteTarget = null;
+      renderDmSection();
+      return;
+    }
     if (state.currentApp === "mailbox" && (state.activeMailId !== null || state.mailComposeOpen)) {
+
       state.activeMailId = null;
       state.mailComposeOpen = false;
       renderMailboxSection();
@@ -2728,7 +2825,7 @@ if (wpEl) {
   targetDoc.getElementById("twCloseErrorBannerBtn")?.addEventListener("click", hideApiErrorBanner);
   targetDoc.getElementById("twClearApiLogsBtn")?.addEventListener("click", () => { state.apiLogs = []; renderApiLogs(); });
 
-  // 支持点击顶部弹窗直接跳转到朋友圈并定位到被评论的动态
+  // 支持点击顶部弹窗直接跳进对应联系人的私聊对话框（不停留在列表页）
   targetDoc.getElementById("twWechatBanner")?.addEventListener("click", (e) => {
     const banner = e.currentTarget;
     banner.classList.remove("show");
@@ -2752,8 +2849,11 @@ if (wpEl) {
       targetDoc.getElementById("tw-chat-pane-chatroom")?.classList.toggle("active", jumpChatTab === "chatroom");
       if (jumpChatTab === "dm" && jumpNpc) {
         state.dmActiveNpc = jumpNpc;
+        state.dmViewMode = "room"; // 直接进入对话框
+        clearDmUnreadCount(jumpNpc);
         saveCurrentChatSessionData(false);
         renderDmSection();
+        scrollChatBoxesToBottom();
       }
     }
   });
@@ -2769,9 +2869,13 @@ if (wpEl) {
     targetDoc.getElementById("tw-chat-pane-dm")?.classList.add("active");
     targetDoc.getElementById("tw-chat-pane-chatroom")?.classList.remove("active");
     state.dmActiveNpc = "萧承稷";
+    state.dmViewMode = "room"; // 抓包后直接进入萧承稷对话框
+    clearDmUnreadCount("萧承稷");
     saveCurrentChatSessionData(false);
     renderDmSection();
+    scrollChatBoxesToBottom();
   });
+
 
   function setModuleRefreshing(modKey, isRef, tipMessage = "") {
     if (!state.refreshingModules) state.refreshingModules = {};
@@ -3359,10 +3463,29 @@ if (wpEl) {
     const doPlot = isAutoModuleOn("plot") && (!isAuto || !alreadyInTimeline);
     const doWorld = isAutoModuleOn("world");
     const doForum = isAutoModuleOn("forum");
-    const forumCountStr = isAuto ? "2" : "4";
-    const forumMaxSlice = isAuto ? 2 : 4;
+    const forumCountStr = "2";
+    const forumMaxSlice = 2;
+
+    // 1.5 判定「NPC随机轮数主动发私聊消息 (doAutoDm)」是否满足触发条件（每隔 1~3 轮不固定随机触发）
+    const storeDm = targetWin.localStorage || localStorage;
+    const dmCntKey = "tw_dm_rounds_since_last_" + getCurrentChatFileId();
+    const dmTargetKey = "tw_dm_next_target_rounds_" + getCurrentChatFileId();
+    let doAutoDm = false;
+    if (isAuto && isAutoModuleOn("dm")) {
+      let dmRoundsSince = Number(storeDm.getItem(dmCntKey) || 0) + 1;
+      let dmTargetRounds = Number(storeDm.getItem(dmTargetKey) || 0);
+      if (!dmTargetRounds || dmTargetRounds < 1) {
+        dmTargetRounds = Math.floor(Math.random() * 3) + 1; // 随机 1~3 轮
+        try { storeDm.setItem(dmTargetKey, String(dmTargetRounds)); } catch (e) {}
+      }
+      try { storeDm.setItem(dmCntKey, String(dmRoundsSince)); } catch (e) {}
+      if (dmRoundsSince >= dmTargetRounds) {
+        doAutoDm = true;
+      }
+    }
 
     // 2. 判定信匣是否满足触发条件
+
     const store = targetWin.localStorage || localStorage;
     const cdKey = "tw_mail_rounds_since_last_" + getCurrentChatFileId();
     let doMail = false;
@@ -3383,7 +3506,8 @@ if (wpEl) {
       }
     }
 
-    if (!doStatus && !doPlot && !doWorld && !doMail && !doForum) return;
+        if (!doStatus && !doPlot && !doWorld && !doMail && !doForum && !doAutoDm) return;
+
 
     // 3. 组装单次复合 JSON 结构与提示词要求（完整支持六大剧情线与防重复轮换）
     const relCtx = getRelationshipAndFamiliarityContext();
@@ -3421,28 +3545,34 @@ if (wpEl) {
       const freshAutoPool = Object.entries(NPC_ROLE_LOOKUP)
         .filter(([name]) => {
           if (name === "萧四郎" || name === "萧四爷" || name === "萧承礼") return false;
-          if (!isWifeRoute && ["裴昭", "秦妈妈", "墨竹", "晚晴", "裴卢氏", "裴二夫人", "裴婉儿"].includes(name)) return false;
+          if (!isWifeRoute && ["赫连铮", "洛铮", "赫连勃", "赫连枭", "拓跋燕", "苍狼", "阿史那·苍", "胡老六"].includes(name)) return false;
+
           return !recentCooldownAuthors.includes(name) && !isNpcMatchingUser(name);
         })
         .map(([name, role]) => `${name}（${role}）`)
         .sort(() => Math.random() - 0.5)
         .slice(0, 12)
         .join("、");
-
       const routeFocusHint = isWifeRoute
-        ? `当前为【臣妻线（光德坊裴府）】，可刷裴玄度、裴府众人及朝堂圣上重臣`
+        ? `当前为【敌妻线（延寿坊浮玉山庄）】，可刷协议夫君赫连铮（洛铮）、浮玉山庄与铁勒使团众人（苍狼、晚晴、胡老六、拓跋燕）及暗中较劲的萧承稷与朝堂重臣`
+
         : isDancerRoute
           ? `当前为【民间线/舞姬（平康坊听雨楼）】，可刷听雨楼顾清商、钟离弦、崔明远、洛青衣、柳三娘及化名萧四爷的萧承稷与微服挚友`
           : isFolkGirlRoute
-            ? `当前为【民间线/民女（长安小院）】，可刷萧承稷（萧四郎）、沈砚、陆敬、众挚友与长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）`
+            ? `当前为【民间线/民女（长安小院）】，可刷萧承稷（萧四郎）、沈砚、陆靖、众挚友与长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）`
             : isReunionRoute
-              ? `当前为【破镜重圆线】，可刷宫外NPC、萧承稷、知晓当年旧情的沈砚、陆敬、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人`
+              ? `当前为【破镜重圆线】，可刷宫外NPC、萧承稷、知晓当年旧情的沈砚、陆靖、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人`
               : isHaremRoute
                 ? `当前为【后宫线（居芳林殿）】，可刷萧承稷和挚友、书筠与阿禾、东西六宫诸妃及前朝近臣太医`
-                : `当前为【宫女线（甘露殿御前当差）】，可刷（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆敬、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）`;
+                : `当前为【宫女线（甘露殿御前当差）】，可刷（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆靖、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）`;
 
       schemaFields.push(`"momentsPosts": [{"author":"NPC纯姓名","location":"发布地点","content":"日常鲜活古风白话朋友圈正文28至65字（贴合各自官职位分性格，题材多样）","imageDesc":"附带的留影画面描述（无图则填\\"\\"）","likesUsers":["点赞NPC纯姓名1","点赞NPC纯姓名2"],"comments":[{"user":"评论NPC纯姓名","replyTo":"被回复NPC纯姓名（直接评动态则填\\"\\"）","text":"鲜活回复35字内"}]}]`);
       ruleNotes.push(`- 【玉简留影（朋友圈防重复铁律）】：生成 ${forumCountStr} 条实名动态（每条配 3~4 条评论），${routeFocusHint}。**严禁让近期刚发过帖的冷却人物【${recentCooldownAuthors.join("、") || "无"}】再次担任发帖人 author**！请优先从本轮新鲜轮换池【${freshAutoPool}】中挑选互不相同的角色发帖，每条题材必须不同，最多 1 条提及 ${uName}；author、user、replyTo 均只写纯姓名，严禁替 ${uName} 发动态或评论！`);
+    }
+    if (doAutoDm) {
+      const recentDmSenders = Object.keys(state.dmHistories || {}).filter(k => (state.dmHistories[k] || []).length > 0).slice(0, 4).join("、");
+      schemaFields.push(`"autoDmMessage": {"sender":"主动发消息的NPC纯姓名（如萧承稷、沈砚、陆靖、温言酌、霍惊弦、谢无咎、卫凛等）","title":"极简职位或身份","messages":["第一条简短私聊消息15至45字","第二条连续发送的补充消息（可选，无则只写一条）"]}`);
+      ruleNotes.push(`- 【灵犀传音（NPC主动发私聊）】：请严格依据下方【最新一轮正剧剧情】，挑选 1 位与当前剧情事件最息息相关（但此刻未在正剧现场与${uName}面对面说话，或是刚刚分开后意犹未尽、暗中关切/试探/吃醋/叮嘱）的 NPC，主动给 ${uName} 发来 1~2 条简短自然的私聊传音！萧承稷必自称“朕”或“我”（禁称孤），严禁替 ${uName} 发言！（近期已聊过：${recentDmSenders || "无"}，可优先结合最新剧情灵活选人）`);
     }
 
     const prompt = `你是《太微宫闻录》全模块合一总控史官。请通过这一次回复，同时完成以下所有开启模块的同步推演！
@@ -3565,6 +3695,59 @@ ${schemaFields.join(",\n")}
       if (state.posts.length > 60) state.posts = state.posts.slice(0, 60);
       addAppBadgeCount("forum", newPosts.length);
     }
+    // ⑥ 解析 NPC 随机轮数主动发来的私聊消息
+    if (doAutoDm && p.autoDmMessage && p.autoDmMessage.sender && Array.isArray(p.autoDmMessage.messages) && p.autoDmMessage.messages.length) {
+      const dmObj = p.autoDmMessage;
+      const { pureName: dmPure, role: dmRole, dropdownLabel: dmDisplay } = parsePureNameAndRole(enforceAddressingRules(dmObj.sender), enforceAddressingRules(dmObj.title || ""));
+      if (dmPure && !isNpcMatchingUser(dmPure)) {
+        // 重置计数并随机生成下一次触发的不固定轮数（1~3轮）
+        const nextRandomRounds = Math.floor(Math.random() * 3) + 1;
+        try {
+          storeDm.setItem(dmCntKey, "0");
+          storeDm.setItem(dmTargetKey, String(nextRandomRounds));
+        } catch (e) {}
+
+        let matchedOpt = state.dmNpcOptions.find(x => parsePureNameAndRole(x.id || x.name).pureName === dmPure);
+        if (!matchedOpt) {
+          matchedOpt = {
+            id: dmPure,
+            name: dmPure,
+            display: dmDisplay,
+            title: dmRole || "剧情人物",
+            seal: `${dmPure.slice(0, 2)}私印`,
+            personality: "贴合当前正剧剧情与人设",
+            inCurrentPlot: true,
+            isDynamic: true
+          };
+          state.dmNpcOptions.splice(1, 0, matchedOpt);
+          deduplicateDmNpcOptions();
+        }
+        const targetId = matchedOpt.id;
+        if (!Array.isArray(state.dmHistories[targetId])) state.dmHistories[targetId] = [];
+        state.dmHistories[targetId].push({ type: "system", text: `🔔 ${dmPure} 随剧情主动向你发来传音` });
+
+        let lastDmTxt = "";
+        let dmAdded = 0;
+        dmObj.messages.slice(0, 2).forEach(rawMsg => {
+          const cleanTxt = cleanPureText(rawMsg);
+          if (cleanTxt) {
+            state.dmHistories[targetId].push({ sender: dmPure, text: cleanTxt, self: false });
+            lastDmTxt = cleanTxt;
+            dmAdded++;
+          }
+        });
+        if (dmAdded > 0) {
+          addDmUnreadCount(targetId, dmAdded, true);
+          addAppBadgeCount("chat", dmAdded);
+          showWechatNotification(
+            `💬 ${dmPure}（主动传音）`,
+            lastDmTxt,
+            { app: "chat", chatTab: "dm", npc: targetId }
+          );
+        }
+
+      }
+    }
 
     if (latestRoundId) saveRoundSnapshot(latestRoundId);
     saveCurrentChatSessionData(false);
@@ -3573,9 +3756,10 @@ ${schemaFields.join(",\n")}
   }
 
 
-  async function runEnabledAutoRefreshTasks(currentRoundId = "", totalAiRounds = 0) {
-    const runStatus = isAutoModuleOn("status"), runPlot = isAutoModuleOn("plot"), runWorld = isAutoModuleOn("world"), runMail = isAutoModuleOn("mailbox"), runForum = isAutoModuleOn("forum");
-    if (!runStatus && !runPlot && !runWorld && !runMail && !runForum) return;
+    async function runEnabledAutoRefreshTasks(currentRoundId = "", totalAiRounds = 0) {
+    const runStatus = isAutoModuleOn("status"), runPlot = isAutoModuleOn("plot"), runWorld = isAutoModuleOn("world"), runMail = isAutoModuleOn("mailbox"), runForum = isAutoModuleOn("forum"), runDm = isAutoModuleOn("dm");
+    if (!runStatus && !runPlot && !runWorld && !runMail && !runForum && !runDm) return;
+
     setGlobalRefreshingState(true, "正在自动同步，时间较长…");
     try {
       await executeUnifiedBatchSync({ isAuto: true, currentRoundId });
@@ -3943,7 +4127,7 @@ ${schemaFields.join(",\n")}
 【最高指令：当前已满足收信触发条件，你必须返回 "shouldSend": true 并立即生成一封新信件！】
 请结合最新一轮正剧发展、${uName}目前的身份和处境，直接从世界书设定中的五大阵营里挑选最契合的一位人物给 ${uName} 寄来书信、手札或托人捎话：
   ①【御前圣上】（萧承稷——仅限其本人当前未在正剧现场与${uName}面对面独处时，可传下御笔口谕、夜间便签或赏赐手札）；
-  ②【前朝文武与近臣】（沈砚、陆敬、温言酌、裴玄度、霍惊弦等）；
+  ②【前朝文武与近臣】（沈砚、陆靖、温言酌、裴玄度、霍惊弦等）；
   ③【后宫东西六宫妃嫔】（各宫主位娘娘、九嫔婕妤等）；
   ④【太微宫内廷宫人】（六局女官姑姑、掌事宫女与内侍太监）；
   ⑤【宫外长安坊市故人】（谢无咎、柳三娘、洛青衣、白芷、顾清商等）。
@@ -4352,7 +4536,10 @@ ${threadContext}
       if (!Array.isArray(state.dmHistories["萧承稷"])) state.dmHistories["萧承稷"] = [];
       const catchGroupId = "catch_" + Date.now();
       state.dmHistories["萧承稷"].push({ type: "system", isCaughtEvent: true, catchGroupId, text: `⚠️ 你偷看【${clickedCardTitle}】已被萧承稷当场抓包` });
-      state.dmHistories["萧承稷"].push({ sender: "萧承稷", isCaughtEvent: true, catchGroupId, text: dmQuestion, self: false });
+            state.dmHistories["萧承稷"].push({ sender: "萧承稷", isCaughtEvent: true, catchGroupId, text: dmQuestion, self: false });
+      addDmUnreadCount("萧承稷", 1, true);
+      addAppBadgeCount("chat", 1);
+
       addAppBadgeCount("chat", 1);
       saveCurrentChatSessionData(false);
       renderDmSection();
@@ -4664,7 +4851,8 @@ ${threadContext}
       const shuffledFreshNpcs = Object.entries(NPC_ROLE_LOOKUP)
         .filter(([name]) => {
           if (name === "萧四郎" || name === "萧四爷" || name === "萧承礼") return false;
-          if (!isWifeRoute && ["裴昭", "秦妈妈", "墨竹", "晚晴", "裴卢氏", "裴二夫人", "裴婉儿"].includes(name)) return false;
+                    if (!isWifeRoute && ["赫连铮", "洛铮", "赫连勃", "赫连枭", "拓跋燕", "苍狼", "阿史那·苍", "胡老六"].includes(name)) return false;
+
           return !recentCooldownAuthors.includes(name) && !isNpcMatchingUser(name);
         })
         .map(([name, role]) => `${name}（${role}）`)
@@ -4672,17 +4860,18 @@ ${threadContext}
         .slice(0, 14)
         .join("、");
 
-      const routeFocusHint = isWifeRoute
-        ? `当前 ${state.userName} 身处【臣妻线（光德坊裴府）】，请多刷夫君裴玄度、裴府众人（裴昭、晚晴、墨竹、秦妈妈、裴卢氏、裴婉儿）以及朝堂圣上萧承稷与众重臣挚友的朋友圈！`
+        const routeFocusHint = isWifeRoute
+        ? `当前 ${state.userName} 身处【敌妻线（延寿坊浮玉山庄）】，请多刷协议夫君赫连铮（洛铮）、浮玉山庄与使团众人（苍狼、晚晴、胡老六、拓跋燕、赫连枭）以及暗中较劲的圣上萧承稷与朝堂重臣挚友的朋友圈！`
+
         : isDancerRoute
-          ? `当前 ${state.userName} 身处【民间线/舞姬（平康坊听雨楼）】，请多刷听雨楼顾清商、琴师钟离弦、探花崔明远、洛青衣、柳三娘，以及化名“萧四爷”包场点舞的萧承稷与微服挚友（谢无咎、霍惊弦、沈砚、陆敬、温言酌）的朋友圈！`
+          ? `当前 ${state.userName} 身处【民间线/舞姬（平康坊听雨楼）】，请多刷听雨楼顾清商、琴师钟离弦、探花崔明远、洛青衣、柳三娘，以及化名“萧四爷”包场点舞的萧承稷与微服挚友（谢无咎、霍惊弦、沈砚、陆靖、温言酌）的朋友圈！`
           : isFolkGirlRoute
-            ? `当前 ${state.userName} 身处【民间线/民女（长安小院）】，请多刷萧承稷（萧四郎）、沈砚、陆敬，以及谢无咎、霍惊弦、温言酌和长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）的朋友圈！`
+            ? `当前 ${state.userName} 身处【民间线/民女（长安小院）】，请多刷萧承稷（萧四郎）、沈砚、陆靖，以及谢无咎、霍惊弦、温言酌和长安街坊（柳三娘、白芷、沈星河、洛青衣、燕十三、秦老四、慧觉大师）的朋友圈！`
             : isReunionRoute
-              ? `当前 ${state.userName} 身处【破镜重圆线】，请结合当前阶段（大理寺北狱关押审讯或提调太微宫罪奴近身伺候），多刷宫外NPC，萧承稷、知晓当年旧情的沈砚、陆敬、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人的朋友圈！`
+              ? `当前 ${state.userName} 身处【破镜重圆线】，请结合当前阶段（大理寺北狱关押审讯或提调太微宫罪奴近身伺候），多刷宫外NPC，萧承稷、知晓当年旧情的沈砚、陆靖、赵怀安、谢无咎、大理寺裴玄度、太医温言酌及宫廷众人的朋友圈！`
               : isHaremRoute
                 ? `当前 ${state.userName} 身处【后宫线（居芳林殿）】，请多刷萧承稷和他的挚友、芳林殿宫女书筠与阿禾、西六宫（秦昭华、苏枕月、柳如絮、沈青禾、韩怜儿）、东六宫（崔清漪、卢婉兮、郑芷兰、周妙音）以及前朝近臣太医的朋友圈！`
-                : `当前 ${state.userName} 身处【宫女线（甘露殿御前当差）】，请结合剧情中联系紧密的人物（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆敬、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）的日常来刷朋友圈！`;
+                : `当前 ${state.userName} 身处【宫女线（甘露殿御前当差）】，请结合剧情中联系紧密的人物（${activePlotNpcs || "萧承稷、赵怀安、小禄子、岁寒、惊蛰、沈砚、陆靖、温言酌、霍惊弦、六尚局女官与六宫娘娘"}）的日常来刷朋友圈！`;
 
       const prompt = `请新生成 ${targetCountStr} 条《大景朋友圈（玉简留影）》实时动态，每条动态配 3~5 条 NPC 评论。
 【仿真古代朋友圈核心规则】：
@@ -4968,24 +5157,139 @@ ${styleBlock}
     }
   }
 
-  function renderDmSection() {
+    function renderDmSection() {
     renderDmNpcDropdown();
+    if (!state.dmViewMode) state.dmViewMode = "list";
+    if (!state.dmUnreadCounts) state.dmUnreadCounts = {};
+
+    const listView = targetDoc.getElementById("twDmContactListView");
+    const roomView = targetDoc.getElementById("twDmChatRoomView");
+    const contactBox = targetDoc.getElementById("twDmContactListBox");
+    const searchKw = (targetDoc.getElementById("twDmContactSearchInput")?.value || "").trim().toLowerCase();
+
+    if (listView && roomView) {
+      const inRoom = state.dmViewMode === "room";
+      listView.style.display = inRoom ? "none" : "block";
+      roomView.style.display = inRoom ? "block" : "none";
+    }
+
+    // 1. 渲染微信式联系人列表（头像沿用朋友圈 buildMomentsAvatarHtml）
+    if (contactBox) {
+      if (state.dmViewMode === "room" && state.dmActiveNpc && typeof clearDmUnreadCount === "function") {
+        clearDmUnreadCount(state.dmActiveNpc);
+      }
+      if (!state.dmLastActiveTs) state.dmLastActiveTs = {};
+      if (!state._dmPrevLenMap) state._dmPrevLenMap = {};
+      state.dmNpcOptions.forEach((n, idx) => {
+        const pure = parsePureNameAndRole(n.name || n.id).pureName;
+        const hist = state.dmHistories[n.id] || state.dmHistories[pure] || [];
+        const curLen = hist.length;
+        const lastMsg = curLen > 0 ? hist[curLen - 1] : null;
+        if (lastMsg && !lastMsg._ts) {
+          const prevLen = state._dmPrevLenMap[pure] ?? curLen;
+          lastMsg._ts = curLen > prevLen ? Date.now() : (1000 - idx);
+        }
+        state._dmPrevLenMap[pure] = curLen;
+        if (lastMsg && lastMsg._ts) {
+          state.dmLastActiveTs[pure] = Math.max(state.dmLastActiveTs[pure] || 0, lastMsg._ts);
+        }
+      });
+
+      const sortedNpcs = [...state.dmNpcOptions].sort((a, b) => {
+        const aPure = parsePureNameAndRole(a.name || a.id).pureName;
+        const bPure = parsePureNameAndRole(b.name || b.id).pureName;
+        const aHist = state.dmHistories[a.id] || state.dmHistories[aPure] || [];
+        const bHist = state.dmHistories[b.id] || state.dmHistories[bPure] || [];
+
+        // ① 有未读红点消息的人永远排在最顶上
+        const aUnread = Number(state.dmUnreadCounts?.[a.id] || state.dmUnreadCounts?.[aPure] || 0);
+        const bUnread = Number(state.dmUnreadCounts?.[b.id] || state.dmUnreadCounts?.[bPure] || 0);
+        if ((aUnread > 0) !== (bUnread > 0)) return bUnread - aUnread;
+
+        // ② 有聊天记录的人排在没聊过的人前面，且谁刚发了最新消息谁就在最上面！
+        const aHas = aHist.length > 0 ? 1 : 0;
+        const bHas = bHist.length > 0 ? 1 : 0;
+        if (aHas !== bHas) return bHas - aHas;
+        if (aHas && bHas) {
+          const aTs = aHist[aHist.length - 1]?._ts || state.dmLastActiveTs[aPure] || 0;
+          const bTs = bHist[bHist.length - 1]?._ts || state.dmLastActiveTs[bPure] || 0;
+          if (aTs !== bTs) return bTs - aTs;
+        }
+
+        // ③ 都还没聊过天时：萧承稷第一，其次是剧情登场人物
+        if (a.id === "萧承稷") return -1;
+        if (b.id === "萧承稷") return 1;
+        if (Boolean(a.inCurrentPlot) !== Boolean(b.inCurrentPlot)) return a.inCurrentPlot ? -1 : 1;
+        return 0;
+      });
+
+      const filteredNpcs = sortedNpcs.filter(n => {
+        if (!searchKw) return true;
+        const { pureName, role } = parsePureNameAndRole(n.name || n.id, n.title);
+        return `${pureName}${role}${n.title || ""}`.toLowerCase().includes(searchKw);
+      });
+
+      contactBox.innerHTML = filteredNpcs.map(n => {
+        const { pureName, role } = parsePureNameAndRole(n.name || n.id, n.title);
+        const avatarHtml = buildMomentsAvatarHtml(pureName, false, 42);
+        const hist = state.dmHistories[n.id] || state.dmHistories[pureName] || [];
+        const lastMsg = [...hist].reverse().find(m => m && (m.text || m.originalText));
+        let previewStr = "点击发起私密传音…";
+        if (lastMsg) {
+          if (lastMsg.type === "recall") previewStr = `[${lastMsg.text}]`;
+          else if (lastMsg.type) previewStr = lastMsg.text;
+          else previewStr = `${lastMsg.self ? "我: " : ""}${cleanPureText(lastMsg.text)}`;
+        } else if (n.inCurrentPlot) {
+          previewStr = "✨ 当前剧情登场人物 · 点击传音";
+        }
+        const unreadCnt = Number(state.dmUnreadCounts[n.id] || state.dmUnreadCounts[pureName] || 0);
+        const unreadHtml = unreadCnt > 0 ? `<span class="tw-wx-unread-dot">${unreadCnt > 99 ? "99+" : unreadCnt}</span>` : "";
+        const plotBadge = n.inCurrentPlot ? `<span class="tw-badge" style="font-size:9px;padding:0 4px;margin:0;">剧情中</span>` : "";
+
+        return `
+          <div class="tw-wx-contact-item ${hist.length ? "has-chat" : ""}" data-wx-npc-id="${n.id}">
+            <div class="tw-wx-avatar-wrap">
+              ${avatarHtml}
+              ${unreadHtml}
+            </div>
+            <div class="tw-wx-contact-body">
+              <div class="tw-wx-contact-top">
+                <div class="tw-wx-contact-name">
+                  <span>${pureName}</span>
+                  ${role ? `<span class="tw-mom-role-tag">${enforceAddressingRules(role)}</span>` : ""}
+                </div>
+                ${plotBadge}
+              </div>
+              <div class="tw-wx-contact-preview">${enforceAddressingRules(previewStr)}</div>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="tw-empty-hint">未找到匹配的联系人</div>`;
+    }
+
+    // 2. 渲染点进去后的 1v1 聊天窗口
     const box = targetDoc.getElementById("twDmBox");
     if (!box) return;
     const npcId = state.dmActiveNpc || "萧承稷";
     const { pureName: activePureName, dropdownLabel: activeFullLabel } = parsePureNameAndRole(npcId);
+    const headerTitleEl = targetDoc.getElementById("twDmChatHeaderTitle");
+    if (headerTitleEl) headerTitleEl.textContent = activeFullLabel;
+
     let list = Array.isArray(state.dmHistories[npcId]) ? state.dmHistories[npcId] : [];
-    if (!list.length && state.dmHistories[activePureName]) list = state.dmHistories[activePureName];
+    if (!list.length && state.dmHistories[activePureName]) {
+      state.dmHistories[npcId] = state.dmHistories[activePureName];
+      list = state.dmHistories[npcId];
+    }
 
     if (!list.length && !state.dmTyping) {
-      box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;">当前与【${activeFullLabel}】的传音记录为空白。<br>点「发送」可先发出消息，点右侧按钮让对方回复。</div>`;
+      box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;">当前与【${activeFullLabel}】的传音记录为空白。<br>点「发送」可先发出消息，点右侧 ✦ 按钮让对方回复，或点右上角「同步开聊」。</div>`;
       updateDmQuoteBar();
       return;
     }
-    const htmlItems = list.map((m, idx) => {
+const htmlItems = list.map((m, idx) => {
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = isSelfRecall ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>` : "";
+        const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         const peekBtn = (!isSelfRecall && m.originalText)
           ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
@@ -4996,17 +5300,28 @@ ${styleBlock}
       }
       if (m.type === "system" || m.type === "join") {
         const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
-        const delCatchBtn = isCatchTip ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>` : "";
+        const delCatchBtn = isCatchTip
+          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>`
+          : `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
       }
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
+      const msgAvatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
       const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${parsePureNameAndRole(m.quote.sender).pureName}：${m.quote.text}」</div>` : "";
       const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
         ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
-      return `<div class="tw-chat-msg ${m.self ? "self" : ""}"><div class="tw-chat-head-row"><span class="tw-chat-sender">${senderPure}</span>${actionBtns}</div><div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div></div>`;
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
+      return `
+        <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
+          ${msgAvatarHtml}
+          <div class="tw-chat-msg ${m.self ? "self" : ""}" style="max-width:78%;">
+            <div class="tw-chat-head-row"><span class="tw-chat-sender">${senderPure}</span>${actionBtns}</div>
+            <div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div>
+          </div>
+        </div>`;
     });
+
     if (state.dmTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 ${activePureName} 正在输入中……</div>`);
     }
@@ -5015,6 +5330,7 @@ ${styleBlock}
     updateDmQuoteBar();
     if (typeof syncAncientWorldToTavernPrompt === "function") syncAncientWorldToTavernPrompt();
   }
+
 
   function appendDmUserMessageOnly(userMsg) {
     const npcId = state.dmActiveNpc || "萧承稷";
@@ -5090,8 +5406,12 @@ ${styleBlock}
           }
         }
       }
-      if (addedCount > 0) addAppBadgeCount("chat", addedCount);
+            if (addedCount > 0) {
+        addDmUnreadCount(npcId, addedCount, false);
+        addAppBadgeCount("chat", addedCount);
+      }
       if (lastReplyText) showWechatNotification(`💬 ${npcMeta.name}（私密传音）`, lastReplyText, { app: "chat", chatTab: "dm", npc: npcMeta.id });
+
 
 
     } catch (e) {}
@@ -5133,7 +5453,11 @@ ${styleBlock}
             renderDmSection();
           }
         }
-        if (cnt > 0) addAppBadgeCount("chat", cnt);
+        if (cnt > 0) {
+          addDmUnreadCount(npcId, cnt, false);
+          addAppBadgeCount("chat", cnt);
+        }
+
         if (lastTxt) showWechatNotification(`💬 ${npcMeta.name}（剧情传音）`, lastTxt, { app: "chat", chatTab: "dm", npc: npcMeta.id });
       }
     } catch (e) {}
@@ -5520,7 +5844,7 @@ ${styleBlock}
     return (k === "custom" && cTxt) ? `自定义：${cTxt.slice(0, 14)}` : preset.name;
   }
 
-  function getGroupThemePromptBlock(hasRecentUserMsg = false, themeKeyOverride = "", customTxtOverride = "") {
+       function getGroupThemePromptBlock(hasRecentUserMsg = false, themeKeyOverride = "", customTxtOverride = "") {
     const uName = state.userName || detectCurrentUserName();
     const key = themeKeyOverride || state.groupLockedTheme || config.groupChatTheme || "story_sync";
     const preset = GROUP_CHAT_THEMES[key] || GROUP_CHAT_THEMES.story_sync;
@@ -5532,15 +5856,46 @@ ${styleBlock}
     const focusRule = isUserCentric
       ? `【群聊焦点规则】：全员围绕 ${uName} 展开互动、争风吃醋或邀宠！`
       : hasRecentUserMsg
-        ? `【群聊焦点规则】：因为 ${uName} 刚刚在群里说了话（或 @了某人），请被 @到的角色或群友自然接住 ${uName} 的话往下聊，同时其他群友之间也可以顺着话题互相 @对方 斗嘴插科打诨！`
-        : `【群聊去中心化最高铁律】：严禁全员围着 ${uName} 聊天！群成员们必须严格围绕当前主题【${preset.name}】聊他们自己的日常、朝堂差事、后宫八卦、打球喝酒或互相抬杠互怼！`;
+        ? `【群聊焦点规则】：因为 ${uName} 刚刚在群里说了话（或 @了某人），请被 @到的角色优先接住 ${uName} 的话回应，其他在场角色顺着话头插话或斗嘴！`
+        : `【群聊去中心化铁律】：不要全员死板围着 ${uName} 转！群成员必须严格围绕当前主题【${preset.name}】聊他们自己的正事、日常或互相抬杠！`;
 
-    const fancyJoinRule = `【NPC花样进群提示与群聊现场旁白铁律】：\n- 中途穿插 1 条 {"type": "join", "text": "..."} 花样进群提示；\n- 同时穿插 1~2 条 {"type": "narration", "text": "..."} 群聊现场趣味动作/环境/小插曲旁白。`;
+    const groupPersonaGuide = `
+【🎭 群聊核心人物说话口吻铁律（严禁OOC，严禁出现后宫妃嫔底下的贴身宫女太监！）】：
+- 萧承稷（圣上）：字少事大、冷峻威严。极少发长句，只蹦两三个字或简短冷冽的命令句（如“聒噪。”、“霍惊弦，俸禄不想要了？”、“都闲着？”、“过来甘露殿。”），自称“朕”（民间或特定IF线称“我”，禁称“孤”），一出场全场收敛，唯独对 ${uName} 暗藏偏宠与占有欲。
+- 霍惊弦（定远侯世子）：显眼包话痨少年！最爱连发两三条短句刷屏，语气热烈张扬，喜欢献宝、约打马球、护短 ${uName}，常跟谢无咎斗嘴。
+- 谢无咎（皇商/醉仙楼老板）：散漫风流的算盘精。说话爱打趣拱火、看热闹不嫌事大，爱聊醉仙楼新酒与江南奇珍。
+- 温言酌（太医署院判）：嘴硬心软的毒舌医痴。说话慢条斯理却一针见血，唯一敢在群里催萧承稷喝苦药、提醒 ${uName} 按时休息的人。
+- 沈砚（中书侍郎）：温润端方、克制守礼的清雅权臣。说话温和周全、四两拨千斤，不动声色替 ${uName} 解围。
+- 陆靖（镇国大将军）：爽朗直率的铁血统帅，说话干脆痛快、不绕弯子，爱聊练剑跑马、重情护短。
+- 卫凛（羽林中郎将）：沉默寡言的忠犬侍卫，话极少，一旦发言必是简短实在的护卫行动（如“臣在殿外”、“我去办”）。
+- 裴玄度（大理寺卿）：冷肃刚正、话少严谨，凡事讲求律法铁证；赫连铮/洛铮（铁勒少汗）：狂妄散漫、爱踩萧承稷底线挑衅。
+- 甘露殿御前宫人与六尚女官（自称“奴婢”，年长女官被尊称“姑姑”）：
+  · 赵怀安（内侍总管）：沉稳老练，在群里传达圣上口谕或维持规矩；
+  · 小禄子（御前内侍）：机灵嘴甜，常在群里通风报信“圣上刚搁下朱笔”、“茶已经沏好了”；
+  · 岁寒（甘露殿掌事宫女）：沉稳守礼，安排殿内起居炭火；惊蛰（奉茶小宫女）：胆小认真、说话软糯；
+  · 苏云娘（尚食女官）：干脆利落，常在群里问候膳食口味、播报御膳房新做的点心汤羹；
+  · 沈碧螺（司衣女官）：温柔心细，聊新裁的衣裙尺寸与江南云锦；宋姑姑（掌书女官）：沉静博学，整理秘阁古籍舆图。
+- 六宫娘娘（深宫八卦主力，自称“妾/妾身”）：秦昭华（德妃，火爆直爽将门虎女，爱连发短句直接开呛）、苏枕月（丽嫔，慵懒清醒江南富婆，嗑瓜子听戏看热闹）、崔清漪（淑妃，端庄冷傲拿宫规压人）、卢婉兮（修仪，善妒刻薄掐尖要强）、柳如絮（婕妤，清冷坚韧才女）。
+- 市井名流（市井趣闻主力）：柳三娘（百味斋掌柜，热情爽利）、顾清商（听雨楼花魁，八面玲珑）、洛青衣（胡月酒肆老板娘，豪爽泼辣）、白芷（济世堂女医，机灵大胆）、钟离弦（第一琴师，清高冷淡）。`;
 
-    const consortFormatRule = `\n【群聊命名、@艾特与人设死命令】：\n1. sender 直接写姓名！萧承稷发言时（非女皇反串主题下）必自称“朕”或“我”，禁称“孤”！严禁AI代替 ${uName} 发言！\n2. 群成员之间互相接话或怼人时，可在 text 中自然使用「@某人 」。\n3. ${focusRule}\n4. ${fancyJoinRule}`;
+    const wechatRhythmRule = `
+【📱 群聊自然对话与分段规则】：
+1. 【语句自然流畅，单条适中不冗长】：请用自然鲜活的口语交流，不要写死板的长篇公文，也不要刻意切成破碎的两三个字短句。每条消息保持完整自然的语意（约 10~38 字左右最佳）；如果某个人要说的话比较多，可以顺畅地自然分成 2 条发送，不要刻意制造生硬的半句打断。
+2. 【贴合人设与自然互动】：大家顺着当前话题自然接话、调侃或回应，符合各自真实的身份与性情。
+3. 【@艾特空格格式】：在 text 中艾特任何人（如 @${uName}）时，请在名字后面打一个空格再写正文（例如："@${uName} 今日殿内可还暖和？"），不要把名字和后面的字粘连在一起。
+4. 【进群与旁白】：中途可自然穿插 1 条 {"type": "join", "text": "..."} 进群提示或 {"type": "narration", "text": "..."} 现场小插曲。严禁 AI 代替 ${uName} 发言！`;
 
-    return { key, name: getThemeDisplayNameByKey(key, customTxt), isIfMode, isUserCentric, block: `【当前太微群聊主题模式：${preset.name}】\n主题要求：${desc}\n${consortFormatRule}` };
+
+    return {
+      key,
+      name: getThemeDisplayNameByKey(key, customTxt),
+      isIfMode,
+      isUserCentric,
+      block: `【当前太微群聊主题模式：${preset.name}】\n主题要求：${desc}\n${focusRule}\n${wechatRhythmRule}\n${groupPersonaGuide}`
+    };
   }
+
+
 
   function renderAtPickerBar() {
     const bar = targetDoc.getElementById("twAtPickerBar"), chipsBox = targetDoc.getElementById("twAtPickerChips");
@@ -5677,14 +6032,23 @@ ${styleBlock}
       if (m.type === "join" || m.type === "system" || m.type === "narration") {
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span></div></div>`;
       }
-
+      const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
+      const avatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
       const senderWithTitleHtml = buildGroupSenderWithTitleHtml(m.sender, m.self);
       const quotePureSender = m.quote ? parsePureNameAndRole(m.quote.sender).pureName : "";
       const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${quotePureSender}：${m.quote.text}」</div>` : "";
       const actionBtns = m.self
         ? `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}">删除</button>`
         : `<button type="button" class="tw-chat-quote-btn" data-chat-quote-idx="${idx}">引用</button>`;
-      return `<div class="tw-chat-msg ${m.self ? "self" : ""}"><div class="tw-chat-head-row"><span class="tw-chat-sender" style="display:inline-flex;align-items:center;">${senderWithTitleHtml}</span>${actionBtns}</div><div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div></div>`;
+      return `
+        <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
+          ${avatarHtml}
+          <div class="tw-chat-msg ${m.self ? "self" : ""}" style="max-width:78%;">
+            <div class="tw-chat-head-row"><span class="tw-chat-sender" style="display:inline-flex;align-items:center;">${senderWithTitleHtml}</span>${actionBtns}</div>
+            <div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div>
+          </div>
+        </div>`;
+
     });
 
     if (state.chatroomTyping) {
@@ -5695,14 +6059,38 @@ ${styleBlock}
     updateChatQuoteBar();
   }
 
-  async function appendChatMessagesWithDelay(msgList) {
+    async function appendChatMessagesWithDelay(msgList) {
     let lastSender = "", lastText = "", realMsgCount = 0;
-    const filteredList = (msgList || []).filter(r => !r || !r.sender || !isNpcMatchingUser(r.sender));
+    const rawFiltered = (msgList || []).filter(r => !r || !r.sender || !isNpcMatchingUser(r.sender));
+    // 若 AI 某条普通群聊消息还是写成了超过 24 字且带句号/叹号/问号的长句，自动帮它拆成同一个人的 2 条连发短句！
+    const filteredList = [];
+    rawFiltered.forEach(item => {
+      if (!item || item.type || !item.text || item.recall || String(item.text).length <= 24) {
+        filteredList.push(item);
+        return;
+      }
+      const chunks = String(item.text).split(/(?<=[。！？!?\n])\s*/).map(s => s.trim()).filter(Boolean);
+      if (chunks.length >= 2 && chunks.length <= 3) {
+        chunks.forEach((ck, cIdx) => {
+          filteredList.push({
+            ...item,
+            text: ck.replace(/[。]+$/, ""),
+            quote: cIdx === 0 ? item.quote : null,
+            recall: false
+          });
+        });
+      } else {
+        filteredList.push(item);
+      }
+    });
+
     for (let i = 0; i < filteredList.length; i++) {
       const r = filteredList[i];
       if (!r) continue;
       const isSys = r.type === "join" || r.type === "system" || r.type === "narration" || r.sender === "系统" || r.sender === "system" || r.sender === "旁白";
-      await new Promise(res => setTimeout(res, i === 0 ? 300 : 500));
+      const prevSender = i > 0 ? filteredList[i - 1]?.sender : "";
+      await new Promise(res => setTimeout(res, i === 0 ? 240 : (r.sender && r.sender === prevSender ? 280 : 420)));
+
       if (isSys) {
         const sysTxt = (r.type === "narration" || r.sender === "旁白")
           ? cleanPureText(r.text || "")
@@ -5798,6 +6186,13 @@ ${styleBlock}
         if (row) row.classList.remove("locked-row");
       }
     });
+    const quickDmBtn = targetDoc.getElementById("twDmAutoQuickToggleBtn");
+    if (quickDmBtn) {
+      const dmAutoOn = isAutoModuleOn("dm");
+      quickDmBtn.classList.toggle("on", dmAutoOn);
+      quickDmBtn.textContent = dmAutoOn ? "🔔 自动发消息:开" : "🔕 自动发消息:关";
+    }
+
   }
 
   function renderActions() {
@@ -6230,6 +6625,48 @@ ${styleBlock}
   });
   targetDoc.getElementById("twDmRefreshRosterBtn")?.addEventListener("click", refreshDmRosterFromPlotAndWorldbook);
 
+  // 点击微信式联系人列表项 -> 进入与该 NPC 的聊天窗口
+  targetDoc.getElementById("twDmContactListBox")?.addEventListener("click", (e) => {
+    const item = e.target.closest(".tw-wx-contact-item[data-wx-npc-id]");
+    if (!item) return;
+    const npcId = item.dataset.wxNpcId || "萧承稷";
+    state.dmActiveNpc = npcId;
+    state.dmViewMode = "room";
+    state.dmQuoteTarget = null;
+    if (state.dmUnreadCounts) {
+      delete state.dmUnreadCounts[npcId];
+      delete state.dmUnreadCounts[parsePureNameAndRole(npcId).pureName];
+    }
+    saveCurrentChatSessionData(false);
+    renderDmSection();
+    scrollChatBoxesToBottom();
+  });
+
+  // 点击聊天窗口左上角「← 列表」-> 退回微信式联系人列表
+  targetDoc.getElementById("twDmBackToListBtn")?.addEventListener("click", () => {
+    state.dmViewMode = "list";
+    state.dmQuoteTarget = null;
+    renderDmSection();
+  });
+
+  // 联系人搜索框实时过滤
+  targetDoc.getElementById("twDmContactSearchInput")?.addEventListener("input", () => {
+    renderDmSection();
+  });
+
+  targetDoc.getElementById("twDmAutoQuickToggleBtn")?.addEventListener("click", () => {
+    if (config.autoMasterAll) {
+      // 若总控全开，点击此快捷按钮时自动切为自定义模式并关闭单聊自动发消息
+      config.autoMasterAll = false;
+      config.autoModules.dm = false;
+    } else {
+      config.autoModules.dm = !config.autoModules.dm;
+    }
+    saveConfig();
+    syncAutoSwitchSettingsUI();
+    showModuleSuccessToast(isAutoModuleOn("dm") ? "已开启：NPC将随剧情随机轮数主动发消息" : "已关闭：NPC不再自动发私聊消息");
+  });
+
   targetDoc.getElementById("twDmBox")?.addEventListener("click", (e) => {
     const npcId = state.dmActiveNpc || "萧承稷", list = state.dmHistories[npcId] || [];
     const qBtn = e.target.closest("button[data-dm-quote-idx]");
@@ -6269,13 +6706,14 @@ ${styleBlock}
       }
       return;
     }
-    const dBtn = e.target.closest("button[data-dm-del-idx]");
+        const dBtn = e.target.closest("button[data-dm-del-idx]");
     if (dBtn) {
-      const idx = Number(dBtn.dataset.dmDelIdx), targetMsg = list[idx];
-      if (targetMsg && (targetMsg.self || targetMsg.selfRecall)) {
+      const idx = Number(dBtn.dataset.dmDelIdx);
+      if (idx >= 0 && idx < list.length) {
         list.splice(idx, 1); saveCurrentChatSessionData(false); renderDmSection();
       }
     }
+
   });
 
   targetDoc.getElementById("twCancelDmQuoteBtn")?.addEventListener("click", () => { state.dmQuoteTarget = null; updateDmQuoteBar(); });
@@ -6550,6 +6988,84 @@ ${styleBlock}
     saveCurrentChatSessionData(false);
     renderChatroom();
   }
+  // 精准群聊选人器：保留御前宫人与六尚女官，剔除后妃下人，同步剧情模式严格按当前剧情人物走
+  function buildDiverseGroupCastDirective(themeKey, mentionedNames = []) {
+    scanChatForActiveDmNpcs();
+    const recentMsgs = getRawChatList(8);
+    const recentPlotText = recentMsgs.map(m => m.raw || "").join("\n") + "\n" + (state.location || "");
+
+    const recentGroupSenders = (state.groupMessages || [])
+      .slice(-6)
+      .map(m => m && m.sender ? parsePureNameAndRole(m.sender).pureName : "")
+      .filter(Boolean);
+
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+    const preferFresh = (list, count) => {
+      const fresh = list.filter(n => !recentGroupSenders.slice(-3).includes(n));
+      const pool = fresh.length >= count ? fresh : list;
+      return shuffle(pool).slice(0, count);
+    };
+
+    // 后妃贴身下人黑名单（严禁入群）
+    const consortServantBlacklist = /^(丹橘|王大宝|锦书|钱三禄|翡翠|素心|红袖|迎春|听雪|杏儿|小桂子)$/;
+
+    // 各主题专属核心池（保留御前下人与六尚女官）
+    const coreMen = ["萧承稷", "沈砚", "陆靖", "谢无咎", "霍惊弦", "温言酌", "裴玄度", "卫凛"];
+    const imperialServants = ["赵怀安", "小禄子", "苏云娘", "沈碧螺", "宋姑姑", "岁寒", "惊蛰"];
+    const haremMain = ["秦昭华", "苏枕月", "崔清漪", "卢婉兮", "柳如絮", "郑芷兰", "周妙音", "沈青禾"];
+    const folkMain = ["谢无咎", "霍惊弦", "顾清商", "洛青衣", "柳三娘", "白芷", "钟离弦", "沈星河", "燕十三"];
+
+    let selectedCast = [];
+
+    if (themeKey === "story_sync") {
+      // 📍【同步当前剧情】：严格从当前正剧已登场人物（inCurrentPlot）中抽取，并允许御前下人/女官随侍配合
+      const plotActiveNpcs = (state.dmNpcOptions || [])
+        .filter(n => n && n.inCurrentPlot)
+        .map(n => parsePureNameAndRole(n.name || n.id).pureName)
+        .filter(name => name && !consortServantBlacklist.test(name));
+
+      const immediatePlotNpcs = plotActiveNpcs.filter(name => recentPlotText.includes(name));
+      const basePlotPool = immediatePlotNpcs.length >= 2
+        ? immediatePlotNpcs
+        : (plotActiveNpcs.length >= 2 ? plotActiveNpcs : ["萧承稷", "沈砚", "陆靖", "温言酌"]);
+
+      // 搭配 1 位御前内侍/女官（如赵怀安、小禄子、苏云娘或岁寒）让甘露殿日常更鲜活
+      const servantPick = preferFresh(imperialServants, 1);
+      selectedCast = [...new Set(["萧承稷", ...preferFresh(basePlotPool, 3), ...servantPick])].slice(0, 5);
+
+      return `\n【🎯 同步当前剧情·选人铁律（严禁无关外人与后妃下人乱入！）】：\n当前正剧在场或紧密相关的人物为：【${selectedCast.join("、")}】。\n请严格只让这几位**当前剧情人物及御前宫人/女官**在群里围绕刚刚发生的剧情展开互动，绝不要拉扯未在当前剧情出场的外人或后妃底下的宫人！`;
+    }
+
+    if (themeKey === "palace_gossip") {
+      // 🍉【深宫八卦】：后宫各位娘娘 + 御前宫人/六尚女官（苏云娘、沈碧螺、小禄子等），绝不出后妃的贴身下人
+      selectedCast = [
+        ...preferFresh(haremMain, 3),
+        ...preferFresh(imperialServants, 2)
+      ];
+    } else if (themeKey === "street_fun") {
+      // 🏮【市井趣闻】：长安坊市核心名流 + 微服挚友
+      selectedCast = [
+        ...preferFresh(folkMain, 4),
+        ...preferFresh(["萧承稷", "沈砚", "陆靖", "温言酌"], 1)
+      ];
+    } else if (themeKey === "user_empress_harem") {
+      // 👑【我是女帝】：萧承稷与核心男主团争风吃醋
+      const { isWifeRoute } = detectActiveStoryBranchAndWorldbook();
+      const menPool = isWifeRoute ? [...coreMen, "赫连铮"] : coreMen;
+      selectedCast = ["萧承稷", ...preferFresh(menPool.filter(x => x !== "萧承稷"), 4)];
+    } else {
+      // 💼【各IF线 / 自定义主题】：萧承稷、核心挚友重臣、主位娘娘与御前内侍/女官
+      selectedCast = [
+        "萧承稷",
+        ...preferFresh(coreMen.filter(x => x !== "萧承稷"), 2),
+        ...preferFresh(["苏枕月", "秦昭华", "崔清漪"], 1),
+        ...preferFresh(imperialServants, 1)
+      ];
+    }
+
+    const finalPick = [...new Set([...mentionedNames, ...selectedCast])].slice(0, 5);
+    return `\n【🎯 本轮贴合主题的登场人物】：\n请严格围绕【${finalPick.join("、")}】这几位人物展开微信短句互动（保留御前宫人与六尚女官，严禁出现任何后妃底下的贴身下人）！`;
+  }
 
   async function triggerChatroomAiReply() {
     const inp = targetDoc.getElementById("twChatroomInput");
@@ -6566,25 +7082,28 @@ ${styleBlock}
     state.chatroomTyping = true;
     renderChatroom();
     try {
-      const msgCount = 6;
+      const msgCount = 11;
       const memLimit = Math.max(4, Math.min(60, Number(config.chatMemoryCount) || 20));
       const historySlice = state.groupMessages.slice(-memLimit);
       const lastNonSys = [...historySlice].reverse().find(m => !m.type);
       const hasRecentUserMsg = Boolean(lastNonSys && lastNonSys.self);
 
       let targetDirective = "";
+      let mentionedList = [];
       if (hasRecentUserMsg && lastNonSys) {
-               const knownAtPool = [
+        const knownAtPool = [
           "全体成员",
           ...Object.keys(NPC_ROLE_LOOKUP || {}),
           ...(Array.isArray(state.dmNpcOptions) ? state.dmNpcOptions.map(x => parsePureNameAndRole(x.name || x.id).pureName) : [])
         ].filter(Boolean);
         const sortedAtPool = [...new Set(knownAtPool)].sort((a, b) => b.length - a.length);
         const atReg = new RegExp(`@(?:(${sortedAtPool.map(n => escapeRegExp(n)).join("|")})|([\\u4e00-\\u9fa5]{2,3})(?=\\s|$|[，。！？、：,:!?.]))`, "g");
-        const mentionedList = [...lastNonSys.text.matchAll(atReg)].map(m => m[1] || m[2]).filter(Boolean);
+        mentionedList = [...lastNonSys.text.matchAll(atReg)].map(m => m[1] || m[2]).filter(Boolean);
 
         if (lastNonSys.quote && lastNonSys.quote.sender) {
-          targetDirective = `\n【🎯 重点回复指令】：${state.userName} 刚刚专门【引用回复】了「${lastNonSys.quote.sender}」说的“${lastNonSys.quote.text}”，并说：“${lastNonSys.text}”！请务必让「${lastNonSys.quote.sender}」第一个出来直接针对这句话作出回应（并在返回的 JSON 中带上 "quote": {"sender": "${state.userName}", "text": "${lastNonSys.text}"}），其他群友再顺着话头接话！`;
+          const qPure = parsePureNameAndRole(lastNonSys.quote.sender).pureName;
+          mentionedList.unshift(qPure);
+          targetDirective = `\n【🎯 重点回复指令】：${state.userName} 刚刚专门【引用回复】了「${lastNonSys.quote.sender}」说的“${lastNonSys.quote.text}”，并说：“${lastNonSys.text}”！请务必让「${lastNonSys.quote.sender}」第一个出来直接回应（并在返回的 JSON 中带上 "quote": {"sender": "${state.userName}", "text": "${lastNonSys.text}"}），其他在场核心人物再顺着接话！`;
         } else if (mentionedList.length > 0) {
           targetDirective = `\n【🎯 重点回复指令】：${state.userName} 刚刚在群里点名艾特了【${mentionedList.join("、")}】说：“${lastNonSys.text}”！请务必让被艾特的【${mentionedList.join("、")}】优先出来直接回应 ${state.userName}！`;
         }
@@ -6598,34 +7117,34 @@ ${styleBlock}
       }).join("\n");
       const relCtx = getRelationshipAndFamiliarityContext();
       const themeInfo = getGroupThemePromptBlock(hasRecentUserMsg, state.groupLockedTheme, state.groupLockedCustomText);
+      const castDirective = buildDiverseGroupCastDirective(state.groupLockedTheme, mentionedList);
 
-      const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${targetDirective}\n请模拟真实鲜活的太微宫群聊，让 4~6 位不同性格的 NPC 紧接上面的对话与当前主题【${themeInfo.name}】热聊起来！\n- 中途穿插 1 条花样进群提示（{"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"}），以及 1 条 {"type": "narration", "text": "..."} 现场趣味动作神态旁白！\n- 可随机给其中 1 条消息设置 "recall": true。严禁代替 ${state.userName} 发言！\n输出 ${msgCount} 项 JSON 数组（普通发言格式为 {"sender": "姓名", "text": "简短口语化消息（可含@某人）", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}）：`;
-            const resp = await callAI(prompt, "太微群聊回复");
+            const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}${targetDirective}\n请紧接上面的对话与当前主题【${themeInfo.name}】自然聊起来！\n【核心要求】：\n1. 总共输出 ${msgCount} 条消息，由上方指定的核心人物自然交流互动。\n2. 每段话长短适中、自然分段（单条约 10~38 字，不要写太长的一大段，也不要刻意切成生硬的碎句或强行半句打断；若某人话多可自然连发两条）。\n3. 艾特人时必须在名字后打空格（如 "@${state.userName} "）。\n4. 中途可穿插 1 条 {"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"} 进群提示，可随机给 1 条消息设 "recall": true。严禁代替 ${state.userName} 发言！\n请直接输出纯 JSON 数组：\n[{"sender": "姓名", "text": "自然流畅的群聊发言", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}]`;
+
+
+      const resp = await callAI(prompt, "太微群聊回复");
       state.chatroomTyping = false;
       renderChatroom();
 
-      // 精准锁定 JSON 数组首尾 [ { ... } ]，避开外部无关方括号
       const cleanJsonBlock = String(resp || "").replace(/```json|```/gi, "").trim();
-      const m = cleanJsonBlock.match(/\[\s*\{[\s\S]*\}\s*\]/);
+      const m = cleanJsonBlock.match(/\[\s*{[\s\S]*}\s*\]/);
       if (m) {
         let groupArr = [];
         try {
           groupArr = JSON.parse(m[0]);
         } catch (err) {
           try {
-            // 修复 AI 偶发在 JSON 内部夹带的未转义换行符后再解析
             const fixedStr = m[0].replace(/\r?\n/g, " ");
             groupArr = JSON.parse(fixedStr);
           } catch (err2) {
-            // 终极安全逐条提取：严格在引号+逗号/花括号边界截断，绝不吞入 ", "quote": {
-            const objList = m[0].match(/\{(?:[^{}]|\{[^{}]*\})*\}/g) || [];
+            const objList = m[0].match(/{(?:[^{}]|{[^{}]*})*}/g) || [];
             groupArr = objList.map(rawObj => {
               const senderM = rawObj.match(/"sender"\s*:\s*"([^"]*)"/);
               const typeM = rawObj.match(/"type"\s*:\s*"([^"]*)"/);
-              const textM = rawObj.match(/"text"\s*:\s*"(.*?)"(?=\s*,\s*"(?:quote|recall|sender|type)"|\s*\})/);
+              const textM = rawObj.match(/"text"\s*:\s*"(.*?)"(?=\s*,\s*"(?:quote|recall|sender|type)"|\s*})/);
               const recallM = rawObj.match(/"recall"\s*:\s*(true|false)/);
               let quoteObj = null;
-              const quoteBlockM = rawObj.match(/"quote"\s*:\s*\{\s*"sender"\s*:\s*"([^"]*)"\s*,\s*"text"\s*:\s*"([^"]*)"\s*\}/);
+              const quoteBlockM = rawObj.match(/"quote"\s*:\s*{\s*"sender"\s*:\s*"([^"]*)"\s*,\s*"text"\s*:\s*"([^"]*)"\s*}/);
               if (quoteBlockM && quoteBlockM[1] && quoteBlockM[2]) {
                 quoteObj = { sender: quoteBlockM[1], text: quoteBlockM[2] };
               }
@@ -6649,9 +7168,6 @@ ${styleBlock}
     }
   }
 
-
-
-
   async function executeGroupChatTopicRefresh() {
     const targetThemeKey = config.groupChatTheme || "story_sync";
     const targetCustomTxt = (config.groupChatCustomThemeText || "").trim();
@@ -6666,10 +7182,11 @@ ${styleBlock}
     saveCurrentChatSessionData(false);
     renderChatroom();
     try {
-      const msgCount = 8;
+      const msgCount = 11;
       const relCtx = getRelationshipAndFamiliarityContext();
-      const allRosterNames = state.dmNpcOptions.map(x => x.name).join("、");
-      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}\n当前群成员池共有：${allRosterNames}。\n请根据当前主题【${themeInfo.name}】的氛围，从上述成员池中随机挑选 5~7 位最贴合该话题的不同人物，严格围绕当前主题开启新话题斗嘴、八卦或插科打诨！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名", "text": "简短口语化消息6至26字", "recall": false}）：`;
+      const castDirective = buildDiverseGroupCastDirective(targetThemeKey, []);
+      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}\n请根据当前主题【${themeInfo.name}】的氛围，让上方锁定的几位核心人物围绕主题自然开启话题闲聊、打趣或交锋（单条发言长短适中、自然分段，不要一大段长篇大论，也不要刻意切成生硬碎句）！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名", "text": "自然流畅的群聊发言", "recall": false}）：`;
+
       const resp = await callAI(prompt, `太微群聊·${themeInfo.name}`);
       state.chatroomTyping = false;
       renderChatroom();
@@ -6681,6 +7198,7 @@ ${styleBlock}
       renderChatroom();
     }
   }
+
 
   targetDoc.getElementById("twCancelThemeSwitchBtn")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -7098,7 +7616,8 @@ ${styleBlock}
       .tw-fab-music-disc{display:none;position:absolute;inset:5px;border-radius:50%;z-index:4;padding:3px;background:radial-gradient(circle,#2e231a,#120e0b);border:1.5px solid #ffe8a3;box-shadow:0 0 14px rgba(245,214,123,.85);pointer-events:none;animation:twDiscSpin 6s linear infinite}
       .tw-fab-music-disc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
       .tw-fab-music-disc::after{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:#1c1612;border:1.5px solid #ffe8a3}
-      .tw-fab-music-note{position:absolute;right:0;bottom:0;z-index:5;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#b33931,#7d221c);color:#fff2c6;border:1px solid #f5d67b;font-size:8px;line-height:1;display:none;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 8px rgba(179,57,49,.75)}
+      .tw-fab-music-note{position:absolute;right:0;bottom:0;z-index:5;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#b33931,#7d221c);color:#fff2c6;border:1px solid #f5d67b;font-family:"Zhi Mang Xing",cursive,serif;font-size:9px;font-weight:normal;line-height:1;display:none;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 8px rgba(179,57,49,.75)}
+
       .tw-fab-ball.tw-fab-playing .tw-fab-music-disc{display:block}
       .tw-fab-ball.tw-fab-playing .tw-fab-music-note{display:flex}
       .tw-home-mini-player{display:none;align-items:center;gap:8px;padding:7px 10px;margin-bottom:10px;background:rgba(251,246,234,.88);backdrop-filter:blur(10px);border:1.5px solid var(--border-outer);border-radius:13px;box-shadow:0 4px 12px rgba(0,0,0,.14);cursor:pointer}
@@ -7818,7 +8337,7 @@ ${styleBlock}
 
         async function letXiaoPickSong() {
       const btn = targetDoc.getElementById("twMusicXiaoPickBtn");
-      if (btn) { btn.disabled = true; btn.textContent = "萧承稷点歌中…"; }
+      if (btn) { btn.disabled = true; btn.textContent = "萧承稷点歌中…"; }
       music.isTyping = true; renderChat();
       try {
         await syncFromWorldbookAndChat(false);
