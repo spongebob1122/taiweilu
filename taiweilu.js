@@ -33,7 +33,7 @@
   const DEFAULT_PLOT_WORD_LIMIT = 55;
   const DEFAULT_PLOT_CUSTOM_PROMPT = "以女主名字开头，简明概括本轮发生的核心事件、关键互动与结果，语言自然凝练。";
 
- // ====== 专属人物头像映射表 ======
+  // ====== 专属人物头像映射表 ======
   const SPECIAL_NPC_AVATARS = {
     "萧承稷": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
     "萧四郎": "https://i.imgs.ovh/2026/11/26/35c050ba396f623a9a35f64656d863b2.png",
@@ -5286,10 +5286,11 @@ ${styleBlock}
       updateDmQuoteBar();
       return;
     }
-const htmlItems = list.map((m, idx) => {
+
+    const htmlItems = list.map((m, idx) => {
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
+        const delBtn = isSelfRecall ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>` : "";
         const peekBtn = (!isSelfRecall && m.originalText)
           ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
@@ -5300,9 +5301,7 @@ const htmlItems = list.map((m, idx) => {
       }
       if (m.type === "system" || m.type === "join") {
         const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
-        const delCatchBtn = isCatchTip
-          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>`
-          : `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
+        const delCatchBtn = isCatchTip ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>` : "";
         return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
       }
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
@@ -5311,7 +5310,7 @@ const htmlItems = list.map((m, idx) => {
       const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
         ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
       return `
         <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
           ${msgAvatarHtml}
@@ -5321,7 +5320,6 @@ const htmlItems = list.map((m, idx) => {
           </div>
         </div>`;
     });
-
     if (state.dmTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 ${activePureName} 正在输入中……</div>`);
     }
@@ -5879,12 +5877,13 @@ const htmlItems = list.map((m, idx) => {
 - 市井名流（市井趣闻主力）：柳三娘（百味斋掌柜，热情爽利）、顾清商（听雨楼花魁，八面玲珑）、洛青衣（胡月酒肆老板娘，豪爽泼辣）、白芷（济世堂女医，机灵大胆）、钟离弦（第一琴师，清高冷淡）。`;
 
     const wechatRhythmRule = `
-【📱 群聊自然对话与分段规则】：
-1. 【语句自然流畅，单条适中不冗长】：请用自然鲜活的口语交流，不要写死板的长篇公文，也不要刻意切成破碎的两三个字短句。每条消息保持完整自然的语意（约 10~38 字左右最佳）；如果某个人要说的话比较多，可以顺畅地自然分成 2 条发送，不要刻意制造生硬的半句打断。
-2. 【贴合人设与自然互动】：大家顺着当前话题自然接话、调侃或回应，符合各自真实的身份与性情。
-3. 【@艾特空格格式】：在 text 中艾特任何人（如 @${uName}）时，请在名字后面打一个空格再写正文（例如："@${uName} 今日殿内可还暖和？"），不要把名字和后面的字粘连在一起。
-4. 【进群与旁白】：中途可自然穿插 1 条 {"type": "join", "text": "..."} 进群提示或 {"type": "narration", "text": "..."} 现场小插曲。严禁 AI 代替 ${uName} 发言！`;
-
+【📱 仿真微信群聊「短句 + 刷屏连发 + 插话截断」最高排版铁律（必须严格执行！）】：
+1. 【拒绝长篇大论，全员改发微信短句】：严禁任何人发超过 20 个字的长句！每条消息只有 2~15 个字的口语短句，一句话没说完就分开发成 2~3 个连续气泡！
+2. 【一人连发多条 & 被人中途插话截断】：
+   - 同一个角色可以连续发 2~3 条短句（即数组中连续 2~3 个对象的 sender 都是同一个人，模拟微信连发刷屏！）；
+   - 灵活【插话打断节奏】：角色 A 刚发前半句 ➔ 角色 B 突然插嘴打断 ➔ 角色 A 紧接着再发后半句把话说完（或转头 @角色B 回怼）！不用每次都出现，灵活一点！
+3. 【@艾特空格格式死命令】：在 text 中艾特任何人（尤其是 @${uName}）时，必须在名字后面【打一个空格】再写后面的话（例如："@${uName} 今儿甘露殿冷不冷"），严禁把名字和后面的汉字粘连在一起！
+4. 【进群与旁白】：中途可自然穿插 1 条 {"type": "join", "text": "..."} 花样进群提示或 {"type": "narration", "text": "..."} 现场趣味小插曲。严禁 AI 代替 ${uName} 发言！`;
 
     return {
       key,
@@ -6020,36 +6019,39 @@ const htmlItems = list.map((m, idx) => {
     const htmlItems = list.map((m, idx) => {
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = isSelfRecall ? `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}">删除</button>` : "";
+        const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         const peekBtn = (!isSelfRecall && m.originalText)
-          ? `<button type="button" class="tw-peek-recall-btn" data-chat-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
+          ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
         const revealBox = (!isSelfRecall && m.originalText && m.showRecalled)
-          ? `<div class="tw-recalled-reveal-box">${stripInlineRoleBrackets(m.originalText)}</div>`
+          ? `<div class="tw-recalled-reveal-box">${enforceAddressingRules(m.originalText)}</div>`
           : "";
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span>${peekBtn}${delBtn}</div>${revealBox}</div>`;
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtn}</div>${revealBox}</div>`;
       }
-      if (m.type === "join" || m.type === "system" || m.type === "narration") {
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span></div></div>`;
+      if (m.type === "system" || m.type === "join") {
+        const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
+        const delCatchBtn = isCatchTip
+          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>`
+          : `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
       }
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
-      const avatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
-      const senderWithTitleHtml = buildGroupSenderWithTitleHtml(m.sender, m.self);
-      const quotePureSender = m.quote ? parsePureNameAndRole(m.quote.sender).pureName : "";
-      const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${quotePureSender}：${m.quote.text}」</div>` : "";
+      const msgAvatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
+      const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${parsePureNameAndRole(m.quote.sender).pureName}：${m.quote.text}」</div>` : "";
+      const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
-        ? `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-chat-quote-idx="${idx}">引用</button>`;
+        ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
       return `
         <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
-          ${avatarHtml}
+          ${msgAvatarHtml}
           <div class="tw-chat-msg ${m.self ? "self" : ""}" style="max-width:78%;">
-            <div class="tw-chat-head-row"><span class="tw-chat-sender" style="display:inline-flex;align-items:center;">${senderWithTitleHtml}</span>${actionBtns}</div>
+            <div class="tw-chat-head-row"><span class="tw-chat-sender">${senderPure}</span>${actionBtns}</div>
             <div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div>
           </div>
         </div>`;
-
     });
+
 
     if (state.chatroomTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 群友们正在输入中……</div>`);
@@ -7119,8 +7121,7 @@ const htmlItems = list.map((m, idx) => {
       const themeInfo = getGroupThemePromptBlock(hasRecentUserMsg, state.groupLockedTheme, state.groupLockedCustomText);
       const castDirective = buildDiverseGroupCastDirective(state.groupLockedTheme, mentionedList);
 
-            const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}${targetDirective}\n请紧接上面的对话与当前主题【${themeInfo.name}】自然聊起来！\n【核心要求】：\n1. 总共输出 ${msgCount} 条消息，由上方指定的核心人物自然交流互动。\n2. 每段话长短适中、自然分段（单条约 10~38 字，不要写太长的一大段，也不要刻意切成生硬的碎句或强行半句打断；若某人话多可自然连发两条）。\n3. 艾特人时必须在名字后打空格（如 "@${state.userName} "）。\n4. 中途可穿插 1 条 {"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"} 进群提示，可随机给 1 条消息设 "recall": true。严禁代替 ${state.userName} 发言！\n请直接输出纯 JSON 数组：\n[{"sender": "姓名", "text": "自然流畅的群聊发言", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}]`;
-
+      const prompt = `《太微宫茶话群聊》最近记忆上下文：\n${hist || "（暂无对话）"}\n\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}${targetDirective}\n请模拟真实鲜活的微信群聊节奏，紧接上面的对话与当前主题【${themeInfo.name}】聊起来！\n【核心要求】：\n1. 总共输出 ${msgCount} 条消息（仅限上方指定的核心登场人物发言！必须出现【同一个人连续发 2~3 条短句】、以及【某人话说到一半被别人插嘴打断，他又接着发下一条把话说完】的真实微信群聊感）！\n2. 每条消息必须极简短（2~15字以内口语短句），严禁任何人发一整段长句！\n3. 艾特人时必须在名字后打空格（如 "@${state.userName} 过来"）。\n4. 中途可穿插 1 条 {"type": "join", "text": "某角色 + 特色动作神态 + 进入了聊天室"} 进群提示，可随机给 1 条消息设 "recall": true。严禁代替 ${state.userName} 发言！\n请直接输出纯 JSON 数组：\n[{"sender": "姓名", "text": "微信短句（2~15字）", "quote": {"sender": "被引用人姓名（可选）", "text": "被引用原话（可选）"}, "recall": false}]`;
 
       const resp = await callAI(prompt, "太微群聊回复");
       state.chatroomTyping = false;
@@ -7185,8 +7186,7 @@ const htmlItems = list.map((m, idx) => {
       const msgCount = 11;
       const relCtx = getRelationshipAndFamiliarityContext();
       const castDirective = buildDiverseGroupCastDirective(targetThemeKey, []);
-      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}\n请根据当前主题【${themeInfo.name}】的氛围，让上方锁定的几位核心人物围绕主题自然开启话题闲聊、打趣或交锋（单条发言长短适中、自然分段，不要一大段长篇大论，也不要刻意切成生硬碎句）！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名", "text": "自然流畅的群聊发言", "recall": false}）：`;
-
+      const prompt = `这里是《太微宫茶话群聊》。\n${themeInfo.block}\n${themeInfo.isIfMode ? "" : relCtx}${castDirective}\n请根据当前主题【${themeInfo.name}】的氛围，让上方锁定的几位核心人物用【2~15字微信短句】开启话题（必须有一人连发2~3条短句、以及话说到一半被别人插话截断再继续发的真实群聊感）！\n总共生成 ${msgCount} 项 JSON 数组（普通发言格式：{"sender": "姓名", "text": "微信短句2至15字", "recall": false}）：`;
       const resp = await callAI(prompt, `太微群聊·${themeInfo.name}`);
       state.chatroomTyping = false;
       renderChatroom();
@@ -8337,7 +8337,7 @@ const htmlItems = list.map((m, idx) => {
 
         async function letXiaoPickSong() {
       const btn = targetDoc.getElementById("twMusicXiaoPickBtn");
-      if (btn) { btn.disabled = true; btn.textContent = "萧承稷点歌中…"; }
+      if (btn) { btn.disabled = true; btn.textContent = "萧承稷点歌中…"; }
       music.isTyping = true; renderChat();
       try {
         await syncFromWorldbookAndChat(false);
@@ -8525,7 +8525,6 @@ const htmlItems = list.map((m, idx) => {
       if (!rootEl.isConnected) return;
       savePersisted(music.boundChatId);
     });
-
     // 切出/切换存档监听：同存档不重置，不同存档自动隔离并恢复各自听歌记录
     try {
       const evOn = typeof eventOn === "function" ? eventOn : (targetWin.eventOn || window.TavernHelper?.eventOn);
@@ -8571,4 +8570,3 @@ const htmlItems = list.map((m, idx) => {
     if (state.currentApp === "gomoku" || config.lastOpenApp === "gomoku") openAppPage("music");
   })();
 })();
-
