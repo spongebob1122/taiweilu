@@ -5946,10 +5946,9 @@ ${styleBlock}
 
     const wechatRhythmRule = `
 【📱 仿真微信群聊「短句 + 刷屏连发 + 插话截断」最高排版铁律（必须严格执行！）】：
-1. 【拒绝长篇大论，全员改发微信短句】：严禁任何人发超过 20 个字的长句！每条消息只有 2~15 个字的口语短句，一句话没说完就分开发成 2~3 个连续气泡！
-2. 【一人连发多条 & 被人中途插话截断】：
+1. 【拒绝长篇大论，全员改发微信短句】：严禁任何人发超过 30 个字的长句！每条消息只有 2~30 个字的口语短句，一句话没说完就分开发成 2~3 个连续气泡！
+2. 【一人连发多条】：
    - 同一个角色可以连续发 2~3 条短句（即数组中连续 2~3 个对象的 sender 都是同一个人，模拟微信连发刷屏！）；
-   - 灵活【插话打断节奏】：角色 A 刚发前半句 ➔ 角色 B 突然插嘴打断 ➔ 角色 A 紧接着再发后半句把话说完（或转头 @角色B 回怼）！不用每次都出现，灵活一点！
 3. 【@艾特空格格式死命令】：在 text 中艾特任何人（尤其是 @${uName}）时，必须在名字后面【打一个空格】再写后面的话（例如："@${uName} 今儿甘露殿冷不冷"），严禁把名字和后面的汉字粘连在一起！
 4. 【进群与旁白】：中途可自然穿插 1 条 {"type": "join", "text": "..."} 花样进群提示或 {"type": "narration", "text": "..."} 现场趣味小插曲。严禁 AI 代替 ${uName} 发言！`;
 
@@ -8465,9 +8464,9 @@ ${styleBlock}
         if (m) { const parsed = JSON.parse(m[0]); picks = Array.isArray(parsed) ? parsed : [parsed]; }
 
         let chosen = null;
-                for (let i = 0; i < picks.length; i++) {
+        for (let i = 0; i < picks.length; i++) {
           const p = picks[i]; if (!p?.song) continue;
-          const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
+                    const song = String(p.song).replace(/[《》]/g, "").trim(), art = String(p.artist || "").trim();
           if (btn) btn.textContent = `萧承稷筛选中(${i + 1}/${picks.length})…`;
           const found = await searchNetease(`${song} ${art}`.trim());
           if (!found.length) continue;
