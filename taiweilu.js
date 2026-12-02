@@ -5157,7 +5157,7 @@ ${styleBlock}
     }
   }
 
-    function renderDmSection() {
+      function renderDmSection() {
     renderDmNpcDropdown();
     if (!state.dmViewMode) state.dmViewMode = "list";
     if (!state.dmUnreadCounts) state.dmUnreadCounts = {};
@@ -5173,7 +5173,7 @@ ${styleBlock}
       roomView.style.display = inRoom ? "block" : "none";
     }
 
-    // 1. 渲染微信式联系人列表（头像沿用朋友圈 buildMomentsAvatarHtml）
+    // 1. 渲染微信式联系人列表（带未读红点与最新消息置顶）
     if (contactBox) {
       if (state.dmViewMode === "room" && state.dmActiveNpc && typeof clearDmUnreadCount === "function") {
         clearDmUnreadCount(state.dmActiveNpc);
@@ -5201,12 +5201,10 @@ ${styleBlock}
         const aHist = state.dmHistories[a.id] || state.dmHistories[aPure] || [];
         const bHist = state.dmHistories[b.id] || state.dmHistories[bPure] || [];
 
-        // ① 有未读红点消息的人永远排在最顶上
         const aUnread = Number(state.dmUnreadCounts?.[a.id] || state.dmUnreadCounts?.[aPure] || 0);
         const bUnread = Number(state.dmUnreadCounts?.[b.id] || state.dmUnreadCounts?.[bPure] || 0);
         if ((aUnread > 0) !== (bUnread > 0)) return bUnread - aUnread;
 
-        // ② 有聊天记录的人排在没聊过的人前面，且谁刚发了最新消息谁就在最上面！
         const aHas = aHist.length > 0 ? 1 : 0;
         const bHas = bHist.length > 0 ? 1 : 0;
         if (aHas !== bHas) return bHas - aHas;
@@ -5216,7 +5214,6 @@ ${styleBlock}
           if (aTs !== bTs) return bTs - aTs;
         }
 
-        // ③ 都还没聊过天时：萧承稷第一，其次是剧情登场人物
         if (a.id === "萧承稷") return -1;
         if (b.id === "萧承稷") return 1;
         if (Boolean(a.inCurrentPlot) !== Boolean(b.inCurrentPlot)) return a.inCurrentPlot ? -1 : 1;
@@ -5267,7 +5264,7 @@ ${styleBlock}
       }).join("") || `<div class="tw-empty-hint">未找到匹配的联系人</div>`;
     }
 
-    // 2. 渲染点进去后的 1v1 聊天窗口
+    // 2. 渲染点进去后的 1v1 聊天窗口（每条消息都带「引用 / 删除」按钮）
     const box = targetDoc.getElementById("twDmBox");
     if (!box) return;
     const npcId = state.dmActiveNpc || "萧承稷";
@@ -5275,11 +5272,71 @@ ${styleBlock}
     const headerTitleEl = targetDoc.getElementById("twDmChatHeaderTitle");
     if (headerTitleEl) headerTitleEl.textContent = activeFullLabel;
 
-    let list = Array.isArray(state.dmHistories[npcId]) ? state.dmHistories[npcId] : [];
-    if (!list.length && state.dmHistories[activePureName]) {
+    if (!Array.isArray(state.dmHistories[npcId]) && Array.isArray(state.dmHistories[activePureName])) {
       state.dmHistories[npcId] = state.dmHistories[activePureName];
-      list = state.dmHistories[npcId];
     }
+    if (!Array.isArray(state.dmHistories[npcId])) {
+      state.dmHistories[npcId] = [];
+    }
+    const list = state.dmHistories[npcId];
+
+    // 直接在 box.onclick 上绑定高优先级点击接管（彻底杜绝点不动的问题！）
+    box.onclick = function (e) {
+      const curNpcId = state.dmActiveNpc || "萧承稷";
+      const curPure = parsePureNameAndRole(curNpcId).pureName;
+      const curList = state.dmHistories[curNpcId] || state.dmHistories[curPure] || [];
+
+      const qBtn = e.target.closest("button[data-dm-quote-idx]");
+      if (qBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const targetMsg = curList[Number(qBtn.getAttribute("data-dm-quote-idx"))];
+        if (targetMsg && !targetMsg.type) {
+          state.dmQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
+          updateDmQuoteBar();
+          targetDoc.getElementById("twDmInput")?.focus();
+        }
+        return;
+      }
+      const pBtn = e.target.closest("button[data-dm-peek-idx]");
+      if (pBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(pBtn.getAttribute("data-dm-peek-idx"));
+        const targetMsg = curList[idx];
+        if (targetMsg && targetMsg.type === "recall") {
+          targetMsg.showRecalled = !targetMsg.showRecalled;
+          saveCurrentChatSessionData(false);
+          renderDmSection();
+        }
+        return;
+      }
+      const delCatchBtn = e.target.closest("button[data-dm-del-catch-idx]");
+      if (delCatchBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(delCatchBtn.getAttribute("data-dm-del-catch-idx"));
+        const targetMsg = curList[idx];
+        if (targetMsg) {
+          if (targetMsg.catchGroupId) {
+            state.dmHistories[curNpcId] = curList.filter(item => item.catchGroupId !== targetMsg.catchGroupId);
+          } else {
+            curList.splice(idx, 1);
+          }
+          saveCurrentChatSessionData(false);
+          renderDmSection();
+        }
+        return;
+      }
+      const dBtn = e.target.closest("button[data-dm-del-idx]");
+      if (dBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(dBtn.getAttribute("data-dm-del-idx"));
+        if (idx >= 0 && idx < curList.length) {
+          curList.splice(idx, 1);
+          saveCurrentChatSessionData(false);
+          renderDmSection();
+        }
+        return;
+      }
+    };
 
     if (!list.length && !state.dmTyping) {
       box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;">当前与【${activeFullLabel}】的传音记录为空白。<br>点「发送」可先发出消息，点右侧 ✦ 按钮让对方回复，或点右上角「同步开聊」。</div>`;
@@ -5288,29 +5345,31 @@ ${styleBlock}
     }
 
     const htmlItems = list.map((m, idx) => {
+      const delBtnHtml = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删除</button>`;
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = isSelfRecall ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>` : "";
         const peekBtn = (!isSelfRecall && m.originalText)
-          ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
+          ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}" style="pointer-events:auto;cursor:pointer;">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
         const revealBox = (!isSelfRecall && m.originalText && m.showRecalled)
           ? `<div class="tw-recalled-reveal-box">${enforceAddressingRules(m.originalText)}</div>`
           : "";
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtn}</div>${revealBox}</div>`;
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtnHtml}</div>${revealBox}</div>`;
       }
       if (m.type === "system" || m.type === "join") {
         const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
-        const delCatchBtn = isCatchTip ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>` : "";
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
+        const catchBtnHtml = isCatchTip
+          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删除抓包话题</button>`
+          : delBtnHtml;
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${catchBtnHtml}</div></div>`;
       }
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
       const msgAvatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
       const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${parsePureNameAndRole(m.quote.sender).pureName}：${m.quote.text}」</div>` : "";
       const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
       const actionBtns = m.self
-        ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
+        ? delBtnHtml
+        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}" style="pointer-events:auto;cursor:pointer;">引用</button>${delBtnHtml}${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删抓包</button>` : ""}`;
       return `
         <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
           ${msgAvatarHtml}
@@ -5328,6 +5387,7 @@ ${styleBlock}
     updateDmQuoteBar();
     if (typeof syncAncientWorldToTavernPrompt === "function") syncAncientWorldToTavernPrompt();
   }
+
 
 
   function appendDmUserMessageOnly(userMsg) {
@@ -5970,12 +6030,51 @@ ${styleBlock}
     }
   }
 
-  function renderChatroom() {
+    function renderChatroom() {
     syncGroupRoomMessages();
     updateGroupThemeUI();
     renderAtPickerBar();
     const box = targetDoc.getElementById("twChatroomBox");
     if (!box) return;
+
+    // 直接在群聊容器 box.onclick 上挂载高优先级点击接管（确保引用、查看撤回、删除 100% 能点！）
+    box.onclick = function (e) {
+      const qBtn = e.target.closest("button[data-chat-quote-idx]");
+      if (qBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(qBtn.getAttribute("data-chat-quote-idx"));
+        const targetMsg = state.groupMessages[idx];
+        if (targetMsg && !targetMsg.type) {
+          state.chatQuoteTarget = { sender: targetMsg.sender, text: targetMsg.text };
+          updateChatQuoteBar();
+          targetDoc.getElementById("twChatroomInput")?.focus();
+        }
+        return;
+      }
+      const pBtn = e.target.closest("button[data-chat-peek-idx]");
+      if (pBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(pBtn.getAttribute("data-chat-peek-idx"));
+        const targetMsg = state.groupMessages[idx];
+        if (targetMsg && targetMsg.type === "recall") {
+          targetMsg.showRecalled = !targetMsg.showRecalled;
+          saveCurrentChatSessionData(false);
+          renderChatroom();
+        }
+        return;
+      }
+      const dBtn = e.target.closest("button[data-chat-del-idx]");
+      if (dBtn) {
+        e.preventDefault(); e.stopPropagation();
+        const idx = Number(dBtn.getAttribute("data-chat-del-idx"));
+        if (idx >= 0 && idx < state.groupMessages.length) {
+          state.groupMessages.splice(idx, 1);
+          saveCurrentChatSessionData(false);
+          renderChatroom();
+        }
+        return;
+      }
+    };
 
     const list = Array.isArray(state.groupMessages) ? state.groupMessages : [];
     const hasChatHistory = list.length > 0;
@@ -6017,41 +6116,38 @@ ${styleBlock}
     }
 
     const htmlItems = list.map((m, idx) => {
+      const delBtnHtml = `<button type="button" class="tw-del-btn" data-chat-del-idx="${idx}" style="pointer-events:auto;cursor:pointer;">删除</button>`;
       if (m.type === "recall") {
         const isSelfRecall = Boolean(m.selfRecall || m.recallBy === state.userName);
-        const delBtn = `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
         const peekBtn = (!isSelfRecall && m.originalText)
-          ? `<button type="button" class="tw-peek-recall-btn" data-dm-peek-idx="${idx}">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
+          ? `<button type="button" class="tw-peek-recall-btn" data-chat-peek-idx="${idx}" style="pointer-events:auto;cursor:pointer;">${m.showRecalled ? "收起" : "点击查看撤回内容"}</button>`
           : "";
         const revealBox = (!isSelfRecall && m.originalText && m.showRecalled)
-          ? `<div class="tw-recalled-reveal-box">${enforceAddressingRules(m.originalText)}</div>`
+          ? `<div class="tw-recalled-reveal-box">${stripInlineRoleBrackets(m.originalText)}</div>`
           : "";
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${peekBtn}${delBtn}</div>${revealBox}</div>`;
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span>${peekBtn}${delBtnHtml}</div>${revealBox}</div>`;
       }
-      if (m.type === "system" || m.type === "join") {
-        const isCatchTip = Boolean(m.isCaughtEvent || (m.text && m.text.includes("抓包")));
-        const delCatchBtn = isCatchTip
-          ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}" title="删除此抓包话题">删除抓包话题</button>`
-          : `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`;
-        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${enforceAddressingRules(m.text)} —</span>${delCatchBtn}</div></div>`;
+      if (m.type === "join" || m.type === "system" || m.type === "narration") {
+        return `<div class="tw-chat-sys-tip"><div class="tw-chat-sys-line"><span>— ${stripInlineRoleBrackets(m.text)} —</span>${delBtnHtml}</div></div>`;
       }
+
       const senderPure = m.self ? state.userName : parsePureNameAndRole(m.sender).pureName;
-      const msgAvatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
-      const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${parsePureNameAndRole(m.quote.sender).pureName}：${m.quote.text}」</div>` : "";
-      const isCatchMsg = Boolean(m.isCaughtEvent || (idx > 0 && list[idx - 1]?.type === "system" && String(list[idx - 1]?.text || "").includes("抓包")));
+      const avatarHtml = buildMomentsAvatarHtml(senderPure, Boolean(m.self), 34);
+      const senderWithTitleHtml = buildGroupSenderWithTitleHtml(m.sender, m.self);
+      const quotePureSender = m.quote ? parsePureNameAndRole(m.quote.sender).pureName : "";
+      const quoteHtml = m.quote ? `<div class="tw-chat-quoted-block">「${quotePureSender}：${m.quote.text}」</div>` : "";
       const actionBtns = m.self
-        ? `<button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>`
-        : `<button type="button" class="tw-chat-quote-btn" data-dm-quote-idx="${idx}">引用</button><button type="button" class="tw-del-btn" data-dm-del-idx="${idx}">删除</button>${isCatchMsg ? `<button type="button" class="tw-del-btn" data-dm-del-catch-idx="${idx}">删除抓包话题</button>` : ""}`;
+        ? delBtnHtml
+        : `<button type="button" class="tw-chat-quote-btn" data-chat-quote-idx="${idx}" style="pointer-events:auto;cursor:pointer;">引用</button>${delBtnHtml}`;
       return `
         <div class="tw-wx-msg-row ${m.self ? "self" : ""}">
-          ${msgAvatarHtml}
+          ${avatarHtml}
           <div class="tw-chat-msg ${m.self ? "self" : ""}" style="max-width:78%;">
-            <div class="tw-chat-head-row"><span class="tw-chat-sender">${senderPure}</span>${actionBtns}</div>
+            <div class="tw-chat-head-row"><span class="tw-chat-sender" style="display:inline-flex;align-items:center;">${senderWithTitleHtml}</span>${actionBtns}</div>
             <div class="tw-chat-bubble">${quoteHtml}<div>${highlightMentionsHtml(m.text)}</div></div>
           </div>
         </div>`;
     });
-
 
     if (state.chatroomTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 群友们正在输入中……</div>`);
@@ -6060,6 +6156,7 @@ ${styleBlock}
     box.scrollTop = box.scrollHeight;
     updateChatQuoteBar();
   }
+
 
     async function appendChatMessagesWithDelay(msgList) {
     let lastSender = "", lastText = "", realMsgCount = 0;
@@ -8465,7 +8562,8 @@ ${styleBlock}
       savePersisted(); renderChat(); triggerChatAi();
     });
     targetDoc.getElementById("twMusicChatSendBtn")?.addEventListener("click", () => {
-      const inp = targetDoc.getElementById("twMusicChatInput"), v = inp ? inp.value.trim() : ""; if (!v) return;
+      const inp = targetDoc.getElementById("twMusicChatInput"), v = inp ? 
+        inp.value.trim() : ""; if (!v) return;
       inp.value = ""; music.chatList.push({ sender: state.userName, text: enforceAddressingRules(v), self: true }); savePersisted(); renderChat();
     });
     targetDoc.getElementById("twMusicChatInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); targetDoc.getElementById("twMusicChatSendBtn")?.click(); } });
@@ -8493,6 +8591,7 @@ ${styleBlock}
       const row = e.target.closest("[data-msearch-play]");
       if (row) { const t = music.searchResults[+row.dataset.msearchPlay]; if (t) { playTrack(t, { autoAdd: true, react: true }); switchTab("chat"); } }
     });
+
     targetDoc.getElementById("twMusicLocalFileInput")?.addEventListener("change", (ev) => {
       const f = ev.target.files?.[0]; if (!f) return;
       playTrack({ id: "local_" + Date.now(), name: f.name.replace(/\.[^.]+$/, ""), artist: "本地藏曲", source: "local", isLocal: true, url: URL.createObjectURL(f), pic: DEF_COV }, { autoAdd: true, react: true });
