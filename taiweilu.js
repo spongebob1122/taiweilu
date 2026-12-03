@@ -25,8 +25,9 @@
   const CHAT_BIND_VAR_KEY = "tw_palace_archive_v39";
   const LOCAL_BACKUP_PREFIX = "tw_palace_chat_backup_v39_";
   const SOLO_ARCHIVE_PREFIX = "tw_palace_solo_archive_v39_";
-  const WALLPAPER_STORAGE_KEY = "tw_palace_custom_wallpaper_v39";
-  const DEFAULT_THEME_WALLPAPER_URL = "https://i.imgs.ovh/2026/11/24/3ad967d9fae9cc6db582869ff27eae1b.png";
+  const WALLPAPER_STORAGE_KEY = "tw_palace_custom_wallpaper_v40";
+  const DEFAULT_THEME_WALLPAPER_URL = "https://i.imgs.ovh/2026/12/04/f8c8198aac9a7174ed118dce1aa5108d.png";
+
   const EMPEROR_BG_URL = "https://i.imgs.ovh/2026/11/26/3eec5f0495d33c3e60212f78874642be.png";
 
   const CATCH_AVATAR_URL = "https://i.imgs.ovh/2026/11/22/7bc0ecf4c0ca3764421f7e0dda4c2ca0.jpg";
@@ -242,7 +243,8 @@
   ];
 
   let config = {
-    theme: "xuanpaper", autoMasterAll: true,
+    theme: "newspaper", autoMasterAll: true,
+
     autoModules: { status: true, plot: true, world: true, mailbox: true, forum: true, dm: true },
 
     plotWordLimit: DEFAULT_PLOT_WORD_LIMIT, plotCustomPrompt: DEFAULT_PLOT_CUSTOM_PROMPT,
@@ -471,11 +473,20 @@
     if (!config.lastOpenApp || ["letter", "meta", "bonds"].includes(config.lastOpenApp)) config.lastOpenApp = "home";
     if (!config.lastActiveChatTab) config.lastActiveChatTab = "dm";
     if (!config.customSaveSlot || config.customSaveSlot === "auto_bind" || config.customSaveSlot === "vault_main") config.customSaveSlot = "chat_bind";
-    if (config.theme === "palaceglass") config.theme = "palace";
+        if (config.theme === "palaceglass") config.theme = "palace";
+    if (!config._upgradedNewspaperDefaultV1) {
+      config.theme = "newspaper";
+      config.customWallpaperUrl = DEFAULT_THEME_WALLPAPER_URL;
+      targetWin.__twRuntimeWallpaper = DEFAULT_THEME_WALLPAPER_URL;
+      config._upgradedNewspaperDefaultV1 = true;
+    }
     if (typeof config.wallpaperMaskOpacity !== "number" || isNaN(config.wallpaperMaskOpacity)) config.wallpaperMaskOpacity = 0.16;
     if (!["auto", "dark", "light"].includes(config.wallpaperTextColorMode)) config.wallpaperTextColorMode = "auto";
-    if (!config.customWallpaperUrl) config.customWallpaperUrl = DEFAULT_THEME_WALLPAPER_URL;
+    if (!config.customWallpaperUrl || config.customWallpaperUrl.includes("3ad967d9fae9cc6db582869ff27eae1b")) {
+      config.customWallpaperUrl = DEFAULT_THEME_WALLPAPER_URL;
+    }
   }
+
 
   const saveConfig = () => {
     try {
@@ -638,23 +649,36 @@
     renderPhoneHomeGrid();
   }
 
-  function addDmUnreadCount(npcIdOrName, delta = 1, forceAdd = false) {
+    function addDmUnreadCount(npcIdOrName, delta = 1, forceAdd = false) {
     if (!npcIdOrName) return;
     const { pureName } = parsePureNameAndRole(npcIdOrName);
     const key = pureName || npcIdOrName;
     const isModalOpen = !targetDoc.getElementById("twModalOverlay")?.classList.contains("tw-hidden");
-    const isViewingThisRoom = isModalOpen && state.currentApp === "chat" && state.activeChatTab === "dm" && state.dmViewMode === "room" && (state.dmActiveNpc === npcIdOrName || parsePureNameAndRole(state.dmActiveNpc).pureName === key);
-    if (!forceAdd && isViewingThisRoom) return;
+    const dmPaneActive = targetDoc.getElementById("tw-chat-pane-dm")?.classList.contains("active");
+    const isViewingThisRoom = isModalOpen && state.currentApp === "chat" && dmPaneActive && state.dmViewMode === "room" && (state.dmActiveNpc === npcIdOrName || parsePureNameAndRole(state.dmActiveNpc).pureName === key);
+    if (isViewingThisRoom) return;
     if (!state.dmUnreadCounts || typeof state.dmUnreadCounts !== "object") state.dmUnreadCounts = {};
+    // 清理可能残留的带括号旧 key，统一只用 pureName 存储
+    if (key !== npcIdOrName) delete state.dmUnreadCounts[npcIdOrName];
     state.dmUnreadCounts[key] = (Number(state.dmUnreadCounts[key]) || 0) + Math.max(1, Number(delta) || 1);
+    saveCurrentChatSessionData(false);
   }
 
   function clearDmUnreadCount(npcIdOrName) {
     if (!npcIdOrName || !state.dmUnreadCounts) return;
     const { pureName } = parsePureNameAndRole(npcIdOrName);
-    delete state.dmUnreadCounts[npcIdOrName];
-    if (pureName) delete state.dmUnreadCounts[pureName];
+    let hadUnread = false;
+    for (const k of Object.keys(state.dmUnreadCounts)) {
+      if (k === npcIdOrName || k === pureName || parsePureNameAndRole(k).pureName === pureName) {
+        delete state.dmUnreadCounts[k];
+        hadUnread = true;
+      }
+    }
+    if (hadUnread) {
+      saveCurrentChatSessionData(false);
+    }
   }
+
 
 
     function explicitClearCurrentArchive() {
@@ -2398,14 +2422,23 @@
     });
   }
 
-    function handleSmartBackNavigation() {
-    if (state.currentApp === "chat" && state.activeChatTab === "dm" && state.dmViewMode === "room") {
+      function handleSmartBackNavigation() {
+    const dmPaneEl = targetDoc.getElementById("tw-chat-pane-dm");
+    const dmRoomEl = targetDoc.getElementById("twDmChatRoomView");
+    const isDmRoomVisible = state.currentApp === "chat" &&
+      (state.activeChatTab === "dm" || (dmPaneEl && dmPaneEl.classList.contains("active"))) &&
+      (state.dmViewMode === "room" || (dmRoomEl && dmRoomEl.style.display !== "none"));
+
+    if (isDmRoomVisible) {
+      if (state.dmActiveNpc) clearDmUnreadCount(state.dmActiveNpc);
       state.dmViewMode = "list";
       state.dmQuoteTarget = null;
+      saveCurrentChatSessionData(false);
       renderDmSection();
       return;
     }
     if (state.currentApp === "mailbox" && (state.activeMailId !== null || state.mailComposeOpen)) {
+
 
       state.activeMailId = null;
       state.mailComposeOpen = false;
@@ -2428,10 +2461,14 @@
     saveConfig();
     clearAppBadgeCount(state.currentApp);
 
+        if (state.currentApp === "chat" && !keepSubView) {
+      state.dmViewMode = "list";
+    }
     if (state.currentApp === "mailbox" && !keepSubView) {
       state.activeMailId = null;
       state.mailComposeOpen = false;
     }
+
     if (state.currentApp === "emperor" && !keepSubView) {
       state.emperorActiveDetailKey = null;
     }
@@ -3559,10 +3596,11 @@ if (wpEl) {
       schemaFields.push(`"palaceDynamics": [{"npc":"姓名（位分或官职）","event":"宫内实时动向50字内","tag":"宫殿地点"}],\n"outsideDynamics": [{"npc":"身份·姓名","event":"长安或边关动向50字内","tag":"坊市或边关"}],\n"npcFocusDynamics": [{"npc":"人物姓名","event":"重点NPC在各自场所的行动55字内（严禁写准备写信或重复送礼）","tag":"人物动向"}]`);
       ruleNotes.push(`- 【宫闱动态】：palaceDynamics(3条)、outsideDynamics(3条)、npcFocusDynamics(3条)，严禁与信匣送礼重复。`);
     }
-    if (doMail) {
-      schemaFields.push(`"newMail": {"sender":"寄信人姓名（后妃带位分，宫人带职责）","title":"紧扣本轮剧情的信笺标题8字内","seal":"四字印鉴","body":"直接回应或延伸本轮正剧事件的书信正文90至130字","gift":"随信附赠之物（无则填\\"无\\"）"}`);
-      ruleNotes.push(`- 【鱼雁信匣（剧情第一优先级）】：必须严格读取本轮最新正剧剧情中发生的具体事件，挑选一位与本轮事件相关、未在现场与${uName}面对面独处且不在近期已寄信名单（${recentMailSenders || "无"}）中的人物，围绕本轮刚发生的事给${uName}寄信！严禁脱离正剧乱套其他分支身份！`);
+        if (doMail) {
+      schemaFields.push(`"newMail": {"sender":"寄信人姓名（后妃带位分，宫人带职责）","title":"古风信笺标题8字内","seal":"四字印鉴","body":"严守视角局限、绝不开天眼的书信正文90至130字","gift":"随信附赠之物（无则填\\"无\\"）"}`);
+      ruleNotes.push(`- 【鱼雁信匣（🚫严禁上帝视角死命令）】：挑选一位此刻未在现场与${uName}当面交谈、且不在近期已寄信名单（${recentMailSenders || "无"}）中的人物寄信。**严守知情权边界：① 只有当该NPC在剧情中亲自出场经历过、刚与${uName}分开、或已有下人公开通报，他才能在信中提及刚刚发生的事！② 若该NPC根本不在现场，他绝不可能隔空得知${uName}刚刚说的话或密室私事，此时信件只能写该NPC自己的近况、过往交集或日常节气关怀，严禁未卜先知点破现场细节！**`);
     }
+
     if (doForum) {
       const recentCooldownAuthors = [...new Set(
         (state.posts || []).slice(0, 10).filter(p => !p.isSelfUser && p.author).map(p => parsePureNameAndRole(p.author).pureName)
@@ -3599,11 +3637,12 @@ if (wpEl) {
       schemaFields.push(`"momentsPosts": [{"author":"NPC纯姓名","location":"发布地点","content":"日常鲜活古风白话朋友圈正文28至65字（贴合各自官职位分性格，题材多样）","imageDesc":"附带的留影画面描述（无图则填\\"\\"）","likesUsers":["点赞NPC纯姓名1","点赞NPC纯姓名2"],"comments":[{"user":"评论NPC纯姓名","replyTo":"被回复NPC纯姓名（直接评动态则填\\"\\"）","text":"鲜活回复35字内"}]}]`);
       ruleNotes.push(`- 【玉简留影（朋友圈防重复铁律）】：生成 ${forumCountStr} 条实名动态（每条配 3~4 条评论），${routeFocusHint}。**严禁让近期刚发过帖的冷却人物【${recentCooldownAuthors.join("、") || "无"}】再次担任发帖人 author**！请优先从本轮新鲜轮换池【${freshAutoPool}】中挑选互不相同的角色发帖，每条题材必须不同，最多 1 条提及 ${uName}；author、user、replyTo 均只写纯姓名，严禁替 ${uName} 发动态或评论！`);
     }
-    if (doAutoDm) {
+        if (doAutoDm) {
       const recentDmSenders = Object.keys(state.dmHistories || {}).filter(k => (state.dmHistories[k] || []).length > 0).slice(0, 4).join("、");
-      schemaFields.push(`"autoDmMessage": {"sender":"主动发消息的NPC纯姓名（如萧承稷、沈砚、陆靖、温言酌、霍惊弦、谢无咎、卫凛等）","title":"极简职位或身份","messages":["第一条简短私聊消息15至45字","第二条连续发送的补充消息（可选，无则只写一条）"]}`);
-      ruleNotes.push(`- 【灵犀传音（NPC主动发私聊）】：请严格依据下方【最新一轮正剧剧情】，挑选 1 位与当前剧情事件最息息相关（但此刻未在正剧现场与${uName}面对面说话，或是刚刚分开后意犹未尽、暗中关切/试探/吃醋/叮嘱）的 NPC，主动给 ${uName} 发来 1~2 条简短自然的私聊传音！萧承稷必自称“朕”或“我”（禁称孤），严禁替 ${uName} 发言！（近期已聊过：${recentDmSenders || "无"}，可优先结合最新剧情灵活选人）`);
+      schemaFields.push(`"autoDmMessage": {"sender":"主动发消息的NPC纯姓名","title":"极简职位或身份","messages":["第一条简短私聊消息15至45字","第二条连续发送的补充消息（可选）"]}`);
+      ruleNotes.push(`- 【灵犀传音（🚫严禁上帝视角死命令）】：挑 1 位此时未与${uName}当面独处交谈的 NPC 主动发来 1~2 条私聊。**严守信息差铁律：若该NPC刚才在剧情中出现过并已知情（如刚分开的萧承稷或刚照面的大臣），可顺着刚才的事发消息；若该NPC根本没出场、人不在附近，他 100% 不知道${uName}刚刚做了什么，只准聊他自己的差事、以前的约定或日常问候，严禁人没出现就秒知${uName}刚发生的事！**（近期已聊过：${recentDmSenders || "无"}）`);
     }
+
 
     const prompt = `你是《太微宫闻录》全模块合一总控史官。请通过这一次回复，同时完成以下所有开启模块的同步推演！
 ${ruleNotes.join("\n")}
@@ -4153,24 +4192,22 @@ ${schemaFields.join(",\n")}
       const recentMailSenders = (state.mailboxList || []).slice(0, 4).map(m => `${m.sender}《${m.title}》`).join("、");
       const crossMem = getGlobalCrossAppSummaryForMoments();
 
-             const prompt = `你是《太微宫闻录》鱼雁信匣总管。
-【最高指令：当前已满足收信触发条件，你必须返回 "shouldSend": true 并立即生成一封新信件！】
-请结合最新一轮正剧发展、${uName}目前的身份和处境，直接从世界书设定中的五大阵营里挑选最契合的一位人物给 ${uName} 寄来书信、手札或托人捎话：
-  ①【御前圣上】（萧承稷——仅限其本人当前未在正剧现场与${uName}面对面独处时，可传下御笔口谕、夜间便签或赏赐手札）；
-  ②【前朝文武与近臣】（沈砚、陆靖、温言酌、裴玄度、霍惊弦等）；
-  ③【后宫东西六宫妃嫔】（各宫主位娘娘、九嫔婕妤等）；
-  ④【太微宫内廷宫人】（六局女官姑姑、掌事宫女与内侍太监）；
-  ⑤【宫外长安坊市故人】（谢无咎、柳三娘、洛青衣、白芷、顾清商等）。
-【排重与在场铁律】：
-1. 若当前场景某人正与${uName}面对面交谈，严禁让该在场之人同时寄信！
-2. 近期已寄信名单：${recentMailSenders || "暂无"}（请换一位近期未寄信的人物）。
-${crossMem}
-最新剧情：
+                   const prompt = `你是《太微宫闻录》鱼雁信匣总管。
+请先阅读下方正剧剧情与已发生的时间轴脉络：
+===================
 ${lastFullTurn}
 ${lastSceneEnding}
+===================
+【🚫 严禁上帝视角与信息差最高铁律（违者严重OOC）】：
+1. **先判知情权，再定写信内容**：
+   - **情况A（在场经历者/已获通报者）**：如果某位 NPC 在上方剧情中**已经亲自出场、亲眼见证、或刚刚与 ${uName} 分开**，他知晓此事，可以在离开后寄信回应或叮嘱刚才发生的事。
+   - **情况B（未出场的不知情者）**：如果某位 NPC **根本没有在上方剧情中出现、人也不在现场**，他绝对不可能隔墙长眼、在 ${uName} 刚做完某事的一瞬间就未卜先知！此时若选他寄信，**只准写他基于过往已经发生过的旧剧情、他自己手头的差事、或节气日常发来的问候信件，绝对禁止在信里点破或提及 ${uName} 刚刚在非公开场合发生的事**！
+2. **在场与排重铁律**：正剧结尾正与 ${uName} 面对面独处交谈的人严禁同时寄信；近期已寄信名单：${recentMailSenders || "暂无"}（请勿重复）。
 ${relCtx}
+${crossMem}
 请输出纯 JSON 对象：
-{"shouldSend":true,"sender":"寄信人姓名（后妃带位分，宫人/女官可带职责）","title":"古风信笺标题8字内","seal":"四字印鉴或落款","body":"信件古风正文90至140字","gift":"随信附赠之物（无则填“无”）"}`;
+{"shouldSend":true,"sender":"寄信人姓名（后妃带位分，宫人/女官可带职责）","title":"古风信笺标题8字内","seal":"四字印鉴或落款","body":"严守视角局限、绝不未卜先知的书信正文90至140字","gift":"随信附赠之物（无则填“无”）"}`;
+
 
 
 
@@ -5949,11 +5986,14 @@ ${styleBlock}
     const isUserCentric = Boolean(preset.userCentric) || (key === "custom" && /女皇|我是女帝|围绕我|宠我|修罗场/.test(customTxt));
     const isIfMode = isGroupThemeIfOrCustom(key);
 
-    const focusRule = isUserCentric
+        const antiGodViewRule = `\n【🚫 群聊严禁上帝视角与隔空窥探死命令（最高优先级）】：\n- 群聊里的每个 NPC 都受限于自己的真实位置与视角！如果某位 NPC 此刻根本没在正剧现场出现，他就**绝对不可能知道 ${uName} 刚刚在屋里说了什么话、吃了什么东西或和谁有什么小动作**！\n- 只有当某位 NPC 在正剧里亲自出场经历了某事（或者 ${uName} 自己在群里亲口说了出来），该 NPC 才能知道并聊起这件事；其他不在场的群成员只准聊自己手头的差事、公开的宫廷朝堂动向或顺着群里已经发出来的消息接话，严禁全员开天眼实时直播 ${uName} 的私密举动！`;
+
+    const focusRule = (isUserCentric
       ? `【群聊焦点规则】：全员围绕 ${uName} 展开互动、争风吃醋或邀宠！`
       : hasRecentUserMsg
-        ? `【群聊焦点规则】：因为 ${uName} 刚刚在群里说了话（或 @了某人），请被 @到的角色优先接住 ${uName} 的话回应，其他在场角色顺着话头插话或斗嘴！`
-        : `【群聊去中心化铁律】：不要全员死板围着 ${uName} 转！群成员必须严格围绕当前主题【${preset.name}】聊他们自己的正事、日常或互相抬杠！`;
+        ? `【群聊焦点规则】：因为 ${uName} 刚刚在群里说了话（或 @了某人），请被 @到的角色优先接住 ${uName} 的话回应，其他角色顺着群里的话头自然接话！`
+        : `【群聊去中心化铁律】：不要全员死板围着 ${uName} 转！群成员必须严格围绕当前主题【${preset.name}】聊他们自己的正事、日常或互相抬杠！`) + antiGodViewRule;
+
 
     const groupPersonaGuide = `
 【🎭 群聊核心人物说话口吻铁律（严禁OOC，严禁出现后宫妃嫔底下的贴身宫女太监！）】：
@@ -8368,13 +8408,13 @@ ${styleBlock}
         const now = music.currentTrack && music.currentTrack.id === t.id && music.currentTrack.source === t.source;
         return `<div class="tw-music-row ${now ? "playing-now" : ""}" data-mplist-play="${i}"><div class="tw-music-row-info"><div class="tw-music-row-title">${now ? "[正播] " : ""}${i + 1}. ${esc(t.name)}</div><div class="tw-music-row-sub">${esc(t.artist)}</div></div><button type="button" class="tw-del-btn" data-mplist-del="${i}">移除</button></div>`;
       }).join("");
-    }
+          }
 
     music.audio.addEventListener("play", () => { music.isPlaying = true; music.wasPlaying = true; music.isLoading = false; savePersisted(); renderPlayer(); });
     music.audio.addEventListener("pause", () => { music.isPlaying = false; music.wasPlaying = false; savePersisted(); renderPlayer(); });
     music.audio.addEventListener("seeked", () => { savePersisted(); });
     music.audio.addEventListener("ended", () => {
-           music.savedTime = 0;
+      music.savedTime = 0;
       if (music.playMode === "single") { music.audio.currentTime = 0; music.audio.play().catch(() => {}); }
       else playStep(1);
     });
@@ -8690,4 +8730,4 @@ ${styleBlock}
     }, 800);
     if (state.currentApp === "gomoku" || config.lastOpenApp === "gomoku") openAppPage("music");
   })();
-})(); 
+})();
