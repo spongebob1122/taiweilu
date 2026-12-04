@@ -151,6 +151,7 @@
     { id: "裴玄度", name: "裴玄度", display: "裴玄度（大理寺卿）", title: "大理寺 · 司法重臣", seal: "正卿法印", keywords: ["裴玄度", "裴正卿", "裴卿"], personality: "字正卿，冷肃古板、刚正不阿、话少严谨，一旦关心人便会生硬直接地替对方扫清隐患。" },
     { id: "卫凛", name: "卫凛", display: "卫凛（羽林中郎将）", title: "甘露殿 · 副统领", seal: "羽林卫印", keywords: ["卫凛", "卫统领", "卫中郎将"], personality: "沉稳寡言、执行命令彻底，熟悉的人面前略显局促实在，重实际行动。" },
     { id: "赫连铮", name: "赫连铮", display: "赫连铮（铁勒少汗）", title: "北境互市使 · 铁勒少汗", seal: "玄金狼印", keywords: ["赫连铮", "洛铮", "少汗", "狼主"], personality: "北境铁勒汗国少汗（狼主），入长安化名互市豪商“洛铮”。散漫不羁、狂妄邪气、城府极深，与萧承稷是宿命死对头。【⚠️路线关系死命令：除非当前正剧明确处于“敌妻线（女主居浮玉山庄与他协议成婚）”，否则他在当前路线中与女主没有任何夫妻或婚约关系！只把女主当作萧承稷身边有趣的人或可争取的对象来撩拨试探，严禁自称夫君或称女主为夫人！】" },
+
     { id: "赵怀安", name: "赵怀安", display: "赵怀安（内侍监大总管）", title: "甘露殿 · 皇城司统领", seal: "内侍监印", keywords: ["赵怀安", "赵总管"], personality: "自称“奴婢”，对外人严厉狠辣，唯独对圣上恭敬细致、绝对忠诚。" },
     { id: "苏枕月（丽嫔）", name: "苏枕月", display: "苏枕月（丽嫔）", title: "玉照宫 · 正二品丽嫔", seal: "玉照花笺", keywords: ["苏枕月", "苏丽嫔", "丽嫔"], personality: "自称“妾”或“妾身”。江南豪商之女，慵懒散漫、人间清醒，酷爱美食华服与看戏话本。" },
     { id: "秦昭华（德妃）", name: "秦昭华", display: "秦昭华（德妃）", title: "承香殿 · 正一品德妃", seal: "承香私笺", keywords: ["秦昭华", "秦德妃", "德妃"], personality: "自称“妾身”。将门虎女，明艳张扬、脾气直接、护短好面子。" },
@@ -1322,7 +1323,7 @@
       { id: "慧觉大师", name: "慧觉大师", display: "慧觉大师（佛寺主持）", title: "佛寺主持", seal: "慈恩慧觉", keywords: ["慧觉大师", "大慈恩寺"], personality: "68岁城南大慈恩寺主持，慈悲通透，早年曾接济冷院中的少年萧承稷。" },
       { id: "崔明远", name: "崔明远", display: "崔明远（校书郎）", title: "校书郎", seal: "清河明远", keywords: ["崔明远", "探花"], personality: "23岁清河崔氏嫡长孙、新科探花、秘书省校书郎，表面温和有礼，实则极重世家门第。" }
     ],
-        wife: [
+    wife: [
       { id: "苍狼", name: "苍狼", display: "苍狼（贴身护卫）", title: "浮玉山庄·护卫统领", seal: "王帐苍狼", keywords: ["苍狼", "阿史那·苍", "阿史那苍"], personality: "本名阿史那·苍，铁勒王帐第一勇士，沉默寡言、武艺高强，对少汗赫连铮忠心耿耿。" },
 
       { id: "苍狼", name: "苍狼", display: "苍狼（贴身护卫）", title: "浮玉山庄·护卫统领", seal: "王帐苍狼", keywords: ["苍狼", "阿史那·苍", "阿史那苍"], personality: "本名阿史那·苍，铁勒王帐第一勇士，日常扮作浮玉山庄哑巴马夫，沉默寡言、武艺高强，对少汗赫连铮与夫人死心塌地。" },
@@ -1339,7 +1340,7 @@
     const chatText = recentMsgs.map(m => m.raw || "").join("\n") + "\n" + (state.location || "") + "\n" + (state.userIdentity || "");
     const uId = String(state.userIdentity || "");
 
-      // 先判断状态栏身份是否已经明确处于其他非敌妻路线（如破镜重圆/伴驾/宫女/后妃/民女/舞姬）
+    // 先判断状态栏身份是否已经明确处于其他非敌妻路线（如破镜重圆/伴驾/宫女/后妃/民女/舞姬）
     const isOtherRouteLocked = /破镜重圆|罪奴|阶下囚|死囚|重犯|伴驾|宫女|女官|才人|美人|婕妤|充仪|修仪|昭仪|丽嫔|德妃|淑妃|贤妃|贵妃|皇后|选侍|宝林|后妃|嫔妃|舞姬|清倌|乐籍|民女/.test(uId);
 
     // 1. 敌妻线（仅在未锁定其他路线，且明确出现浮玉山庄/协议成婚/少汗夫人/洛夫人身份时激活；单纯提及赫连铮或洛铮绝不触发！）
@@ -5422,9 +5423,7 @@ ${styleBlock}
       }, true);
     }
 
-    const isCurrentNpcTyping = Boolean(state.dmTypingMap && (state.dmTypingMap[npcId] || state.dmTypingMap[activePureName]));
-    if (!list.length && !isCurrentNpcTyping) {
-
+    if (!list.length && !state.dmTyping) {
       box.innerHTML = `<div class="tw-empty-hint" style="margin:auto;">当前与【${activeFullLabel}】的传音记录为空白。<br>点「发送」可先发出消息，点右侧 ✦ 按钮让对方回复，或点右上角「同步开聊」。</div>`;
       updateDmQuoteBar();
       return;
@@ -5466,10 +5465,9 @@ ${styleBlock}
           </div>
         </div>`;
     });
-    if (isCurrentNpcTyping) {
+    if (state.dmTyping) {
       htmlItems.push(`<div class="tw-typing-row">💬 ${activePureName} 正在输入中……</div>`);
     }
-
     box.innerHTML = htmlItems.join("");
     box.scrollTop = box.scrollHeight;
     updateDmQuoteBar();
@@ -5478,52 +5476,32 @@ ${styleBlock}
 
 
 
-    function appendDmUserMessageOnly(userMsg, targetNpcIdOverride = "") {
-    const rawId = targetNpcIdOverride || state.dmActiveNpc || "萧承稷";
-    const { pureName } = parsePureNameAndRole(rawId);
-    const npcId = pureName || rawId;
+  function appendDmUserMessageOnly(userMsg) {
+    const npcId = state.dmActiveNpc || "萧承稷";
     const quotedObj = state.dmQuoteTarget ? { ...state.dmQuoteTarget } : null;
     state.dmQuoteTarget = null;
-    if (!Array.isArray(state.dmHistories[npcId])) {
-      state.dmHistories[npcId] = Array.isArray(state.dmHistories[rawId]) ? state.dmHistories[rawId] : [];
-    }
-    state.dmHistories[npcId].push({ sender: state.userName, text: enforceAddressingRules(userMsg), quote: quotedObj, self: true, _ts: Date.now() });
-    if (rawId !== npcId) state.dmHistories[rawId] = state.dmHistories[npcId];
+    if (!Array.isArray(state.dmHistories[npcId])) state.dmHistories[npcId] = [];
+    state.dmHistories[npcId].push({ sender: state.userName, text: enforceAddressingRules(userMsg), quote: quotedObj, self: true });
     saveCurrentChatSessionData(false);
     renderDmSection();
   }
 
   async function triggerDmAiReply() {
-    // 1. 立即锁死发起请求那一刻的联系人 ID，后续哪怕用户切去跟别人聊天也绝不串窗！
-    const lockedRawId = state.dmActiveNpc || "萧承稷";
-    const { pureName: lockedPureName } = parsePureNameAndRole(lockedRawId);
-    const lockedNpcId = lockedPureName || lockedRawId;
-
     const inp = targetDoc.getElementById("twDmInput");
     if (inp && inp.value.trim()) {
-      appendDmUserMessageOnly(inp.value.trim(), lockedNpcId);
+      appendDmUserMessageOnly(inp.value.trim());
       inp.value = "";
     }
-
-    // 如果该 NPC 已经在回复中，避免重复并发点击
-    if (!state.dmTypingMap) state.dmTypingMap = {};
-    if (state.dmTypingMap[lockedNpcId]) return;
-
-    const npcMeta = state.dmNpcOptions.find(x => parsePureNameAndRole(x.id || x.name).pureName === lockedPureName)
-      || BASE_DM_NPC_CATALOG.find(x => parsePureNameAndRole(x.id || x.name).pureName === lockedPureName)
-      || { id: lockedNpcId, name: lockedPureName, title: NPC_ROLE_LOOKUP[lockedPureName] || "大景人物", personality: `严格贴合世界书中【${lockedPureName}】的真实身份与性格` };
-
-    if (!Array.isArray(state.dmHistories[lockedNpcId])) {
-      state.dmHistories[lockedNpcId] = Array.isArray(state.dmHistories[lockedRawId]) ? state.dmHistories[lockedRawId] : [];
-    }
-
-    state.dmTypingMap[lockedNpcId] = true;
-    state.dmTypingMap[lockedRawId] = true;
+    const npcId = state.dmActiveNpc || "萧承稷";
+    const npcMeta = state.dmNpcOptions.find(x => x.id === npcId) || BASE_DM_NPC_CATALOG[0];
+    const waitBtn = targetDoc.getElementById("twDmWaitAiBtn");
+    if (!Array.isArray(state.dmHistories[npcId])) state.dmHistories[npcId] = [];
+    if (waitBtn) waitBtn.disabled = true;
+    state.dmTyping = true;
     renderDmSection();
-
     try {
       const memLimit = Math.max(4, Math.min(60, Number(config.chatMemoryCount) || 20));
-      const historySlice = state.dmHistories[lockedNpcId].slice(-memLimit);
+      const historySlice = state.dmHistories[npcId].slice(-memLimit);
       const hist = historySlice.map(m => {
         if (m.type === "recall") return `[系统提示：${m.text}（撤回内容为：“${m.originalText || ""}”，对方已看到撤回动作）]`;
         if (m.type) return `[${m.text}]`;
@@ -5531,17 +5509,10 @@ ${styleBlock}
         return `${m.sender}${quotePrefix}：${m.text}`;
       }).join("\n");
       const relCtx = getRelationshipAndFamiliarityContext();
-      const crossMem = getNpcCrossAppMemoryBlock(lockedPureName);
-      const { isWifeRoute } = detectActiveStoryBranchAndWorldbook();
-      const routeExtraLock = (lockedPureName === "赫连铮" && !isWifeRoute)
-        ? `\n【🚫防串线死命令】：当前路线绝非敌妻线！${state.userName} 当前身份为【${state.userIdentity}】，与赫连铮没有任何夫妻或婚约关系！赫连铮只准以北境铁勒少汗/死对头身份与她对话，严禁自称夫君或称她为夫人/吾妻！`
-        : "";
-
-      const prompt = `这里是 ${state.userName} 与【${lockedPureName}（${npcMeta.title}）】的 1对1 独立私密对话。\n人设：${npcMeta.personality}（萧承稷必自称朕，禁称孤；非萧承稷严禁自称朕）${routeExtraLock}\n${relCtx}\n${crossMem}\n最近与 ${lockedPureName} 的对话记录：\n${hist || "（暂无对话，请主动开启话题）"}\n请让 ${lockedPureName} 直接回复 1~3 条简短自然的消息（严守视角局限，若其本人不在正剧现场则不知晓未公开的密事）。如果对方情绪微妙、口误失言或口是心非，可随机在某条消息设置 "recall": true。严禁替 ${state.userName} 发言！\n直接输出纯 JSON 数组：\n[{"sender": "${lockedPureName}", "text": "回复内容", "recall": false}]`;
-
-      const resp = await callAI(prompt, `灵犀传音·${lockedPureName}`);
-      state.dmTypingMap[lockedNpcId] = false;
-      state.dmTypingMap[lockedRawId] = false;
+      const crossMem = getNpcCrossAppMemoryBlock(npcMeta.name);
+      const prompt = `这里是 ${state.userName} 与【${npcMeta.name}（${npcMeta.title}）】的 1对1 私密对话。\n人设：${npcMeta.personality}（萧承稷必自称朕，禁称孤）\n${relCtx}\n${crossMem}\n最近对话记录：\n${hist || "（暂无对话，请主动开启话题）"}\n请让 ${npcMeta.name} 直接回复 1~3 条简短自然的消息（结合书信送礼、朋友圈动态与当前对话记录自然回应）。如果对方情绪微妙、口误失言或口是心非，可随机在某条消息设置 "recall": true。严禁替 ${state.userName} 发言！\n直接输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "回复内容", "recall": false}]`;
+                 const resp = await callAI(prompt, `灵犀传音·${npcMeta.name}`);
+      state.dmTyping = false;
       renderDmSection();
 
       let arr = [];
@@ -5550,8 +5521,9 @@ ${styleBlock}
         try {
           arr = JSON.parse(m[0]);
         } catch (err) {
+          // 若AI在JSON内部混入了未转义换行或中文引号导致JSON.parse报错，逐条精准提取每个气泡对象
           const itemMatches = [...m[0].matchAll(/"text"\s*:\s*"([\s\S]*?)"\s*(?:,\s*"recall"\s*:\s*(true|false))?\s*}/g)];
-          arr = itemMatches.map(im => ({ sender: lockedPureName, text: im[1], recall: im[2] === "true" }));
+          arr = itemMatches.map(im => ({ sender: npcMeta.name, text: im[1], recall: im[2] === "true" }));
         }
       }
 
@@ -5564,57 +5536,81 @@ ${styleBlock}
         const cleanTxt = cleanPureText(item.text);
         lastReplyText = cleanTxt;
         addedCount++;
-        const msgObj = { sender: lockedPureName, text: cleanTxt, self: false, _ts: Date.now() };
-        state.dmHistories[lockedNpcId].push(msgObj);
-        if (lockedRawId !== lockedNpcId) state.dmHistories[lockedRawId] = state.dmHistories[lockedNpcId];
+        const msgObj = { sender: npcMeta.name, text: cleanTxt, self: false };
+        state.dmHistories[npcId].push(msgObj);
         saveCurrentChatSessionData(false);
         renderDmSection();
         if (item.recall === true || (arr.length > 1 && i === 0 && Math.random() < 0.2)) {
           await new Promise(r => setTimeout(r, 1150));
-          const idx = state.dmHistories[lockedNpcId].indexOf(msgObj);
+          const idx = state.dmHistories[npcId].indexOf(msgObj);
           if (idx !== -1) {
-            state.dmHistories[lockedNpcId][idx] = { type: "recall", selfRecall: false, recallBy: lockedPureName, originalText: cleanTxt, showRecalled: false, text: `${lockedPureName} 撤回了一条消息`, _ts: Date.now() };
+            state.dmHistories[npcId][idx] = { type: "recall", selfRecall: false, recallBy: npcMeta.name, originalText: cleanTxt, showRecalled: false, text: `${npcMeta.name} 撤回了一条消息` };
             saveCurrentChatSessionData(false);
             renderDmSection();
           }
         }
       }
-      if (addedCount > 0) {
-        if (typeof addDmUnreadCount === "function") addDmUnreadCount(lockedNpcId, addedCount, false);
+            if (addedCount > 0) {
+        addDmUnreadCount(npcId, addedCount, false);
         addAppBadgeCount("chat", addedCount);
       }
-      if (lastReplyText) showWechatNotification(`💬 ${lockedPureName}（私密传音）`, lastReplyText, { app: "chat", chatTab: "dm", npc: lockedNpcId });
+      if (lastReplyText) showWechatNotification(`💬 ${npcMeta.name}（私密传音）`, lastReplyText, { app: "chat", chatTab: "dm", npc: npcMeta.id });
+
+
+
     } catch (e) {}
     finally {
-      if (state.dmTypingMap) {
-        state.dmTypingMap[lockedNpcId] = false;
-        state.dmTypingMap[lockedRawId] = false;
-      }
+      state.dmTyping = false;
       renderDmSection();
+      if (waitBtn) waitBtn.disabled = false;
     }
   }
 
   async function syncDmWithCurrentStory() {
-    const lockedRawId = state.dmActiveNpc || "萧承稷";
-    const { pureName: lockedPureName } = parsePureNameAndRole(lockedRawId);
-    const lockedNpcId = lockedPureName || lockedRawId;
-
-    if (!state.dmTypingMap) state.dmTypingMap = {};
-    if (state.dmTypingMap[lockedNpcId]) return;
-
-    const npcMeta = state.dmNpcOptions.find(x => parsePureNameAndRole(x.id || x.name).pureName === lockedPureName)
-      || BASE_DM_NPC_CATALOG.find(x => parsePureNameAndRole(x.id || x.name).pureName === lockedPureName)
-      || BASE_DM_NPC_CATALOG[0];
-
+    const npcId = state.dmActiveNpc || "萧承稷";
+    const npcMeta = state.dmNpcOptions.find(x => x.id === npcId) || BASE_DM_NPC_CATALOG[0];
     const btn = targetDoc.getElementById("twDmSyncStoryBtn");
     if (btn) { btn.disabled = true; btn.textContent = "同步中…"; }
-    state.dmTypingMap[lockedNpcId] = true;
-    state.dmTypingMap[lockedRawId] = true;
+    state.dmTyping = true;
     renderDmSection();
     try {
       await syncFromWorldbookAndChat(false);
       const { lastFullTurn, lastSceneEnding } = getFullStoryContext(), relCtx = getRelationshipAndFamiliarityContext();
-      const crossMem = getNpcCrossAppMemoryBlock(loc
+      const crossMem = getNpcCrossAppMemoryBlock(npcMeta.name);
+      const prompt = `根据最新剧情让【${npcMeta.name}（${npcMeta.title}）】主动给 ${state.userName} 发来 2~3 条与当前剧情或近期信件/朋友圈紧密相关的消息！\n人设：${npcMeta.personality}\n${lastFullTurn}\n${lastSceneEnding}\n${relCtx}\n${crossMem}\n输出纯 JSON 数组：\n[{"sender": "${npcMeta.name}", "text": "主动发来的消息"}]`;
+      const resp = await callAI(prompt, `传音同步剧情·${npcMeta.name}`);
+      state.dmTyping = false;
+      renderDmSection();
+      const m = String(resp).match(/\[[\s\S]*\]/);
+      if (m) {
+        if (!Array.isArray(state.dmHistories[npcId])) state.dmHistories[npcId] = [];
+        state.dmHistories[npcId].push({ type: "system", text: `已同步最新剧情 · ${npcMeta.name} 向你发来传音` });
+        const arr = JSON.parse(m[0]).filter(item => !isNpcMatchingUser(item.sender));
+        let lastTxt = "", cnt = 0;
+        for (const item of arr) {
+          if (item && item.text) {
+            await new Promise(r => setTimeout(r, 450));
+            lastTxt = cleanPureText(item.text);
+            cnt++;
+            state.dmHistories[npcId].push({ sender: npcMeta.name, text: lastTxt, self: false });
+            saveCurrentChatSessionData(false);
+            renderDmSection();
+          }
+        }
+        if (cnt > 0) {
+          addDmUnreadCount(npcId, cnt, false);
+          addAppBadgeCount("chat", cnt);
+        }
+
+        if (lastTxt) showWechatNotification(`💬 ${npcMeta.name}（剧情传音）`, lastTxt, { app: "chat", chatTab: "dm", npc: npcMeta.id });
+      }
+    } catch (e) {}
+    finally {
+      state.dmTyping = false;
+      renderDmSection();
+      if (btn) { btn.disabled = false; btn.textContent = "同步剧情开聊"; }
+    }
+  }
 
   async function convertDmToOfflineSceneAndFill() {
     const npcId = state.dmActiveNpc || "萧承稷";
@@ -7866,7 +7862,7 @@ ${styleBlock}
 
     // 5. 替换五子棋页为「共听丝竹」页
     const pageEl = targetDoc.getElementById("tw-page-gomoku") || targetDoc.getElementById("tw-page-music");
-        if (pageEl) {
+    if (pageEl) {
       pageEl.id = "tw-page-music";
       pageEl.innerHTML = `
         <div class="tw-music-together-bar">
@@ -8414,7 +8410,7 @@ ${styleBlock}
         const now = music.currentTrack && music.currentTrack.id === t.id && music.currentTrack.source === t.source;
         return `<div class="tw-music-row ${now ? "playing-now" : ""}" data-msearch-play="${i}"><div class="tw-music-row-info"><div class="tw-music-row-title">${now ? "[正播] " : ""}${esc(t.name)}</div><div class="tw-music-row-sub">${esc(t.artist)}${t.album ? ` · 《${esc(t.album)}》` : ""}</div></div><button type="button" class="tw-reply-npc-btn" data-msearch-add="${i}">+歌单</button></div>`;
       }).join("");
-    }
+          }
 
     function renderPlaylist() {
       const box = targetDoc.getElementById("twMusicPlaylistBox"); if (!box) return;
